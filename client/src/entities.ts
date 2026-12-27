@@ -118,6 +118,65 @@ export const Player = z.object({
 
 export type Player = z.infer<typeof Player>
 
+export enum GameVariant {
+    Classic = "Classic",
+    Bingo = "Bingo",
+}
+
+export enum BingoDifficulty {
+    Beginner = "Beginner",
+    Expert = "Expert",
+}
+
+export enum BingoPhase {
+    Spinning = "Spinning",
+    Answering = "Answering",
+    Revealed = "Revealed",
+}
+
+export enum BingoCategory {
+    SoloOrGroup = "SoloOrGroup",
+    Before2000 = "Before2000",
+    Within4Years = "Within4Years",
+    Within2Years = "Within2Years",
+    Within3Years = "Within3Years",
+    Decade = "Decade",
+    Title = "Title",
+    ExactYear = "ExactYear",
+    Artist = "Artist",
+}
+
+export const BingoPlayer = z.object({
+    id: z.uuid(),
+    cells: z.array(
+        z.object({
+            category: z.nativeEnum(BingoCategory),
+            marked: z.boolean(),
+        }),
+    ),
+    answered: z.boolean(),
+    answer: z.nullable(z.string()),
+    correct: z.nullable(z.boolean()),
+    can_mark: z.boolean(),
+    can_erase: z.boolean(),
+    last_mark: z.nullable(z.number()),
+})
+
+export type BingoPlayer = z.infer<typeof BingoPlayer>
+
+export const Bingo = z.object({
+    phase: z.nativeEnum(BingoPhase),
+    category: z.nullable(z.nativeEnum(BingoCategory)),
+    round: z.number(),
+    time_left: z.nullable(z.number()),
+    players: z.array(BingoPlayer),
+    tied: z.array(z.uuid()),
+    needs_decision: z.boolean(),
+    group: z.nullable(z.boolean()),
+})
+
+export type Bingo = z.infer<typeof Bingo>
+
 export const Game = z.object({
     id: z.string(),
     players: z.array(Player),
@@ -129,6 +188,9 @@ export const Game = z.object({
     packs: z.array(z.string()),
     mode: z.nativeEnum(GameMode),
     last_scored: z.nullable(Player),
+    variant: z.nativeEnum(GameVariant),
+    bingo_difficulty: z.nativeEnum(BingoDifficulty),
+    bingo: z.nullable(Bingo),
 })
 
 export type Game = z.infer<typeof Game>
@@ -144,6 +206,8 @@ export const GameSettings = z.object({
     hit_duration: z.optional(z.number()),
     goal: z.optional(z.number()),
     packs: z.optional(z.array(z.string())),
+    variant: z.optional(z.nativeEnum(GameVariant)),
+    bingo_difficulty: z.optional(z.nativeEnum(BingoDifficulty)),
 })
 
 export type GameSettings = z.infer<typeof GameSettings>
@@ -155,6 +219,7 @@ export const GameEvent = z.object({
     settings: z.optional(GameSettings),
     winner: z.optional(Player),
     last_scored: z.optional(Player),
+    bingo: z.optional(Bingo),
 })
 
 export type GameEvent = z.infer<typeof GameEvent>

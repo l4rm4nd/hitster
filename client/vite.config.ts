@@ -32,7 +32,7 @@ export default defineConfig(async () => {
             }),
             replace([
                 {
-                    filter: "src/navigation.tsx",
+                    filter: "src/footer.tsx",
                     replace: [
                         {
                             from: /__VERSION__/g,

@@ -106,7 +106,8 @@ export const HitPlayer = forwardRef<HitPlayerRef, HitPlayerProps>(
         useEffect(() => {
             if (
                 src !== "" &&
-                navigator.userActivation.hasBeenActive &&
+                // not available in older versions of Safari and Firefox
+                (navigator.userActivation?.hasBeenActive ?? true) &&
                 autoplay !== false
             ) {
                 setPlaying(true)

@@ -31,7 +31,7 @@ export default function WelcomModale({
     }, [show])
 
     return (
-        <Modal show={show} onHide={onHide}>
+        <Modal show={show} onHide={onHide} fullscreen="sm-down" scrollable>
             <Modal.Header closeButton closeLabel={t("close")}>
                 <Modal.Title>{t("welcome")}</Modal.Title>
             </Modal.Header>
@@ -71,6 +71,16 @@ export default function WelcomModale({
                                     <Trans
                                         i18nKey="manualBasic"
                                         components={{ ol: <ol />, li: <li /> }}
+                                    />
+                                </Tab>
+                                <Tab eventKey="bingo" title={t("variantBingo")}>
+                                    <Trans
+                                        i18nKey="manualBingo"
+                                        components={{
+                                            ol: <ol />,
+                                            ul: <ul />,
+                                            li: <li />,
+                                        }}
                                     />
                                 </Tab>
                                 <Tab

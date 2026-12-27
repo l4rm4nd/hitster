@@ -5,10 +5,8 @@ import {
     unbindKeyCombo,
 } from "@rwh/keystrokes"
 import { detect } from "detect-browser"
-import React, { useCallback, useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import Button from "react-bootstrap/Button"
-import OverlayTrigger from "react-bootstrap/OverlayTrigger"
-import Tooltip from "react-bootstrap/Tooltip"
 import { Trans, useTranslation } from "react-i18next"
 import { useContext } from "../../context"
 import type { Game, Slot } from "../../entities"
@@ -64,7 +62,7 @@ export default function SlotSelector({ game }: { game: Game }) {
 
     const joinString = (parts: string[]): string => {
         if (parts.length === 1) return parts[0]
-        else if (parts.length === 2) return parts.join(" and ")
+        else if (parts.length === 2) return parts.join(` ${t("and")} `)
         else
             return (
                 parts.slice(0, -1).join(", ") +
@@ -478,18 +476,20 @@ export default function SlotSelector({ game }: { game: Game }) {
                     ) : (
                         ""
                     )}
-                    <div className="row mb-2">
+                    <div className="slot-list">
                         {game.players
                             .find((p) => p.turn_player === true)
                             ?.slots.map((slot) => {
+                                const guessedBy = game.players.find(
+                                    (p) => p.guess?.id === slot.id,
+                                )
                                 const disabled =
                                     (actionRequired() !==
                                         PlayerState.Guessing &&
                                         actionRequired() !==
                                             PlayerState.Intercepting) ||
-                                    game.players.some(
-                                        (p) => p.guess?.id === slot.id,
-                                    )
+                                    guessedBy !== undefined
+                                const id = `slot-${slot.id.toString()}`
 
                                 let text = ""
 
@@ -508,130 +508,61 @@ export default function SlotSelector({ game }: { game: Game }) {
                                     })
 
                                 return (
-                                    <React.Fragment key={`slot-${slot.id}`}>
-                                        <OverlayTrigger
-                                            overlay={(props) =>
-                                                disabled ? (
-                                                    <Tooltip
-                                                        id={`slot-tooltip-${slot.id}`}
-                                                        {...props}
-                                                        className="opacity-100"
-                                                    >
-                                                        {" "}
-                                                        <div>
-                                                            {game.players.find(
-                                                                (p) =>
-                                                                    p.guess
-                                                                        ?.id ===
-                                                                    slot.id,
-                                                            )?.name ?? <div />}
-                                                        </div>
-                                                    </Tooltip>
-                                                ) : (
-                                                    <div />
-                                                )
+                                    <div key={id}>
+                                        <input
+                                            className="btn-check"
+                                            name="slot"
+                                            value={slot.id.toString()}
+                                            id={id}
+                                            type="radio"
+                                            disabled={disabled}
+                                            checked={
+                                                selectedSlot ===
+                                                    slot.id.toString() ||
+                                                guessedBy !== undefined
                                             }
-                                        >
-                                            <div className="col-auto mb-2">
-                                                <input
-                                                    className="form-check-input mb-2"
-                                                    value={slot.id.toString()}
-                                                    key={`slot-${slot.id.toString()}`}
-                                                    id={`slot-${slot.id.toString()}`}
-                                                    type="radio"
-                                                    disabled={disabled}
-                                                    checked={
-                                                        selectedSlot ===
-                                                            slot.id.toString() ||
-                                                        game.players.some(
-                                                            (p) =>
-                                                                p.guess?.id ===
-                                                                slot.id,
-                                                        )
-                                                    }
-                                                    onChange={(e) => {
-                                                        const p =
-                                                            game.players.find(
-                                                                (p) =>
-                                                                    p.turn_player,
-                                                            ) as Player
-                                                        const s = p.slots.find(
-                                                            (s) =>
-                                                                s.id ===
-                                                                parseInt(
-                                                                    e.target
-                                                                        .value,
-                                                                    10,
-                                                                ),
-                                                        ) as Slot
+                                            onChange={(e) => {
+                                                const p = game.players.find(
+                                                    (p) => p.turn_player,
+                                                ) as Player
 
-                                                        EventManager.publish(
-                                                            Events.slotSelected,
-                                                            {
-                                                                unavailable: false,
-                                                                slot: s,
-                                                                from_year:
-                                                                    p.slots[0]
-                                                                        .to_year,
-                                                                to_year:
-                                                                    p.slots[
-                                                                        p.slots
-                                                                            .length -
-                                                                            1
-                                                                    ].from_year,
-                                                                slot_count:
-                                                                    p.slots
-                                                                        .length,
-                                                            } satisfies SlotSelectedData,
-                                                        )
-                                                        setSelectedKeySlot(
-                                                            e.target.value,
-                                                        )
-                                                    }}
-                                                    aria-label={
-                                                        text +
-                                                        (game.players.some(
-                                                            (p) =>
-                                                                p.guess?.id ===
-                                                                slot.id,
-                                                        )
-                                                            ? " (" +
-                                                              game.players.find(
-                                                                  (p) =>
-                                                                      p.guess
-                                                                          ?.id ===
-                                                                      slot.id,
-                                                              )?.name +
-                                                              ")"
-                                                            : "")
-                                                    }
-                                                    style={
-                                                        disabled
-                                                            ? {
-                                                                  pointerEvents:
-                                                                      "none",
-                                                              }
-                                                            : {}
-                                                    }
-                                                />
-                                            </div>
-                                        </OverlayTrigger>
-                                        {slot.to_year !== 0 ? (
-                                            <div
-                                                className="col-auto g-0 mb-2"
-                                                aria-hidden={true}
-                                            >
-                                                {slot.to_year}
-                                            </div>
-                                        ) : (
-                                            ""
-                                        )}
-                                    </React.Fragment>
+                                                EventManager.publish(
+                                                    Events.slotSelected,
+                                                    {
+                                                        unavailable: false,
+                                                        slot: slot,
+                                                        from_year:
+                                                            p.slots[0].to_year,
+                                                        to_year:
+                                                            p.slots[
+                                                                p.slots.length -
+                                                                    1
+                                                            ].from_year,
+                                                        slot_count:
+                                                            p.slots.length,
+                                                    } satisfies SlotSelectedData,
+                                                )
+                                                setSelectedKeySlot(
+                                                    e.target.value,
+                                                )
+                                            }}
+                                        />
+                                        <label
+                                            className="btn btn-outline-primary"
+                                            htmlFor={id}
+                                        >
+                                            {text}
+                                            {guessedBy !== undefined
+                                                ? ` (${guessedBy.name})`
+                                                : ""}
+                                        </label>
+                                    </div>
                                 )
                             })}
                     </div>
-                    <br aria-hidden="true" />
                     <Button
+                        size="lg"
+                        className="w-100"
                         disabled={
                             (selectedSlot === "0" &&
                                 actionRequired() === PlayerState.Guessing) ||

@@ -1,4 +1,7 @@
-use crate::hits::HitPayload;
+use crate::{
+    bingo::{BingoDifficulty, BingoGame, BingoPayload},
+    hits::HitPayload,
+};
 use hitster_core::{Hit, User};
 use rocket::serde::json::Json;
 use rocket_okapi::okapi::{schemars, schemars::JsonSchema};
@@ -30,6 +33,12 @@ pub struct GameSettingsPayload {
     /// packs to draw hits from
     #[serde(skip_serializing_if = "Option::is_none")]
     pub packs: Option<Vec<Uuid>>,
+    /// the rules to play by
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub variant: Option<GameVariant>,
+    /// the difficulty of a bingo game
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub bingo_difficulty: Option<BingoDifficulty>,
 }
 
 /// options when creating a game
@@ -51,8 +60,51 @@ impl From<Json<GameSettingsPayload>> for GameSettingsPayload {
             hit_duration: src.hit_duration,
             start_tokens: src.start_tokens,
             packs: src.packs.clone(),
+            variant: src.variant,
+            bingo_difficulty: src.bingo_difficulty,
         }
     }
+}
+
+/// a payload to submit an answer in a bingo game
+
+#[derive(Deserialize, Serialize, JsonSchema)]
+pub struct BingoAnswerPayload {
+    /// the answer, or nothing to pass. See `BingoCategory` for the possible values
+    pub answer: Option<String>,
+}
+
+/// a payload to cross out a box on a bingo card
+
+#[derive(Deserialize, Serialize, JsonSchema)]
+pub struct BingoMarkPayload {
+    /// the index of the box
+    pub cell: usize,
+}
+
+/// a payload to remove a cross from the card of an opponent
+
+#[derive(Deserialize, Serialize, JsonSchema)]
+pub struct BingoErasePayload {
+    /// the opponent and the index of the box, or nothing to pass
+    pub target: Option<BingoErasePayloadTarget>,
+}
+
+#[derive(Deserialize, Serialize, JsonSchema)]
+pub struct BingoErasePayloadTarget {
+    pub player: Uuid,
+    pub cell: usize,
+}
+
+/// a payload to correct the decision made by the server
+
+#[derive(Deserialize, Serialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum BingoJudgePayload {
+    /// decide whether the answer of a player is correct
+    Answer { player: Uuid, correct: bool },
+    /// decide whether the hit is performed by a group
+    Group(bool),
 }
 
 /// confirmation
@@ -76,6 +128,17 @@ pub enum GameState {
     Intercepting,
     /// a different player has to confirm the choices
     Confirming,
+}
+
+/// the rules a game is played by
+
+#[derive(Deserialize, Serialize, JsonSchema, Clone, Eq, PartialEq, Debug, Copy, Default)]
+pub enum GameVariant {
+    /// collect hits in a timeline
+    #[default]
+    Classic,
+    /// answer questions to complete a line on a bingo card
+    Bingo,
 }
 
 /// visibility scope of a game
@@ -105,6 +168,9 @@ pub struct Game {
     pub mode: GameMode,
     pub remembered_hits: Vec<Hit>,
     pub last_scored: Option<Player>,
+    pub variant: GameVariant,
+    pub bingo_difficulty: BingoDifficulty,
+    pub bingo: Option<BingoGame>,
 }
 
 /// all information related to a game
@@ -131,6 +197,12 @@ pub struct GamePayload {
     pub mode: GameMode,
     /// the player who last scored a hit
     pub last_scored: Option<PlayerPayload>,
+    /// the rules this game is played by
+    pub variant: GameVariant,
+    /// the difficulty if this is a bingo game
+    pub bingo_difficulty: BingoDifficulty,
+    /// all information about the current bingo round, only available while a bingo game is running
+    pub bingo: Option<BingoPayload>,
 }
 
 impl From<&Game> for GamePayload {
@@ -146,6 +218,9 @@ impl From<&Game> for GamePayload {
             packs: game.packs.clone(),
             mode: game.mode,
             last_scored: game.last_scored.as_ref().map(|p| p.into()),
+            variant: game.variant,
+            bingo_difficulty: game.bingo_difficulty,
+            bingo: game.bingo.as_ref().map(|b| b.into()),
         }
     }
 }
@@ -292,6 +367,8 @@ pub struct GameEvent {
     pub winner: Option<PlayerPayload>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub last_scored: Option<PlayerPayload>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub bingo: Option<BingoPayload>,
 }
 
 impl Default for GameEvent {
@@ -305,6 +382,7 @@ impl Default for GameEvent {
             settings: None,
             winner: None,
             last_scored: None,
+            bingo: None,
         }
     }
 }

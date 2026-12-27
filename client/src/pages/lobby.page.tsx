@@ -6,14 +6,15 @@ import {
     unbindKeyCombo,
 } from "@rwh/keystrokes"
 import { detect } from "detect-browser"
-import { useCallback, useEffect, useMemo, useRef } from "react"
-import Dropdown from "react-bootstrap/Dropdown"
-import Table from "react-bootstrap/Table"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import Button from "react-bootstrap/Button"
+import Form from "react-bootstrap/Form"
 import { useTranslation } from "react-i18next"
+import { BsGrid3X3GapFill, BsMusicNoteList } from "react-icons/bs"
 import { Link, useLoaderData, useNavigate } from "react-router"
 import { useImmer } from "use-immer"
 import { useContext } from "../context"
-import { Game, GameEvent, GameMode, GameState } from "../entities"
+import { Game, GameEvent, GameMode, GameState, GameVariant } from "../entities"
 import {
     Events,
     GameCreatedData,
@@ -24,9 +25,47 @@ import FA from "../focus-anchor"
 import { useModalShown } from "../hooks"
 import GameService from "../services/games.service"
 
+const VARIANTS = [
+    {
+        value: GameVariant.Classic,
+        icon: BsMusicNoteList,
+        title: "variantClassic",
+        text: "variantClassicDescription",
+    },
+    {
+        value: GameVariant.Bingo,
+        icon: BsGrid3X3GapFill,
+        title: "variantBingo",
+        text: "variantBingoDescription",
+    },
+]
+
+const MODES = [
+    {
+        value: GameMode.Public,
+        title: "publicGame",
+        text: "publicGameDescription",
+        shortcut: "publicGameShortcut",
+    },
+    {
+        value: GameMode.Private,
+        title: "privateGame",
+        text: "privateGameDescription",
+        shortcut: "privateGameShortcut",
+    },
+    {
+        value: GameMode.Local,
+        title: "localGame",
+        text: "localGameDescription",
+        shortcut: "localGameShortcut",
+    },
+]
+
 export default function Lobby() {
     const gameService = useMemo(() => new GameService(), [])
-    const { user } = useContext()
+    const { user, showError } = useContext()
+    const [variant, setVariant] = useState(GameVariant.Classic)
+    const [gameId, setGameId] = useState("")
     const loadedGames = useLoaderData() as Game[]
     const navigate = useNavigate()
     const { t } = useTranslation()
@@ -36,13 +75,13 @@ export default function Lobby() {
 
     const createGame = useCallback(
         async (mode: GameMode) => {
-            const game = await gameService.create(mode)
+            const game = await gameService.create(mode, { variant })
             EventManager.publish(Events.joinedGame, {
                 player: null,
             } satisfies JoinedGameData)
             navigate("/game/" + game.id)
         },
-        [gameService, navigate],
+        [gameService, navigate, variant],
     )
 
     const createEventSource = useCallback(
@@ -52,16 +91,17 @@ export default function Lobby() {
             es.addEventListener("join", (e) => {
                 const data = GameEvent.parse(JSON.parse(e.data))
                 setGames((g) => {
-                    g!
-                        .find((gg) => gg.id === id)
-                        ?.players.push(data.players![0])
+                    g?.find((gg) => gg.id === id)?.players.push(
+                        data.players![0],
+                    )
                 })
             })
 
             es.addEventListener("leave", (e) => {
                 const data = GameEvent.parse(JSON.parse(e.data))
                 setGames((g) => {
-                    const ggg = g!.find((gg) => gg.id === id)!
+                    const ggg = g?.find((gg) => gg.id === id)
+                    if (ggg === undefined) return
                     ggg.players.splice(
                         ggg.players.findIndex(
                             (p) => p.id === data.players![0].id,
@@ -74,7 +114,17 @@ export default function Lobby() {
             es.addEventListener("change_state", (e) => {
                 const data = GameEvent.parse(JSON.parse(e.data))
                 setGames((g) => {
-                    g!.find((gg) => gg.id === id)!.state = data.state!
+                    const ggg = g?.find((gg) => gg.id === id)
+                    if (ggg !== undefined) ggg.state = data.state!
+                })
+            })
+
+            es.addEventListener("update", (e) => {
+                const data = GameEvent.parse(JSON.parse(e.data))
+                setGames((g) => {
+                    const ggg = g?.find((gg) => gg.id === id)
+                    if (ggg !== undefined && data.settings?.variant)
+                        ggg.variant = data.settings.variant
                 })
             })
             return es
@@ -127,7 +177,8 @@ export default function Lobby() {
             Events.gameRemoved,
             (e: GameRemovedData) => {
                 const idx = games!.findIndex((g) => g.id === e.game)
-                setGames(games!.filter((_, i) => i === idx))
+                if (idx === -1) return
+                setGames(games!.filter((_, i) => i !== idx))
                 events.current[idx].close()
                 events.current.splice(idx, 1)
             },
@@ -162,78 +213,134 @@ export default function Lobby() {
                 <title>{t("gameLobby")} - Hitster</title>
             </Helmet>
             <FA>
-                <h2>{t("gameLobby")}</h2>
+                <h1 className="h3">{t("gameLobby")}</h1>
             </FA>
-            <Dropdown>
-                <Dropdown.Toggle disabled={user === null}>
-                    {t("createNewGame")}
-                </Dropdown.Toggle>
-                <Dropdown.Menu>
-                    <Dropdown.Item
-                        onClick={() => createGame(GameMode.Public)}
-                        aria-keyshortcuts={t("publicGameShortcut")}
-                        aria-label={
-                            detect()?.name === "firefox"
-                                ? `${t("publicGameShortcut")} ${t("publicGame")}`
-                                : ""
+            <section className="panel">
+                <h2 className="h5">{t("createNewGame")}</h2>
+                <fieldset className="variant-list">
+                    <legend className="visually-hidden">{t("variant")}</legend>
+                    {VARIANTS.map(({ value, icon: Icon, title, text }) => (
+                        <div key={value}>
+                            <input
+                                type="radio"
+                                className="btn-check"
+                                name="variant"
+                                id={`variant-${value}`}
+                                checked={variant === value}
+                                onChange={() => setVariant(value)}
+                            />
+                            <label
+                                className="btn btn-outline-primary"
+                                htmlFor={`variant-${value}`}
+                            >
+                                <Icon size="1.75em" aria-hidden={true} />
+                                <span>
+                                    <b>{t(title)}</b>
+                                    <br />
+                                    <small>{t(text)}</small>
+                                </span>
+                            </label>
+                        </div>
+                    ))}
+                </fieldset>
+                <div className="mode-list">
+                    {MODES.map(({ value, title, text, shortcut }) => (
+                        <Button
+                            key={value}
+                            disabled={user === null}
+                            onClick={() => createGame(value)}
+                            aria-keyshortcuts={t(shortcut)}
+                            aria-label={
+                                detect()?.name === "firefox"
+                                    ? `${t(shortcut)} ${t(title)}`
+                                    : undefined
+                            }
+                        >
+                            {t(title)}
+                            <small>{t(text)}</small>
+                        </Button>
+                    ))}
+                </div>
+            </section>
+            <section className="panel">
+                <h2 className="h5">{t("joinWithId")}</h2>
+                <Form
+                    className="d-flex gap-2"
+                    onSubmit={async (e) => {
+                        e.preventDefault()
+                        const id = gameId.trim()
+                        const game = await gameService.get(id)
+
+                        if (game === undefined) showError(t("gameNotFound"))
+                        else navigate("/game/" + game.id)
+                    }}
+                >
+                    <Form.Control
+                        aria-label={t("gameId")}
+                        placeholder={t("gameId")}
+                        autoCapitalize="none"
+                        autoComplete="off"
+                        autoCorrect="off"
+                        spellCheck={false}
+                        value={gameId}
+                        onChange={(e) =>
+                            setGameId(
+                                e.currentTarget.value.replace(
+                                    /[^a-zA-Z0-9]/g,
+                                    "",
+                                ),
+                            )
                         }
-                    >
-                        {t("publicGame")}
-                    </Dropdown.Item>
-                    <Dropdown.Item
-                        onClick={() => createGame(GameMode.Private)}
-                        aria-keyshortcuts={t("privateGameShortcut")}
-                        aria-label={
-                            detect()?.name === "firefox"
-                                ? `${t("privateGameShortcut")} ${t("privateGame")}`
-                                : ""
-                        }
-                    >
-                        {t("privateGame")}
-                    </Dropdown.Item>
-                    <Dropdown.Item
-                        onClick={() => createGame(GameMode.Local)}
-                        aria-keyshortcuts={t("localGameShortcut")}
-                        aria-label={
-                            detect()?.name === "firefox"
-                                ? `${t("localGameShortcut")} ${t("localGame")}`
-                                : ""
-                        }
-                    >
-                        {t("localGame")}
-                    </Dropdown.Item>
-                </Dropdown.Menu>
-            </Dropdown>
-            <Table responsive>
-                <thead>
-                    <tr>
-                        <th>{t("gameId")}</th>
-                        <th>{t("player", { count: 2 })}</th>
-                        <th>{t("mode")}</th>
-                        <th>{t("state")}</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {games?.map((game) => {
-                        return (
-                            <tr key={`game-${game.id}`}>
-                                <td>
-                                    <Link to={"/game/" + game.id}>
-                                        {game.id}
-                                    </Link>
-                                </td>
-                                <td>{game.players.length}</td>
-                                <td>{t(game.mode)}</td>
-                                <td>
-                                    {game.state === GameState.Open
-                                        ? t("open")
-                                        : t("running")}
-                                </td>
-                            </tr>
-                        )
-                    })}
-                </tbody>
-            </Table>
+                    />
+                    <Button type="submit" disabled={gameId === ""}>
+                        {t("open")}
+                    </Button>
+                </Form>
+            </section>
+            <section className="panel">
+                <h2 className="h5">{t("openGames")}</h2>
+                {games?.length ? (
+                    <ul className="game-list">
+                        {games.map((game) => (
+                            <li key={`game-${game.id}`}>
+                                <Link to={"/game/" + game.id}>
+                                    <span className="flex-grow-1">
+                                        <b>
+                                            {game.players.find((p) => p.creator)
+                                                ?.name ?? game.id}
+                                        </b>
+                                        <br />
+                                        <small className="text-body-secondary">
+                                            {game.id} ·{" "}
+                                            {game.variant === GameVariant.Bingo
+                                                ? t("variantBingo")
+                                                : t("variantClassic")}{" "}
+                                            · {t(game.mode)} ·{" "}
+                                            {game.players.length}{" "}
+                                            {t("player", {
+                                                count: game.players.length,
+                                            })}
+                                        </small>
+                                    </span>
+                                    <span
+                                        className={
+                                            game.state === GameState.Open
+                                                ? "badge text-bg-success"
+                                                : "badge text-bg-secondary"
+                                        }
+                                    >
+                                        {game.state === GameState.Open
+                                            ? t("open")
+                                            : t("running")}
+                                    </span>
+                                </Link>
+                            </li>
+                        ))}
+                    </ul>
+                ) : (
+                    <p className="text-body-secondary mb-0">{t("noGames")}</p>
+                )}
+            </section>
         </>
     )
 }

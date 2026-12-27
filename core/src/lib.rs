@@ -18,7 +18,7 @@ mod hitster_core {
     use unicode_normalization::UnicodeNormalization;
     use uuid::Uuid;
 
-    fn normalize_text(s: &str) -> String {
+    pub fn normalize_text(s: &str) -> String {
         let normalized = s.nfd().collect::<String>();
         let deunicoded = deunicode(&normalized);
         deunicoded.to_lowercase()
@@ -382,5 +382,5 @@ mod hitster_core {
 
 pub use hitster_core::{
     Hit, HitId, HitIssue, HitIssueType, HitsterData, HitsterFileFormat, Pack, Permissions, Token,
-    User,
+    User, normalize_text,
 };

@@ -13,12 +13,8 @@ import NavDropdown from "react-bootstrap/NavDropdown"
 import Navbar from "react-bootstrap/Navbar"
 import Overlay from "react-bootstrap/Overlay"
 import Popover from "react-bootstrap/Popover"
-import { Trans, useTranslation } from "react-i18next"
-import {
-    BsDatabaseCheck,
-    BsDatabaseExclamation,
-    BsMenuButtonFill,
-} from "react-icons/bs"
+import { useTranslation } from "react-i18next"
+import { BsDatabaseCheck, BsDatabaseExclamation } from "react-icons/bs"
 import { NavLink, useNavigate } from "react-router"
 import { User } from "./entities"
 import { Events, HitsProgressUpdateData } from "./events"
@@ -53,6 +49,7 @@ export default function Navigation({
     }, [navRef, onResize])
 
     useEffect(() => {
+        handleResize()
         window.addEventListener("resize", handleResize)
         const unsubscribeHitsStatus = EventManager.subscribe(
             Events.hitsProgressUpdate,
@@ -70,212 +67,136 @@ export default function Navigation({
         <>
             <Navbar
                 collapseOnSelect
+                expand="lg"
                 aria-label={t("navigation")}
                 fixed="top"
-                variant="light"
-                style={{ margin: "0px", padding: "0px" }}
                 ref={navRef}
                 bg="primary"
                 data-bs-theme="dark"
             >
-                <Container fluid>
-                    <Navbar.Toggle />
-                    <Navbar.Collapse>
-                        <Nav
-                            activeKey={location.pathname}
-                            navbarScroll
-                            style={{ maxHeight: "100px" }}
-                        >
-                            <NavDropdown
-                                className="me-2"
-                                title={
-                                    <BsMenuButtonFill
+                <Container fluid="lg">
+                    <Navbar.Brand as={NavLink} to="/">
+                        Hitster
+                    </Navbar.Brand>
+                    <Nav
+                        ref={popoverRef}
+                        className="ms-auto me-2 order-lg-last"
+                    >
+                        <Nav.Item>
+                            <Nav.Link
+                                aria-expanded={showHitsStatus}
+                                onClick={(e: MouseEvent<HTMLAnchorElement>) => {
+                                    setShowHitsStatus(!showHitsStatus)
+                                    setPopoverTarget(e.currentTarget)
+                                }}
+                            >
+                                {hitsStatus.downloading > 0 ||
+                                hitsStatus.processing > 0 ? (
+                                    <BsDatabaseExclamation
+                                        title={t("hitStatusProcessingTitle")}
                                         size="2em"
-                                        title={t("mainMenu")}
                                     />
-                                }
-                            >
-                                <Nav.Item>
-                                    <Nav.Link as={NavLink} eventKey="/" to="/">
-                                        {t("gameLobby")}
-                                    </Nav.Link>
-                                </Nav.Item>
-                                <Nav.Item>
-                                    <Nav.Link
-                                        as={NavLink}
-                                        eventKey="/hits"
-                                        to="/hits"
-                                    >
-                                        {t("browseHits")}
-                                    </Nav.Link>
-                                </Nav.Item>
-                                <Nav.Item>
-                                    <Nav.Link
-                                        aria-expanded="false"
-                                        onClick={() => setWelcome("false")}
-                                    >
-                                        {t("welcome")}
-                                    </Nav.Link>
-                                </Nav.Item>
-                                <Nav.Item>
-                                    <Nav.Link
-                                        aria-expanded="false"
-                                        onClick={() => setShowShortcuts(true)}
-                                    >
-                                        {t("keyboardShortcut", { count: 2 })}
-                                    </Nav.Link>
-                                </Nav.Item>
-                                <Nav.Item>
-                                    <Nav.Link
-                                        aria-expanded="false"
-                                        onClick={() => setShowSettings(true)}
-                                    >
-                                        {t("settings")}
-                                    </Nav.Link>
-                                </Nav.Item>
-                                <NavDropdown.Divider />
-                                <p className="mb-3 px-2 fs-6 text-nowrap">
-                                    &copy;{" "}
-                                    {new Date().getFullYear() !== 2024
-                                        ? `2024 - ${new Date().getFullYear()}`
-                                        : "2024"}{" "}
-                                    Toni Barth &amp; Friends.{" "}
-                                    {t("allRightsReserved")}.
-                                </p>
-                                <p className="mb-3 px-2 fs-6 text-nowrap">
-                                    <Trans
-                                        i18nKey="sourceCodeAvailableAt"
-                                        components={[
-                                            <a
-                                                href="https://github.com/Timtam/hitster"
-                                                target="_blank"
-                                            />,
-                                        ]}
+                                ) : (
+                                    <BsDatabaseCheck
+                                        title={t("hitStatusFinishedTitle")}
+                                        size="2em"
                                     />
-                                </p>
-                                <p className="mb-6 px-2 fs-6 text-nowrap">
-                                    {t("version", {
-                                        version: "__VERSION__",
-                                    })}{" "}
-                                    (
-                                    <a href="https://github.com/Timtam/hitster/blob/__BRANCH__/CHANGELOG.md">
-                                        {t("changelog")}
-                                    </a>
-                                    )
-                                </p>
-                                <p className="mb-3 px-2 fs-6 text-nowrap">
-                                    <Trans
-                                        i18nKey="ownedBy"
-                                        components={[
-                                            <a
-                                                href="https://hitstergame.com/"
-                                                target="_blank"
-                                            />,
-                                        ]}
-                                    />
-                                </p>
-                                <p className="mb-3 px-2 fs-6 text-nowrap">
-                                    <Trans
-                                        i18nKey="issue"
-                                        components={[
-                                            <a
-                                                href="https://github.com/Timtam/hitster/issues/new"
-                                                target="_blank"
-                                            />,
-                                        ]}
-                                    />
-                                </p>
-                            </NavDropdown>
-                        </Nav>
-                        <Nav ref={popoverRef}>
-                            <Nav.Item>
-                                <Nav.Link
-                                    aria-expanded={showHitsStatus}
-                                    onClick={(
-                                        e: MouseEvent<HTMLAnchorElement>,
-                                    ) => {
-                                        setShowHitsStatus(!showHitsStatus)
-                                        setPopoverTarget(e.currentTarget)
-                                    }}
-                                >
+                                )}
+                            </Nav.Link>
+                        </Nav.Item>
+                        <Overlay
+                            show={showHitsStatus}
+                            target={popoverTarget}
+                            placement="bottom"
+                            container={popoverRef}
+                            containerPadding={20}
+                            rootClose
+                            onHide={() => setShowHitsStatus(false)}
+                        >
+                            <Popover id="hits-status-popover">
+                                <Popover.Header as="h3">
                                     {hitsStatus.downloading > 0 ||
-                                    hitsStatus.processing > 0 ? (
-                                        <BsDatabaseExclamation
-                                            title={t(
-                                                "hitStatusProcessingTitle",
-                                            )}
-                                            size="2em"
-                                        />
-                                    ) : (
-                                        <BsDatabaseCheck
-                                            title={t("hitStatusFinishedTitle")}
-                                            size="2em"
-                                        />
-                                    )}
-                                </Nav.Link>
-                            </Nav.Item>
-                            <Overlay
-                                show={showHitsStatus}
-                                target={popoverTarget}
-                                placement="bottom"
-                                container={popoverRef}
-                                containerPadding={20}
-                                rootClose
-                                onHide={() => setShowHitsStatus(false)}
-                            >
-                                <Popover id="hits-status-popover">
-                                    <Popover.Header as="h3">
-                                        {hitsStatus.downloading > 0 ||
-                                        hitsStatus.processing > 0
-                                            ? t("hitStatusProcessingTitle")
-                                            : t("hitStatusFinishedTitle")}
-                                    </Popover.Header>
-                                    <Popover.Body>
-                                        {hitsStatus.downloading > 0 ||
-                                        hitsStatus.processing > 0
-                                            ? t("hitStatusProcessingMessage", {
-                                                  downloading:
-                                                      hitsStatus.downloading.toString() +
-                                                      " " +
-                                                      t("downloading", {
+                                    hitsStatus.processing > 0
+                                        ? t("hitStatusProcessingTitle")
+                                        : t("hitStatusFinishedTitle")}
+                                </Popover.Header>
+                                <Popover.Body>
+                                    {hitsStatus.downloading > 0 ||
+                                    hitsStatus.processing > 0
+                                        ? t("hitStatusProcessingMessage", {
+                                              downloading:
+                                                  hitsStatus.downloading.toString() +
+                                                  " " +
+                                                  t("downloading", {
+                                                      count: hitsStatus.downloading,
+                                                      hits: t("hit", {
                                                           count: hitsStatus.downloading,
-                                                          hits: t("hit", {
-                                                              count: hitsStatus.downloading,
-                                                          }),
                                                       }),
-                                                  processing:
-                                                      hitsStatus.processing.toString() +
-                                                      " " +
-                                                      t("processing", {
+                                                  }),
+                                              processing:
+                                                  hitsStatus.processing.toString() +
+                                                  " " +
+                                                  t("processing", {
+                                                      count: hitsStatus.processing,
+                                                      hits: t("hit", {
                                                           count: hitsStatus.processing,
-                                                          hits: t("hit", {
-                                                              count: hitsStatus.processing,
-                                                          }),
                                                       }),
-                                                  downloaded:
-                                                      hitsStatus.available.toString() +
-                                                      " " +
-                                                      t("downloaded", {
-                                                          count: hitsStatus.available,
-                                                          hits: t("hit", {
-                                                              count: hitsStatus.available,
-                                                          }),
-                                                      }),
-                                              })
-                                            : t("hitStatusFinishedMessage", {
-                                                  count: hitsStatus.available,
-                                                  hits:
-                                                      hitsStatus.available.toString() +
-                                                      " " +
-                                                      t("hit", {
+                                                  }),
+                                              downloaded:
+                                                  hitsStatus.available.toString() +
+                                                  " " +
+                                                  t("downloaded", {
+                                                      count: hitsStatus.available,
+                                                      hits: t("hit", {
                                                           count: hitsStatus.available,
                                                       }),
-                                              })}
-                                    </Popover.Body>
-                                </Popover>
-                            </Overlay>
+                                                  }),
+                                          })
+                                        : t("hitStatusFinishedMessage", {
+                                              count: hitsStatus.available,
+                                              hits:
+                                                  hitsStatus.available.toString() +
+                                                  " " +
+                                                  t("hit", {
+                                                      count: hitsStatus.available,
+                                                  }),
+                                          })}
+                                </Popover.Body>
+                            </Popover>
+                        </Overlay>
+                    </Nav>
+                    <Navbar.Toggle aria-label={t("mainMenu")} />
+                    <Navbar.Collapse>
+                        <Nav activeKey={location.pathname} className="me-auto">
+                            <Nav.Link as={NavLink} eventKey="/" to="/">
+                                {t("gameLobby")}
+                            </Nav.Link>
+                            <Nav.Link as={NavLink} eventKey="/hits" to="/hits">
+                                {t("browseHits")}
+                            </Nav.Link>
+                            <Nav.Link
+                                as="button"
+                                eventKey="welcome"
+                                onClick={() => setWelcome("false")}
+                            >
+                                {t("howToPlay")}
+                            </Nav.Link>
+                            <Nav.Link
+                                as="button"
+                                eventKey="shortcuts"
+                                className="d-none d-lg-block"
+                                onClick={() => setShowShortcuts(true)}
+                            >
+                                {t("keyboardShortcut", { count: 2 })}
+                            </Nav.Link>
+                            <Nav.Link
+                                as="button"
+                                eventKey="settings"
+                                onClick={() => setShowSettings(true)}
+                            >
+                                {t("settings")}
+                            </Nav.Link>
                         </Nav>
-                        <Nav className="me-auto"></Nav>
                         <Nav>
                             {user?.virtual === false ? (
                                 <NavDropdown
@@ -311,9 +232,18 @@ export default function Navigation({
                                 </NavDropdown>
                             ) : (
                                 <NavDropdown
-                                    title={t("knownAs", {
-                                        username: user?.name,
-                                    })}
+                                    title={
+                                        <>
+                                            <span className="visually-hidden">
+                                                {t("knownAs", {
+                                                    username: user?.name,
+                                                })}
+                                            </span>
+                                            <span aria-hidden={true}>
+                                                {user?.name}
+                                            </span>
+                                        </>
+                                    }
                                     className="me-auto"
                                 >
                                     <NavDropdown.Item as="div" className="me-2">
@@ -328,7 +258,7 @@ export default function Navigation({
                                     </NavDropdown.Item>
                                 </NavDropdown>
                             )}
-                        </Nav>{" "}
+                        </Nav>
                     </Navbar.Collapse>
                 </Container>
             </Navbar>

@@ -18,7 +18,7 @@ export default class GameService {
         if (res.status == 200) return Game.parse(await res.json())
     }
 
-    async create(mode: GameMode): Promise<Game> {
+    async create(mode: GameMode, settings?: GameSettings): Promise<Game> {
         const res = await fetchAuth("/api/games", {
             method: "POST",
             credentials: "include",
@@ -27,6 +27,7 @@ export default class GameService {
             },
             body: JSON.stringify({
                 mode: mode,
+                settings: settings,
             }),
         })
 
@@ -151,7 +152,7 @@ export default class GameService {
 
     async addPlayer(game_id: string, player_name: string) {
         const res = await fetchAuth(
-            `/api/games/${game_id}/join/${player_name}`,
+            `/api/games/${game_id}/join/${encodeURIComponent(player_name)}`,
             {
                 method: "PATCH",
                 credentials: "include",
@@ -173,5 +174,62 @@ export default class GameService {
 
         if (res.status == 200) return
         throw { message: (await res.json()).message, status: res.status }
+    }
+
+    private async bingo(game_id: string, action: string, body?: unknown) {
+        const res = await fetchAuth(`/api/games/${game_id}/bingo/${action}`, {
+            method: "POST",
+            credentials: "include",
+            ...(body !== undefined
+                ? {
+                      body: JSON.stringify(body),
+                      headers: { "Content-Type": "application/json" },
+                  }
+                : {}),
+        })
+
+        if (res.status == 200) return
+        throw { message: (await res.json()).message, status: res.status }
+    }
+
+    async bingoSpin(game_id: string) {
+        await this.bingo(game_id, "spin")
+    }
+
+    async bingoSkip(game_id: string) {
+        await this.bingo(game_id, "skip")
+    }
+
+    async bingoNext(game_id: string) {
+        await this.bingo(game_id, "next")
+    }
+
+    async bingoAnswer(
+        game_id: string,
+        answer: string | null,
+        player_id?: string,
+    ) {
+        await this.bingo(game_id, `answer/${player_id ?? ""}`, { answer })
+    }
+
+    async bingoMark(game_id: string, cell: number, player_id?: string) {
+        await this.bingo(game_id, `mark/${player_id ?? ""}`, { cell })
+    }
+
+    async bingoErase(
+        game_id: string,
+        target: { player: string; cell: number } | null,
+        player_id?: string,
+    ) {
+        await this.bingo(game_id, `erase/${player_id ?? ""}`, { target })
+    }
+
+    async bingoJudge(
+        game_id: string,
+        decision:
+            | { answer: { player: string; correct: boolean } }
+            | { group: boolean },
+    ) {
+        await this.bingo(game_id, "judge", decision)
     }
 }

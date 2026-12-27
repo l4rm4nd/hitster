@@ -14,6 +14,71 @@ automatic: Automatisch
 beforeYear: vor {{year}}
 belongsTo: Zugehörig zu
 betweenYears: von {{year1}} bis {{year2}}
+bingoAccept: "Annehmen"
+bingoAcceptAnswerOf: "Antwort von {{player}} annehmen"
+bingoAnswered: "Antwort abgegeben"
+bingoBefore2000No: "2000 oder später"
+bingoBefore2000Yes: "Vor 2000"
+bingoBoxEmpty: "Zeile {{row}}, Spalte {{column}}: {{category}}"
+bingoBoxMarked: "Zeile {{row}}, Spalte {{column}}: {{category}}, angekreuzt"
+bingoCardOf: "Karte von {{player}}"
+bingoCategoryArtist: "Interpret"
+bingoCategoryBefore2000: "Vor 2000?"
+bingoCategoryDecade: "Jahrzehnt"
+bingoCategoryExactYear: "Genaues Jahr"
+bingoCategorySoloOrGroup: "Solo oder Gruppe"
+bingoCategoryTitle: "Songtitel"
+bingoCategoryWithin2Years: "2 Jahre mehr oder weniger"
+bingoCategoryWithin3Years: "3 Jahre mehr oder weniger"
+bingoCategoryWithin4Years: "4 Jahre mehr oder weniger"
+bingoCorrect: "Richtig"
+bingoDecade: "{{decade}}er"
+bingoDecideGroup: "Du leitest das Spiel, bitte entscheide: Wer singt diesen Song? Duette und Kollaborationen zählen als Gruppe."
+bingoDifficulty: "Schwierigkeit"
+bingoDifficultyBeginner: "Einsteiger (Seite A)"
+bingoDifficultyExpert: "Experten (Seite B)"
+bingoDontErase: "Kein Kreuz entfernen"
+bingoErase: "Du hast das genaue Jahr erraten! Entferne ein Kreuz von einer gegnerischen Karte."
+bingoGroup: "Gruppe"
+bingoLocalErase: "{{player}} hat das genaue Jahr erraten und darf ein Kreuz von einer gegnerischen Karte entfernen."
+bingoLocalMark: "{{player}} liegt richtig! Kreuze eines der hervorgehobenen Felder an."
+bingoLocalTurn: "Gib das Gerät an {{player}} weiter und nicht spicken!"
+bingoMark: "Du liegst richtig! Kreuze eines der hervorgehobenen Felder an."
+bingoNext: "Runde beenden"
+bingoNoAnswer: "keine Antwort"
+bingoOtherCards: "Andere Spieler"
+bingoPass: "Keine Ahnung"
+bingoQuestionArtist: "Von wem ist dieser Song?"
+bingoQuestionBefore2000: "Ist dieser Song vor dem Jahr 2000 erschienen?"
+bingoQuestionDecade: "In welchem Jahrzehnt ist dieser Song erschienen?"
+bingoQuestionExactYear: "In welchem Jahr genau ist dieser Song erschienen?"
+bingoQuestionSoloOrGroup: "Ist dieser Song von einem Solokünstler oder einer Gruppe?"
+bingoQuestionTitle: "Wie heißt dieser Song?"
+bingoQuestionWithin2Years: "Wann ist dieser Song erschienen? Du darfst 2 Jahre danebenliegen."
+bingoQuestionWithin3Years: "Wann ist dieser Song erschienen? Du darfst 3 Jahre danebenliegen."
+bingoQuestionWithin4Years: "Wann ist dieser Song erschienen? Du darfst 4 Jahre danebenliegen."
+bingoReject: "Ablehnen"
+bingoRejectAnswerOf: "Antwort von {{player}} ablehnen"
+bingoRevealedNotification: "Das war {{title}} von {{artist}} aus dem Jahr {{year}}."
+bingoRound: "Aktuelle Runde"
+bingoRoundInfo: "Runde {{round}} · DJ: {{player}}"
+bingoSecondsLeft_one: "Noch {{count}} Sekunde"
+bingoSecondsLeft_other: "Noch {{count}} Sekunden"
+bingoSkip: "Anderer Song"
+bingoSolo: "Solokünstler"
+bingoSpin: "Discokugel drehen"
+bingoSpinning: "Die Discokugel dreht sich..."
+bingoSubmitAnswer: "Antwort abgeben"
+bingoTieBreak: "Gleichstand! Wer zuerst als Einziger richtig antwortet, gewinnt: {{players}}"
+bingoUndecided: "Noch nicht entschieden"
+bingoWaitForDecision: "Die Spielleitung muss noch entscheiden, von wem dieser Song ist."
+bingoWaitForSpin: "{{player}} muss die Discokugel drehen"
+bingoWaitingForAnswers: "Es fehlen noch Antworten von: {{players}}"
+bingoWaitingForMarks: "Diese Spieler wählen noch: {{players}}. Wenn du die Runde jetzt beendest, werden die Felder automatisch ausgewählt."
+bingoWrong: "Falsch"
+bingoYearPlaceholder: "Jahr"
+bingoYourCard: "Deine Karte"
+bingoYourSpin: "Du darfst die Discokugel drehen!"
 browseHits: Hits durchsuchen
 cancel: Abbrechen
 cannotClaimHit: Du kannst dir derzeit keinen Hit nehmen
@@ -93,8 +158,10 @@ gameAlreadyRunning: Das Spiel läuft bereits
 gameEnded: Das Spiel ist vorbei!
 gameId: Spiel ID
 gameLobby: Spielelobby
+gameNotFound: "Es gibt kein Spiel mit dieser ID."
 gameNotStarted: Das Spiel hat noch nicht begonnen.
 gameSettings: Spieleinstellungen
+gameSettingsBingoDuration: "Wie viele Sekunden haben die Spieler Zeit zum Antworten? In lokalen Spielen gibt es kein Zeitlimit."
 gameSettingsHitDuration: Wie viele Sekunden eines Hits werden zu jeder Spielrunde abgespielt?
 gameSettingsHitGoal: Wie viele Hits muss ein Spieler erraten, um das Spiel zu gewinnen?
 gameSettingsNotCreator: Nur der Ersteller des Spiels kann es bearbeiten
@@ -129,6 +196,7 @@ hit_one: Hit
 hit_other: Hits
 hitsForPlayer: Hits für {{player}}
 howToPlay: Wie wird gespielt?
+invitePlayers: "Einladen"
 issue: >-
     Für Lob, Kritik oder Fehlermeldungen, eröffne bitte ein <0>Issue auf
     GitHub</0>.
@@ -138,6 +206,7 @@ issues: Probleme
 issuesHeading: Probleme ({{count}})
 joinGame: Spiel beitreten
 joinGameShortcut: Alt+Umschalt+J
+joinWithId: "Mit Spiel-ID beitreten"
 keyboardShortcut_one: Tastenkombination
 keyboardShortcut_other: Tastenkombinationen
 kick: Kicken
@@ -149,8 +218,10 @@ leaveGame: Spiel verlassen
 leaveGameQuestion: Möchtest du das Spiel wirklich verlassen, während es noch läuft?
 leaveGameShortcut: Alt+Umschalt+Q
 light: Hell
+linkCopied: "Link in die Zwischenablage kopiert"
 loading: Lädt, bitte warten...
 localGame: Lokales Spiel
+localGameDescription: "Alle spielen an diesem Gerät"
 localGameShortcut: Alt+Umschalt+L
 loggedInAs: Angemeldet als {{username}}
 login: Anmelden
@@ -191,6 +262,26 @@ manualBasic: >
     schau dir doch einfach die erweiterten Funktionen an, indem du die
     Registerkarten wechselst.
 manualBasicTitle: Einfach
+manualBingo: >
+    Bei Hitster Bingo spielen alle gleichzeitig, jeder auf seiner eigenen Karte:
+
+    <ol>
+        <li>In jeder Runde ist ein Spieler der DJ und dreht die Discokugel, die eine von fünf Kategorien auswählt.</li>
+        <li>Ein Song wird abgespielt. Alle geben geheim eine Antwort zu dieser Kategorie ab, bevor die Zeit abläuft.</li>
+        <li>Der Song wird aufgedeckt. Wenn du richtig liegst, darfst du ein beliebiges Feld in der Farbe der Kategorie ankreuzen.</li>
+        <li>Wer zuerst eine Zeile, eine Spalte oder eine Diagonale aus fünf Feldern vervollständigt, gewinnt. Gelingt das mehreren Spielern in derselben Runde, spielen sie weiter, bis nur noch einer von ihnen richtig liegt.</li>
+    </ol>
+
+    Die Kategorien für Einsteiger sind:
+
+    <ul>
+        <li>Solo oder Gruppe: Duette und Kollaborationen zählen als Gruppe</li>
+        <li>Vor 2000?</li>
+        <li>4 Jahre mehr oder weniger und 2 Jahre mehr oder weniger: Wer das genaue Jahr errät, darf zusätzlich ein Kreuz von einer gegnerischen Karte entfernen</li>
+        <li>Jahrzehnt</li>
+    </ul>
+
+    Die Kategorien für Experten sind Songtitel, Interpret, genaues Jahr, Jahrzehnt und 3 Jahre mehr oder weniger. Die Spielleitung kann die Entscheidung über Titel und Interpreten ändern und entscheidet, ob ein Song von einer Gruppe ist. Die Schwierigkeit kann in den Spieleinstellungen geändert werden.
 message: Nachricht
 mode: Modus
 musicVolume: Musiklautstärke
@@ -198,6 +289,7 @@ name: Name
 navigation: Navigation
 next: Nächste
 "no": Nein
+noGames: "Es gibt noch keine Spiele. Erstelle eins!"
 noHitAvailable: Kein Hit verfügbar
 noIssues: Keine Probleme gemeldet.
 noShortcut: Alt+Umschalt+N
@@ -205,6 +297,7 @@ noone: niemand
 nooneWins: Niemand hat dieses Spiel gewonnen.
 notLoggedIn: Nicht angemeldet
 open: geöffnet
+openGames: "Spiele"
 otherClaimedHit: >-
     <0>{{player}}</0> hat sich einen Hit genommen. Das war <1>{{title}}</1> von
     <2>{{artist}}</2> aus dem Jahr <3>{{year}}</3>.
@@ -242,10 +335,12 @@ player_one: Spieler
 player_other: Spieler
 previous: Vorherige
 privateGame: Privates Spiel
+privateGameDescription: "Nur mit Leuten, die den Link haben"
 privateGameShortcut: Alt+Umschalt+R
 processing_one: "{{hits}} wird verarbeitet"
 processing_other: "{{hits}} werden verarbeitet"
 publicGame: Öffentliches Spiel
+publicGameDescription: "Für alle sichtbar"
 publicGameShortcut: Alt+Umschalt+U
 randomPacksLabel: Wähle zufällige Packs aus
 register: Registrieren
@@ -309,6 +404,11 @@ token_one: Chip
 token_other: Chips
 type: Typ
 username: Benutzername
+variant: "Spielart"
+variantBingo: "Bingo"
+variantBingoDescription: "Alle antworten gleichzeitig. Vervollständige als Erster eine Reihe auf deiner Bingokarte."
+variantClassic: "Klassisch"
+variantClassicDescription: "Sortiert abwechselnd Hits in eure Zeitleiste ein, bis das Ziel erreicht ist."
 version: "Version: {{version}}"
 volume: Lautstärke
 waitingForPlayerHeading_one: Du wartest noch auf <0>{{player}}</0>

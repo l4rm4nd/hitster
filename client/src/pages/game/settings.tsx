@@ -13,7 +13,12 @@ import { useTranslation } from "react-i18next"
 import slugify from "slugify"
 import { useContext } from "../../context"
 import type { Game, Pack } from "../../entities"
-import { GameSettings as GameSettingsEntity, GameState } from "../../entities"
+import {
+    BingoDifficulty,
+    GameSettings as GameSettingsEntity,
+    GameState,
+    GameVariant,
+} from "../../entities"
 import GameService from "../../services/games.service"
 import HitService from "../../services/hits.service"
 
@@ -33,6 +38,8 @@ export default function GameSettings({
     const [goal, setGoal] = useState(0)
     const [startTokens, setStartTokens] = useState(0)
     const [hitDuration, setHitDuration] = useState(0)
+    const [variant, setVariant] = useState(game.variant)
+    const [difficulty, setDifficulty] = useState(game.bingo_difficulty)
     const [availablePacks, setAvailablePacks] = useState<Pack[]>([])
     const [packs, setPacks] = useState<string[]>([])
     const selectAllPacks = useRef<HTMLInputElement | null>(null)
@@ -44,6 +51,8 @@ export default function GameSettings({
             setGoal(game.goal)
             setStartTokens(game.start_tokens)
             setHitDuration(game.hit_duration)
+            setVariant(game.variant)
+            setDifficulty(game.bingo_difficulty)
             setPacks(game.packs)
         }
     }, [game, show])
@@ -83,7 +92,7 @@ export default function GameSettings({
     }, [packs, availablePacks])
 
     return (
-        <Modal show={show} onHide={onHide}>
+        <Modal show={show} onHide={onHide} fullscreen="sm-down" scrollable>
             <Modal.Header closeButton closeLabel={t("cancel")}>
                 <Modal.Title>{t("gameSettings")}</Modal.Title>
             </Modal.Header>
@@ -99,59 +108,151 @@ export default function GameSettings({
                         <>
                             <Row>
                                 <Col>
-                                    <h2 className="h4">{t("gameSettings")}</h2>
-                                    <Form>
-                                        <p>{t("gameSettingsHitGoal")}</p>
-                                        <Form.Group className="mb-2">
-                                            <Form.Label>{t("goal")}</Form.Label>
-                                            <Form.Control
-                                                type="number"
-                                                min={1}
-                                                placeholder={t("goal")}
-                                                disabled={!editable}
-                                                value={goal}
-                                                onChange={(e) =>
-                                                    setGoal(
-                                                        e.currentTarget
-                                                            .value === ""
-                                                            ? 1
-                                                            : parseInt(
-                                                                  e
-                                                                      .currentTarget
-                                                                      .value,
-                                                                  10,
-                                                              ),
-                                                    )
-                                                }
-                                            />
-                                        </Form.Group>
-                                        <p>{t("gameSettingsStartTokens")}</p>
-                                        <Form.Group className="mb-2">
+                                    <Form onSubmit={(e) => e.preventDefault()}>
+                                        <Form.Group
+                                            className="mb-3"
+                                            controlId="game-settings-variant"
+                                        >
                                             <Form.Label>
-                                                {t("startTokens")}
+                                                {t("variant")}
                                             </Form.Label>
-                                            <Form.Control
-                                                type="number"
-                                                min={0}
-                                                placeholder={t("startTokens")}
-                                                value={startTokens}
+                                            <Form.Select
+                                                value={variant}
                                                 disabled={!editable}
-                                                onChange={(e) =>
-                                                    setStartTokens(
-                                                        e.currentTarget
-                                                            .value === ""
-                                                            ? 0
-                                                            : parseInt(
-                                                                  e
-                                                                      .currentTarget
-                                                                      .value,
-                                                                  10,
-                                                              ),
+                                                onChange={(e) => {
+                                                    const v = e.currentTarget
+                                                        .value as GameVariant
+                                                    setVariant(v)
+                                                    setHitDuration(
+                                                        v === GameVariant.Bingo
+                                                            ? 25
+                                                            : 20,
                                                     )
-                                                }
-                                            />
+                                                }}
+                                            >
+                                                <option
+                                                    value={GameVariant.Classic}
+                                                >
+                                                    {t("variantClassic")}
+                                                </option>
+                                                <option
+                                                    value={GameVariant.Bingo}
+                                                >
+                                                    {t("variantBingo")}
+                                                </option>
+                                            </Form.Select>
                                         </Form.Group>
-                                        <p>{t("gameSettingsHitDuration")}</p>
+                                        {variant === GameVariant.Bingo ? (
+                                            <Form.Group
+                                                className="mb-3"
+                                                controlId="game-settings-difficulty"
+                                            >
+                                                <Form.Label>
+                                                    {t("bingoDifficulty")}
+                                                </Form.Label>
+                                                <Form.Select
+                                                    value={difficulty}
+                                                    disabled={!editable}
+                                                    onChange={(e) =>
+                                                        setDifficulty(
+                                                            e.currentTarget
+                                                                .value as BingoDifficulty,
+                                                        )
+                                                    }
+                                                >
+                                                    <option
+                                                        value={
+                                                            BingoDifficulty.Beginner
+                                                        }
+                                                    >
+                                                        {t(
+                                                            "bingoDifficultyBeginner",
+                                                        )}
+                                                    </option>
+                                                    <option
+                                                        value={
+                                                            BingoDifficulty.Expert
+                                                        }
+                                                    >
+                                                        {t(
+                                                            "bingoDifficultyExpert",
+                                                        )}
+                                                    </option>
+                                                </Form.Select>
+                                            </Form.Group>
+                                        ) : (
+                                            <>
+                                                <p>
+                                                    {t("gameSettingsHitGoal")}
+                                                </p>
+                                                <Form.Group className="mb-2">
+                                                    <Form.Label>
+                                                        {t("goal")}
+                                                    </Form.Label>
+                                                    <Form.Control
+                                                        type="number"
+                                                        min={1}
+                                                        placeholder={t("goal")}
+                                                        disabled={!editable}
+                                                        value={goal}
+                                                        onChange={(e) =>
+                                                            setGoal(
+                                                                e.currentTarget
+                                                                    .value ===
+                                                                    ""
+                                                                    ? 1
+                                                                    : parseInt(
+                                                                          e
+                                                                              .currentTarget
+                                                                              .value,
+                                                                          10,
+                                                                      ),
+                                                            )
+                                                        }
+                                                    />
+                                                </Form.Group>
+                                                <p>
+                                                    {t(
+                                                        "gameSettingsStartTokens",
+                                                    )}
+                                                </p>
+                                                <Form.Group className="mb-2">
+                                                    <Form.Label>
+                                                        {t("startTokens")}
+                                                    </Form.Label>
+                                                    <Form.Control
+                                                        type="number"
+                                                        min={0}
+                                                        placeholder={t(
+                                                            "startTokens",
+                                                        )}
+                                                        value={startTokens}
+                                                        disabled={!editable}
+                                                        onChange={(e) =>
+                                                            setStartTokens(
+                                                                e.currentTarget
+                                                                    .value ===
+                                                                    ""
+                                                                    ? 0
+                                                                    : parseInt(
+                                                                          e
+                                                                              .currentTarget
+                                                                              .value,
+                                                                          10,
+                                                                      ),
+                                                            )
+                                                        }
+                                                    />
+                                                </Form.Group>
+                                            </>
+                                        )}
+                                        <p>
+                                            {t(
+                                                variant === GameVariant.Bingo
+                                                    ? "gameSettingsBingoDuration"
+                                                    : "gameSettingsHitDuration",
+                                            )}
+                                        </p>
                                         <Form.Group className="mb-2">
                                             <Form.Label>
                                                 {t("hitDuration")}
@@ -159,6 +260,7 @@ export default function GameSettings({
                                             <Form.Control
                                                 type="number"
                                                 min={1}
+                                                max={255}
                                                 placeholder={t("hitDuration")}
                                                 value={hitDuration}
                                                 disabled={!editable}
@@ -290,6 +392,9 @@ export default function GameSettings({
                                                         start_tokens:
                                                             startTokens,
                                                         packs: packs,
+                                                        variant: variant,
+                                                        bingo_difficulty:
+                                                            difficulty,
                                                     }),
                                                 )
                                                 onHide()

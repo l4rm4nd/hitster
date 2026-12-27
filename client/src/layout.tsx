@@ -2,9 +2,7 @@ import EventManager from "@lomray/event-manager"
 import { useLocalStorage } from "@uidotdev/usehooks"
 import boolifyString from "boolify-string"
 import { useEffect, useMemo, useRef, useState } from "react"
-import Col from "react-bootstrap/Col"
 import Container from "react-bootstrap/Container"
-import Row from "react-bootstrap/Row"
 import Spinner from "react-bootstrap/Spinner"
 import { useCookies } from "react-cookie"
 import { useTranslation } from "react-i18next"
@@ -26,6 +24,7 @@ import {
     IssueCreatedData,
     IssueDeletedData,
 } from "./events"
+import Footer from "./footer"
 import ErrorModal from "./modals/error"
 import WelcomeModal from "./modals/welcome"
 import Navigation from "./navigation"
@@ -157,50 +156,41 @@ export default function Layout() {
     }, [navHeight])
 
     return (
-        <Container fluid className="justify-content-center">
+        <>
             {user === null ? (
-                <Spinner animation="border" role="status">
+                <Spinner animation="border" role="status" className="m-5">
                     <span className="visually-hidden">{t("loading")}</span>
                 </Spinner>
             ) : (
                 <>
-                    <Row>
-                        <header>
-                            <Col>
-                                <NotificationPlayer user={user} />
-                                <Navigation
-                                    user={user}
-                                    onResize={setNavHeight}
-                                />
-                            </Col>
-                        </header>
-                    </Row>
-                    <Row>
-                        <main>
-                            <Col>
-                                <SfxPlayer user={user} />
-                                <WelcomeModal
-                                    show={!boolifyString(welcome)}
-                                    onHide={() => setWelcome("true")}
-                                />
-                                <ErrorModal
-                                    error={error}
-                                    onHide={() => setError(undefined)}
-                                />
-                                <Outlet
-                                    context={
-                                        {
-                                            user,
-                                            showError: (error) =>
-                                                setError(error),
-                                        } satisfies Context
-                                    }
-                                />
-                            </Col>
-                        </main>
-                    </Row>
+                    <header>
+                        <NotificationPlayer user={user} />
+                        <Navigation user={user} onResize={setNavHeight} />
+                    </header>
+                    <Container as="main" fluid="lg" className="py-3">
+                        <SfxPlayer user={user} />
+                        <WelcomeModal
+                            show={!boolifyString(welcome)}
+                            onHide={() => setWelcome("true")}
+                        />
+                        <ErrorModal
+                            error={error}
+                            onHide={() => setError(undefined)}
+                        />
+                        <Outlet
+                            context={
+                                {
+                                    user,
+                                    showError: setError,
+                                } satisfies Context
+                            }
+                        />
+                    </Container>
+                    <Container fluid="lg">
+                        <Footer />
+                    </Container>
                 </>
             )}
-        </Container>
+        </>
     )
 }

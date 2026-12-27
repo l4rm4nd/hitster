@@ -1,33 +1,52 @@
 use crate::{
     GlobalEvent,
+    bingo::ANSWER_GRACE,
     games::{
-        ConfirmationPayload, CreateGamePayload, GameEvent, GameMode, GamePayload,
+        BingoAnswerPayload, BingoErasePayload, BingoJudgePayload, BingoMarkPayload,
+        ConfirmationPayload, CreateGamePayload, Game, GameEvent, GameMode, GamePayload,
         GameSettingsPayload, GameState, SlotPayload,
     },
     responses::{
-        ClaimHitError, ConfirmSlotError, GamesResponse, GetGameError, GuessSlotError, HitError,
-        JoinGameError, LeaveGameError, MessageResponse, SkipHitError, StartGameError,
+        BingoError, ClaimHitError, ConfirmSlotError, GamesResponse, GetGameError, GuessSlotError,
+        HitError, JoinGameError, LeaveGameError, MessageResponse, SkipHitError, StartGameError,
         StopGameError, UpdateGameError,
     },
-    services::ServiceStore,
+    services::{GameService, ServiceStore},
     users::UserAuthenticator,
 };
 use rocket::{
-    Shutdown, State,
+    Request, Response, Shutdown, State,
     fs::NamedFile,
     futures::stream::Stream,
+    http::{ContentType, Status},
+    request::{FromRequest, Outcome},
     response::{
+        self, Responder,
         status::Created,
         stream::{Event, EventStream},
     },
     serde::json::Json,
     tokio::{
+        fs::File,
+        io::{AsyncReadExt, AsyncSeekExt},
         select,
         sync::broadcast::{Sender, error::RecvError},
+        time::sleep_until,
     },
 };
-use rocket_okapi::openapi;
-use std::{default::Default, path::PathBuf};
+use rocket_okapi::{
+    OpenApiError,
+    r#gen::OpenApiGenerator,
+    okapi::openapi3::Responses,
+    openapi,
+    request::{OpenApiFromRequest, RequestHeaderInput},
+    response::OpenApiResponderInner,
+};
+use std::{
+    default::Default,
+    io::{Cursor, SeekFrom},
+    path::{Path, PathBuf},
+};
 use uuid::Uuid;
 
 /// # Create a new game
@@ -63,7 +82,7 @@ pub fn create_game(
     }
 
     if mode == GameMode::Public {
-        let _ = queue.send(GlobalEvent::CreateGame((&game).into()));
+        let _ = queue.send(GlobalEvent::CreateGame(Box::new((&game).into())));
     }
 
     Created::new(format!("/games/{}", game.id)).body(Json((&game).into()))
@@ -173,25 +192,31 @@ pub async fn leave_game(
                 ..Default::default()
             });
 
-            let new_state = games
-                .get(game_id, Some(&user.0))
-                .map(|g| g.state)
-                .unwrap_or_else(|| {
-                    if old_mode == GameMode::Public {
-                        let _ =
-                            global_event_queue.send(GlobalEvent::RemoveGame(game_id.to_string()));
-                    }
+            let game = games.get(game_id, Some(&user.0));
+            let new_state = game.as_ref().map(|g| g.state).unwrap_or_else(|| {
+                if old_mode == GameMode::Public {
+                    let _ = global_event_queue.send(GlobalEvent::RemoveGame(game_id.to_string()));
+                }
 
-                    GameState::Open
-                });
+                GameState::Open
+            });
 
             let _ = game_event_queue.send(GameEvent {
                 game_id: game_id.into(),
                 event: "change_state".into(),
                 state: Some(new_state),
-                players: games
-                    .get(game_id, Some(&user.0))
+                players: game
+                    .as_ref()
                     .map(|g| g.players.iter().map(|p| p.into()).collect::<Vec<_>>()),
+                hit: game
+                    .as_ref()
+                    .filter(|g| g.bingo.is_some())
+                    .and_then(|g| g.hit.as_ref())
+                    .map(|h| h.into()),
+                bingo: game
+                    .as_ref()
+                    .and_then(|g| g.bingo.as_ref())
+                    .map(|b| b.into()),
                 ..Default::default()
             });
 
@@ -223,6 +248,7 @@ pub async fn start_game(
             event: "change_state".into(),
             state: Some(g.state),
             players: Some(g.players.iter().map(|p| p.into()).collect::<Vec<_>>()),
+            bingo: g.bingo.as_ref().map(|b| b.into()),
             ..Default::default()
         });
 
@@ -335,6 +361,11 @@ pub fn get_game(
 ///       <td>Array of players who claimed a hit</td>
 ///     </tr>
 ///     <tr>
+///       <td>bingo</td>
+///       <td></td>
+///       <td>only sent in bingo games whenever anything changes. Contains the keys bingo, hit, players, state and winner</td>
+///     </tr>
+///     <tr>
 ///       <td>guess</td>
 ///       <td>players</td>
 ///       <td>Array of players who last updated their guess</td>
@@ -394,6 +425,136 @@ pub async fn events(
     }
 }
 
+/// the maximum amount of bytes sent for a single range request. Clients will request the remaining bytes on their own.
+const MAX_RANGE_LENGTH: u64 = 1024 * 1024;
+
+/// the range of bytes a client requested, if any. Only single ranges are supported, everything else will be ignored.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ByteRange {
+    Full,
+    From(u64, Option<u64>),
+    Last(u64),
+}
+
+impl ByteRange {
+    fn parse(header: Option<&str>) -> Self {
+        let Some((start, end)) = header
+            .and_then(|h| h.trim().strip_prefix("bytes="))
+            .and_then(|h| h.split_once('-'))
+        else {
+            return Self::Full;
+        };
+
+        match (start.parse::<u64>(), end.parse::<u64>()) {
+            (Ok(start), Ok(end)) if start <= end => Self::From(start, Some(end)),
+            (Ok(start), Err(_)) if end.is_empty() => Self::From(start, None),
+            (Err(_), Ok(last)) if start.is_empty() => Self::Last(last),
+            _ => Self::Full,
+        }
+    }
+
+    /// get the first and last byte to send, or nothing if the range is outside of the file
+    fn resolve(&self, size: u64) -> Option<(u64, u64)> {
+        let (start, end) = match *self {
+            Self::Full => (0, u64::MAX),
+            Self::From(start, end) => (start, end.unwrap_or(u64::MAX)),
+            Self::Last(0) => return None,
+            Self::Last(last) => (size.saturating_sub(last), u64::MAX),
+        };
+
+        (start < size).then(|| {
+            (
+                start,
+                end.min(size - 1)
+                    .min(start.saturating_add(MAX_RANGE_LENGTH - 1)),
+            )
+        })
+    }
+}
+
+#[rocket::async_trait]
+impl<'r> FromRequest<'r> for ByteRange {
+    type Error = std::convert::Infallible;
+
+    async fn from_request(req: &'r Request<'_>) -> Outcome<Self, Self::Error> {
+        Outcome::Success(Self::parse(req.headers().get_one("Range")))
+    }
+}
+
+impl OpenApiFromRequest<'_> for ByteRange {
+    fn from_request_input(
+        _gen: &mut OpenApiGenerator,
+        _name: String,
+        _required: bool,
+    ) -> rocket_okapi::Result<RequestHeaderInput> {
+        Ok(RequestHeaderInput::None)
+    }
+}
+
+/// An audio file with support for range requests, which Safari requires to play any audio at all
+pub enum AudioFile {
+    Full(NamedFile),
+    Partial {
+        data: Vec<u8>,
+        start: u64,
+        size: u64,
+    },
+    OutOfRange(u64),
+}
+
+impl AudioFile {
+    async fn open(path: &Path, range: ByteRange) -> std::io::Result<Self> {
+        if range == ByteRange::Full {
+            return NamedFile::open(path).await.map(Self::Full);
+        }
+
+        let mut file = File::open(path).await?;
+        let size = file.metadata().await?.len();
+        let Some((start, end)) = range.resolve(size) else {
+            return Ok(Self::OutOfRange(size));
+        };
+        let mut data = vec![0; (end - start + 1) as usize];
+
+        file.seek(SeekFrom::Start(start)).await?;
+        file.read_exact(&mut data).await?;
+
+        Ok(Self::Partial { data, start, size })
+    }
+}
+
+impl<'r> Responder<'r, 'static> for AudioFile {
+    fn respond_to(self, req: &'r Request<'_>) -> response::Result<'static> {
+        match self {
+            Self::Full(file) => Response::build_from(file.respond_to(req)?)
+                .raw_header("Accept-Ranges", "bytes")
+                .ok(),
+            Self::Partial { data, start, size } => Response::build()
+                .status(Status::PartialContent)
+                .header(ContentType::new("audio", "mpeg"))
+                .raw_header("Accept-Ranges", "bytes")
+                .raw_header(
+                    "Content-Range",
+                    format!(
+                        "bytes {start}-{end}/{size}",
+                        end = start + data.len() as u64 - 1
+                    ),
+                )
+                .sized_body(data.len(), Cursor::new(data))
+                .ok(),
+            Self::OutOfRange(size) => Response::build()
+                .status(Status::RangeNotSatisfiable)
+                .raw_header("Content-Range", format!("bytes */{size}"))
+                .ok(),
+        }
+    }
+}
+
+impl OpenApiResponderInner for AudioFile {
+    fn responses(generator: &mut OpenApiGenerator) -> Result<Responses, OpenApiError> {
+        NamedFile::responses(generator)
+    }
+}
+
 /// # Get the audio file for a revealed hit
 ///
 /// Retrieve the audio file for a specific revealed hit in a game.
@@ -406,15 +567,16 @@ pub async fn events(
 pub async fn hit(
     game_id: &str,
     hit_id: PathBuf,
+    range: ByteRange,
     serv: &State<ServiceStore>,
-) -> Result<NamedFile, HitError> {
+) -> Result<AudioFile, HitError> {
     let hit = serv.game_service().lock().get_hit(
         game_id,
         hit_id.to_str().and_then(|h| Uuid::parse_str(h).ok()),
     );
 
     if let Ok(hit) = hit {
-        return NamedFile::open(&hit.file()).await.or(Err(HitError {
+        return AudioFile::open(&hit.file(), range).await.or(Err(HitError {
             message: "hit file couldn't be found".into(),
             http_status_code: 404,
         }));
@@ -643,11 +805,15 @@ pub fn update_game(
     serv.game_service()
         .lock()
         .update(game_id, &user.0, &settings)
-        .map(|_| {
+        .map(|game| {
             let _ = queue.send(GameEvent {
                 game_id: game_id.into(),
                 event: "update".into(),
-                settings: Some(settings.into()),
+                // changing the variant affects other settings as well
+                settings: Some(GameSettingsPayload {
+                    hit_duration: Some(game.hit_duration),
+                    ..settings.into()
+                }),
                 ..Default::default()
             });
 
@@ -656,4 +822,257 @@ pub fn update_game(
                 r#type: "success".into(),
             })
         })
+}
+
+/// Inform all players about the current state of a bingo game, and stop the game if there is a winner.
+fn publish_bingo(
+    games: &GameService,
+    queue: &Sender<GameEvent>,
+    game: &Game,
+    winner: Option<Uuid>,
+) {
+    let stopped = winner.and_then(|_| games.stop(&game.id, None).ok());
+    let current = stopped.as_ref().unwrap_or(game);
+
+    let _ = queue.send(GameEvent {
+        game_id: game.id.clone(),
+        event: "bingo".into(),
+        state: Some(current.state),
+        players: Some(current.players.iter().map(|p| p.into()).collect::<Vec<_>>()),
+        hit: game.hit.as_ref().map(|h| h.into()),
+        winner: winner
+            .and_then(|id| game.players.iter().find(|p| p.id == id))
+            .map(|p| p.into()),
+        // the final cards are still interesting after the game ended
+        bingo: game.bingo.as_ref().map(|b| b.into()),
+        ..Default::default()
+    });
+}
+
+fn bingo_response(message: &str) -> Json<MessageResponse> {
+    Json(MessageResponse {
+        message: message.into(),
+        r#type: "success".into(),
+    })
+}
+
+/// # Spin the disco ball
+///
+/// Starts a new round in a bingo game by drawing a random category.
+/// Only the DJ of the round (the player with turn_player set) or the creator of the game can do this.
+/// The hit will be revealed as soon as everyone submitted an answer or the time (hit_duration) is up. There is no time limit in local games.
+
+#[openapi(tag = "Bingo")]
+#[post("/games/<game_id>/bingo/spin")]
+pub async fn bingo_spin(
+    game_id: &str,
+    user: UserAuthenticator,
+    serv: &State<ServiceStore>,
+    queue: &State<Sender<GameEvent>>,
+) -> Result<Json<MessageResponse>, BingoError> {
+    let game_svc = serv.game_service();
+    let games = game_svc.lock();
+    let game = games.bingo_spin(game_id, &user.0)?;
+
+    publish_bingo(&games, queue, &game, None);
+
+    drop(games);
+
+    if let Some(deadline) = game.bingo.as_ref().and_then(|b| b.deadline) {
+        let queue = queue.inner().clone();
+
+        rocket::tokio::spawn(async move {
+            sleep_until((deadline + ANSWER_GRACE).into()).await;
+
+            let games = game_svc.lock();
+
+            if let Some(game) = games.bingo_timeout(&game.id, deadline) {
+                publish_bingo(&games, &queue, &game, None);
+            }
+        });
+    }
+
+    Ok(bingo_response("round started"))
+}
+
+/// # Skip the current hit in a bingo game
+///
+/// Play a different hit, e.g. if the current one cannot be played. The disco ball needs to be spun again afterwards.
+/// Only the DJ or the creator of the game can do this.
+
+#[openapi(tag = "Bingo")]
+#[post("/games/<game_id>/bingo/skip")]
+pub fn bingo_skip(
+    game_id: &str,
+    user: UserAuthenticator,
+    serv: &State<ServiceStore>,
+    queue: &State<Sender<GameEvent>>,
+) -> Result<Json<MessageResponse>, BingoError> {
+    let game_svc = serv.game_service();
+    let games = game_svc.lock();
+    let game = games.bingo_skip(game_id, &user.0)?;
+
+    publish_bingo(&games, queue, &game, None);
+
+    Ok(bingo_response("skipped successfully"))
+}
+
+/// # Submit an answer in a bingo game
+///
+/// Every player can submit one answer per round. See BingoCategory for the possible answers.
+/// When in a local game, the creator can answer for any virtual player by specifying the player id.
+
+#[openapi(tag = "Bingo")]
+#[post(
+    "/games/<game_id>/bingo/answer/<player_id..>",
+    format = "json",
+    data = "<answer>"
+)]
+pub fn bingo_answer(
+    game_id: &str,
+    player_id: PathBuf,
+    answer: Json<BingoAnswerPayload>,
+    user: UserAuthenticator,
+    serv: &State<ServiceStore>,
+    queue: &State<Sender<GameEvent>>,
+) -> Result<Json<MessageResponse>, BingoError> {
+    let player_id = player_id.to_str().and_then(|p| Uuid::parse_str(p).ok());
+    let game_svc = serv.game_service();
+    let games = game_svc.lock();
+    let game = games.bingo_answer(game_id, &user.0, player_id, answer.into_inner().answer)?;
+
+    publish_bingo(&games, queue, &game, None);
+
+    Ok(bingo_response("answer submitted successfully"))
+}
+
+/// # Cross out a box
+///
+/// Everyone who submitted the correct answer can cross out one box of the current category.
+/// When in a local game, the creator can do this for any virtual player by specifying the player id.
+
+#[openapi(tag = "Bingo")]
+#[post(
+    "/games/<game_id>/bingo/mark/<player_id..>",
+    format = "json",
+    data = "<mark>"
+)]
+pub fn bingo_mark(
+    game_id: &str,
+    player_id: PathBuf,
+    mark: Json<BingoMarkPayload>,
+    user: UserAuthenticator,
+    serv: &State<ServiceStore>,
+    queue: &State<Sender<GameEvent>>,
+) -> Result<Json<MessageResponse>, BingoError> {
+    let player_id = player_id.to_str().and_then(|p| Uuid::parse_str(p).ok());
+    let game_svc = serv.game_service();
+    let games = game_svc.lock();
+    let (game, winner) = games.bingo_mark(game_id, &user.0, player_id, mark.cell)?;
+
+    publish_bingo(&games, queue, &game, winner);
+
+    Ok(bingo_response("box crossed out"))
+}
+
+/// # Remove a cross from the card of an opponent
+///
+/// Players who guess the exact year within the Within4Years and Within2Years categories can remove one cross from the card of an opponent.
+/// When in a local game, the creator can do this for any virtual player by specifying the player id.
+
+#[openapi(tag = "Bingo")]
+#[post(
+    "/games/<game_id>/bingo/erase/<player_id..>",
+    format = "json",
+    data = "<erase>"
+)]
+pub fn bingo_erase(
+    game_id: &str,
+    player_id: PathBuf,
+    erase: Json<BingoErasePayload>,
+    user: UserAuthenticator,
+    serv: &State<ServiceStore>,
+    queue: &State<Sender<GameEvent>>,
+) -> Result<Json<MessageResponse>, BingoError> {
+    let player_id = player_id.to_str().and_then(|p| Uuid::parse_str(p).ok());
+    let game_svc = serv.game_service();
+    let games = game_svc.lock();
+    let (game, winner) = games.bingo_erase(
+        game_id,
+        &user.0,
+        player_id,
+        erase.target.as_ref().map(|t| (t.player, t.cell)),
+    )?;
+
+    publish_bingo(&games, queue, &game, winner);
+
+    Ok(bingo_response("decision submitted successfully"))
+}
+
+/// # Overrule an answer
+///
+/// The creator of the game can overrule the decision of the server for titles and artists, and needs to decide whether a hit is performed by a group.
+
+#[openapi(tag = "Bingo")]
+#[post("/games/<game_id>/bingo/judge", format = "json", data = "<decision>")]
+pub fn bingo_judge(
+    game_id: &str,
+    decision: Json<BingoJudgePayload>,
+    user: UserAuthenticator,
+    serv: &State<ServiceStore>,
+    queue: &State<Sender<GameEvent>>,
+) -> Result<Json<MessageResponse>, BingoError> {
+    let game_svc = serv.game_service();
+    let games = game_svc.lock();
+    let game = games.bingo_judge(game_id, &user.0, &decision)?;
+
+    publish_bingo(&games, queue, &game, None);
+
+    Ok(bingo_response("decision submitted successfully"))
+}
+
+/// # Finish the current round
+///
+/// Continue with the next round, or end the game if there is a winner. Only the DJ or the creator of the game can do this.
+/// Players who didn't cross out their box yet will have one picked for them.
+
+#[openapi(tag = "Bingo")]
+#[post("/games/<game_id>/bingo/next")]
+pub fn bingo_next(
+    game_id: &str,
+    user: UserAuthenticator,
+    serv: &State<ServiceStore>,
+    queue: &State<Sender<GameEvent>>,
+) -> Result<Json<MessageResponse>, BingoError> {
+    let game_svc = serv.game_service();
+    let games = game_svc.lock();
+    let (game, winner) = games.bingo_next(game_id, &user.0)?;
+
+    publish_bingo(&games, queue, &game, winner);
+
+    Ok(bingo_response("round finished"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parses_ranges() {
+        let resolve = |h: &str| ByteRange::parse(Some(h)).resolve(1000);
+
+        assert_eq!(ByteRange::parse(None), ByteRange::Full);
+        assert_eq!(ByteRange::parse(Some("bytes=5-1")), ByteRange::Full);
+        assert_eq!(ByteRange::parse(Some("bytes=0-1,4-5")), ByteRange::Full);
+        assert_eq!(resolve("bytes=0-1"), Some((0, 1)));
+        assert_eq!(resolve("bytes=0-"), Some((0, 999)));
+        assert_eq!(resolve("bytes=990-2000"), Some((990, 999)));
+        assert_eq!(resolve("bytes=-10"), Some((990, 999)));
+        assert_eq!(resolve("bytes=-0"), None);
+        assert_eq!(resolve("bytes=1000-"), None);
+        assert_eq!(
+            ByteRange::parse(Some("bytes=0-")).resolve(u64::MAX),
+            Some((0, MAX_RANGE_LENGTH - 1))
+        );
+    }
 }

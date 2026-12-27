@@ -1,7 +1,5 @@
 use crate::{
-    hits::{
-        DownloadHitData, HitSearchFilter, HitSearchPack, HitSearchQuery, SortBy, SortDirection,
-    },
+    hits::{HitSearchFilter, HitSearchPack, HitSearchQuery, SortBy, SortDirection},
     responses::PaginatedResponse,
 };
 use hitster_core::{Hit, HitId, HitsterData, Pack};
@@ -21,10 +19,11 @@ fn includes_filter(filters: &Option<Vec<HitSearchFilter>>, filter: HitSearchFilt
 
 pub struct HitService {
     hitster_data: HitsterData,
-    downloading: bool,
-    processing: bool,
+    /// amount of hits that are currently downloading
+    downloading: usize,
+    /// amount of hits that are currently processing or waiting for it
+    processing: usize,
     dl_sender: Option<Sender<Hit>>,
-    process_sender: Option<Sender<DownloadHitData>>,
     availability_sender: Option<Sender<Hit>>,
 }
 
@@ -32,10 +31,9 @@ impl HitService {
     pub fn new(hitster_data: HitsterData) -> Self {
         Self {
             hitster_data,
-            downloading: false,
-            processing: false,
+            downloading: 0,
+            processing: 0,
             dl_sender: None,
-            process_sender: None,
             availability_sender: None,
         }
     }
@@ -60,31 +58,30 @@ impl HitService {
         self.hitster_data.insert_pack(pack);
     }
 
+    /// amount of hits that are downloading or waiting to be downloaded
     pub fn downloading(&self) -> usize {
-        if self.downloading {
-            self.dl_sender.as_ref().map(|d| d.len() + 1).unwrap_or(0)
-        } else {
-            0
-        }
+        self.downloading + self.dl_sender.as_ref().map(|d| d.len()).unwrap_or(0)
     }
 
-    pub fn set_downloading(&mut self, downloading: bool) {
-        self.downloading = downloading
+    pub fn start_download(&mut self) {
+        self.downloading += 1;
+    }
+
+    /// successfully downloaded hits need to be processed afterwards
+    pub fn finish_download(&mut self, success: bool) {
+        self.downloading -= 1;
+
+        if success {
+            self.processing += 1;
+        }
     }
 
     pub fn processing(&self) -> usize {
-        if self.processing {
-            self.process_sender
-                .as_ref()
-                .map(|p| p.len() + 1)
-                .unwrap_or(0)
-        } else {
-            0
-        }
+        self.processing
     }
 
-    pub fn set_processing(&mut self, processing: bool) {
-        self.processing = processing
+    pub fn finish_processing(&mut self) {
+        self.processing -= 1;
     }
 
     pub fn get_packs(&self) -> Vec<&Pack> {
@@ -103,13 +100,8 @@ impl HitService {
         self.hitster_data.get_hits_for_packs(packs)
     }
 
-    pub fn set_download_info(
-        &mut self,
-        dl_sender: Sender<Hit>,
-        process_sender: Sender<DownloadHitData>,
-    ) {
+    pub fn set_download_sender(&mut self, dl_sender: Sender<Hit>) {
         self.dl_sender = Some(dl_sender);
-        self.process_sender = Some(process_sender);
     }
 
     pub fn set_availability_sender(&mut self, availability_sender: Sender<Hit>) {

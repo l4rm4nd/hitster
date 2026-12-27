@@ -1,8 +1,12 @@
 use crate::{
-    games::{Game, GameMode, GameSettingsPayload, GameState, Player, PlayerState, Slot},
+    bingo::{BingoGame, BingoPhase},
+    games::{
+        BingoJudgePayload, Game, GameMode, GameSettingsPayload, GameState, GameVariant, Player,
+        PlayerState, Slot,
+    },
     responses::{
-        ClaimHitError, ConfirmSlotError, GuessSlotError, HitError, JoinGameError, LeaveGameError,
-        SkipHitError, StartGameError, StopGameError, UpdateGameError,
+        BingoError, ClaimHitError, ConfirmSlotError, GuessSlotError, HitError, JoinGameError,
+        LeaveGameError, SkipHitError, StartGameError, StopGameError, UpdateGameError,
     },
     services::{HitService, ServiceHandle},
 };
@@ -16,8 +20,22 @@ use rand::{
 use std::{
     collections::{HashMap, HashSet, VecDeque},
     sync::Mutex,
+    time::Duration,
 };
 use uuid::Uuid;
+
+/// the amount of hits that need to be available to start a bingo game
+const MIN_BINGO_HITS: usize = 10;
+const DEFAULT_HIT_DURATION: u8 = 20;
+/// that's the time the disco ball gives to the players in the original game
+const DEFAULT_BINGO_HIT_DURATION: u8 = 25;
+
+fn bingo_error(http_status_code: u16, message: &str) -> BingoError {
+    BingoError {
+        http_status_code,
+        message: message.into(),
+    }
+}
 
 pub struct GameServiceData {
     games: HashMap<String, Game>,
@@ -67,7 +85,7 @@ impl GameService {
             players: vec![player],
             state: GameState::Open,
             hits_remaining: hs.copy_hits().into_iter().collect::<VecDeque<_>>(),
-            hit_duration: 20,
+            hit_duration: DEFAULT_HIT_DURATION,
             start_tokens: 2,
             goal: 10,
             hit: None,
@@ -75,6 +93,9 @@ impl GameService {
             mode,
             remembered_hits: vec![],
             last_scored: None,
+            variant: GameVariant::Classic,
+            bingo_difficulty: Default::default(),
+            bingo: None,
         };
 
         drop(hs);
@@ -234,7 +255,13 @@ impl GameService {
                     game.players.get_mut(idx).unwrap().turn_player = true;
                 }
 
-                if game.state != GameState::Open {
+                if game.variant == GameVariant::Bingo {
+                    let hit = game.hits_remaining.front().cloned();
+
+                    if let Some(bingo) = game.bingo.as_mut() {
+                        bingo.remove_player(id, hit.as_ref());
+                    }
+                } else if game.state != GameState::Open {
                     for i in 0..game.players.len() {
                         game.players.get_mut(i).unwrap().guess = None;
                         if game.players.get(i).unwrap().turn_player {
@@ -249,6 +276,8 @@ impl GameService {
                 }
 
                 let plr = game.players.remove(pos);
+
+                Self::sync_bingo_states(game);
 
                 if game.players.iter().filter(|p| !p.r#virtual).count() == 0 {
                     data.games.remove(game_id);
@@ -301,6 +330,10 @@ impl GameService {
                     .cloned()
                     .collect::<Vec<_>>();
                 let remembered_hits_count = remembered_hits.len();
+                let required_hits = match game.variant {
+                    GameVariant::Classic => game.players.len() * game.goal as usize * 2,
+                    GameVariant::Bingo => MIN_BINGO_HITS,
+                };
 
                 let mut hits_remaining: VecDeque<Hit> = self
                     .hit_service
@@ -311,15 +344,13 @@ impl GameService {
                     .cloned()
                     .collect::<_>();
 
-                if hits_remaining.len() + remembered_hits_count
-                    < (game.players.len() * game.goal as usize * 2)
-                {
+                if hits_remaining.len() + remembered_hits_count < required_hits {
                     return Err(StartGameError {
                         http_status_code: 409,
                         message: format!(
                             "There aren't enough hits available to start a game ({} individual hits in the currently selected packs, {} hits are required)",
                             hits_remaining.len() + remembered_hits_count,
-                            game.players.len() * game.goal as usize * 2
+                            required_hits
                         ),
                     });
                 }
@@ -334,6 +365,24 @@ impl GameService {
                 game.players.shuffle(&mut rng);
                 game.players.get_mut(0).unwrap().state = PlayerState::Guessing;
                 game.players.get_mut(0).unwrap().turn_player = true;
+
+                if game.variant == GameVariant::Bingo {
+                    game.hit = None;
+                    game.bingo = Some(BingoGame::new(
+                        game.bingo_difficulty,
+                        game.players.iter().map(|p| p.id),
+                        &mut rng,
+                    ));
+
+                    if game.hits_remaining.is_empty() {
+                        Self::recycle_hits(game);
+                    }
+
+                    Self::sync_bingo_states(game);
+                    self.enqueue_availability_check(game.hits_remaining.front().cloned());
+
+                    return Ok(game.clone());
+                }
 
                 for i in 0..game.players.len() {
                     let player = game.players.get_mut(i).unwrap();
@@ -384,6 +433,7 @@ impl GameService {
 
             game.state = GameState::Open;
             game.last_scored = None;
+            game.bingo = None;
             game.hits_remaining.clear();
 
             for p in game.players.iter_mut() {
@@ -480,6 +530,11 @@ impl GameService {
             if !game.players.iter().any(|p| p.id == user.id) {
                 return Err(GuessSlotError {
                     message: "user is not part of this game".into(),
+                    http_status_code: 409,
+                });
+            } else if game.variant == GameVariant::Bingo {
+                return Err(GuessSlotError {
+                    message: "this isn't possible in a bingo game".into(),
                     http_status_code: 409,
                 });
             } else if player_id.is_some() && game.mode != GameMode::Local {
@@ -672,6 +727,11 @@ impl GameService {
             if !game.players.iter().any(|p| p.id == user.id) {
                 return Err(ConfirmSlotError {
                     message: "user is not part of this game".into(),
+                    http_status_code: 409,
+                });
+            } else if game.variant == GameVariant::Bingo {
+                return Err(ConfirmSlotError {
+                    message: "this isn't possible in a bingo game".into(),
                     http_status_code: 409,
                 });
             } else if self.get_winner(game).is_some() {
@@ -956,7 +1016,19 @@ impl GameService {
 
             game.start_tokens = settings.start_tokens.unwrap_or(game.start_tokens);
             game.goal = settings.goal.unwrap_or(game.goal);
-            game.hit_duration = settings.hit_duration.unwrap_or(game.hit_duration);
+
+            if let Some(variant) = settings.variant
+                && variant != game.variant
+            {
+                game.variant = variant;
+                game.hit_duration = match variant {
+                    GameVariant::Classic => DEFAULT_HIT_DURATION,
+                    GameVariant::Bingo => DEFAULT_BINGO_HIT_DURATION,
+                };
+            }
+
+            game.bingo_difficulty = settings.bingo_difficulty.unwrap_or(game.bingo_difficulty);
+            game.hit_duration = settings.hit_duration.unwrap_or(game.hit_duration).max(1);
 
             Ok(game.clone())
         } else {
@@ -965,6 +1037,262 @@ impl GameService {
                 http_status_code: 404,
             })
         }
+    }
+
+    /// shuffle all hits that were already played and use them again
+    fn recycle_hits(game: &mut Game) {
+        let mut hits = std::mem::take(&mut game.remembered_hits);
+
+        hits.shuffle(&mut rng());
+        game.hits_remaining = hits.into();
+    }
+
+    /// Map the state of a bingo round to the states of the game and its players
+    fn sync_bingo_states(game: &mut Game) {
+        let Some(bingo) = game.bingo.as_ref() else {
+            return;
+        };
+
+        game.state = if bingo.phase == BingoPhase::Revealed {
+            GameState::Confirming
+        } else {
+            GameState::Guessing
+        };
+        game.hit = (bingo.phase == BingoPhase::Revealed)
+            .then(|| game.hits_remaining.front().cloned())
+            .flatten();
+
+        for p in game.players.iter_mut() {
+            p.state = match bingo.phase {
+                BingoPhase::Spinning if p.turn_player => PlayerState::Guessing,
+                BingoPhase::Answering if bingo.needs_answer(p.id) => PlayerState::Guessing,
+                BingoPhase::Revealed
+                    if bingo
+                        .players
+                        .iter()
+                        .any(|b| b.id == p.id && (b.can_mark || b.can_erase)) =>
+                {
+                    PlayerState::Confirming
+                }
+                _ => PlayerState::Waiting,
+            };
+        }
+    }
+
+    /// Run an action within a bingo game.
+    /// The callback receives the game, the bingo data and the id of the player the action is supposed to be executed for.
+    fn with_bingo<T>(
+        &self,
+        game_id: &str,
+        user: &User,
+        player_id: Option<Uuid>,
+        action: impl FnOnce(&mut Game, &mut BingoGame, Uuid) -> Result<T, BingoError>,
+    ) -> Result<(Game, T), BingoError> {
+        let mut data = self.data.lock().unwrap();
+        let game = data
+            .games
+            .get_mut(game_id)
+            .ok_or_else(|| bingo_error(404, "game not found"))?;
+        let player = game
+            .players
+            .iter()
+            .find(|p| p.id == user.id)
+            .ok_or_else(|| bingo_error(409, "user is not part of this game"))?;
+
+        if player_id.is_some_and(|id| id != user.id)
+            && (game.mode != GameMode::Local || !player.creator)
+        {
+            return Err(bingo_error(
+                403,
+                "only the creator of a local game can act for other players",
+            ));
+        }
+
+        let mut bingo = game
+            .bingo
+            .take()
+            .ok_or_else(|| bingo_error(409, "there is no bingo game running"))?;
+        let res = action(game, &mut bingo, player_id.unwrap_or(user.id));
+
+        game.bingo = Some(bingo);
+        Self::sync_bingo_states(game);
+
+        res.map(|res| (game.clone(), res))
+    }
+
+    /// some actions may only be executed by the DJ of the current round or the creator of the game
+    fn check_dj(game: &Game, user: &User) -> Result<(), BingoError> {
+        if game
+            .players
+            .iter()
+            .any(|p| p.id == user.id && (p.creator || p.turn_player))
+        {
+            Ok(())
+        } else {
+            Err(bingo_error(
+                403,
+                "only the DJ or the creator of the game can do this",
+            ))
+        }
+    }
+
+    fn next_bingo_hit(game: &mut Game) {
+        if let Some(hit) = game.hits_remaining.pop_front() {
+            game.remembered_hits.push(hit);
+        }
+
+        if game.hits_remaining.is_empty() {
+            Self::recycle_hits(game);
+        }
+    }
+
+    pub fn bingo_spin(&self, game_id: &str, user: &User) -> Result<Game, BingoError> {
+        self.with_bingo(game_id, user, None, |game, bingo, _| {
+            Self::check_dj(game, user)?;
+            bingo
+                .spin(
+                    // everyone shares one device in local games, so there is no useful time limit
+                    (game.mode != GameMode::Local)
+                        .then(|| Duration::from_secs(game.hit_duration.into())),
+                    &mut rng(),
+                )
+                .map_err(|e| bingo_error(409, e))
+        })
+        .map(|(game, _)| game)
+    }
+
+    pub fn bingo_skip(&self, game_id: &str, user: &User) -> Result<Game, BingoError> {
+        let game = self
+            .with_bingo(game_id, user, None, |game, bingo, _| {
+                Self::check_dj(game, user)?;
+                bingo.skip().map_err(|e| bingo_error(409, e))?;
+                Self::next_bingo_hit(game);
+                Ok(())
+            })
+            .map(|(game, _)| game)?;
+
+        self.enqueue_availability_check(game.hits_remaining.front().cloned());
+
+        Ok(game)
+    }
+
+    pub fn bingo_answer(
+        &self,
+        game_id: &str,
+        user: &User,
+        player_id: Option<Uuid>,
+        answer: Option<String>,
+    ) -> Result<Game, BingoError> {
+        self.with_bingo(game_id, user, player_id, |game, bingo, player| {
+            let hit = game
+                .hits_remaining
+                .front()
+                .ok_or_else(|| bingo_error(500, "no hit found"))?;
+            bingo
+                .answer(player, answer, hit)
+                .map_err(|e| bingo_error(409, e))
+        })
+        .map(|(game, _)| game)
+    }
+
+    /// Reveal the hit because the time is up. The deadline identifies the round,
+    /// nothing happens if that round was already finished.
+    pub fn bingo_timeout(&self, game_id: &str, deadline: std::time::Instant) -> Option<Game> {
+        let mut data = self.data.lock().unwrap();
+        let game = data.games.get_mut(game_id)?;
+        let hit = game.hits_remaining.front().cloned()?;
+        let bingo = game
+            .bingo
+            .as_mut()
+            .filter(|b| b.phase == BingoPhase::Answering && b.deadline == Some(deadline))?;
+
+        bingo.reveal(&hit);
+        Self::sync_bingo_states(game);
+
+        Some(game.clone())
+    }
+
+    /// returns the winner if crossing out the box decides the game
+    pub fn bingo_mark(
+        &self,
+        game_id: &str,
+        user: &User,
+        player_id: Option<Uuid>,
+        cell: usize,
+    ) -> Result<(Game, Option<Uuid>), BingoError> {
+        self.with_bingo(game_id, user, player_id, |_, bingo, player| {
+            bingo.mark(player, cell).map_err(|e| bingo_error(409, e))?;
+            Ok(bingo.early_winner())
+        })
+    }
+
+    pub fn bingo_erase(
+        &self,
+        game_id: &str,
+        user: &User,
+        player_id: Option<Uuid>,
+        target: Option<(Uuid, usize)>,
+    ) -> Result<(Game, Option<Uuid>), BingoError> {
+        self.with_bingo(game_id, user, player_id, |_, bingo, player| {
+            bingo
+                .erase(player, target)
+                .map_err(|e| bingo_error(409, e))?;
+            Ok(bingo.early_winner())
+        })
+    }
+
+    pub fn bingo_judge(
+        &self,
+        game_id: &str,
+        user: &User,
+        decision: &BingoJudgePayload,
+    ) -> Result<Game, BingoError> {
+        self.with_bingo(game_id, user, None, |game, bingo, _| {
+            if !game.players.iter().any(|p| p.id == user.id && p.creator) {
+                return Err(bingo_error(
+                    403,
+                    "only the creator of the game can overrule answers",
+                ));
+            }
+
+            match decision {
+                BingoJudgePayload::Answer { player, correct } => bingo.judge(*player, *correct),
+                BingoJudgePayload::Group(group) => bingo.decide_group(*group),
+            }
+            .map_err(|e| bingo_error(409, e))
+        })
+        .map(|(game, _)| game)
+    }
+
+    /// finish the current round. Returns the winner, if there is one.
+    pub fn bingo_next(
+        &self,
+        game_id: &str,
+        user: &User,
+    ) -> Result<(Game, Option<Uuid>), BingoError> {
+        let (game, winner) = self.with_bingo(game_id, user, None, |game, bingo, _| {
+            Self::check_dj(game, user)?;
+
+            let winner = bingo.finish_round().map_err(|e| bingo_error(409, e))?;
+
+            if winner.is_none() {
+                Self::next_bingo_hit(game);
+
+                let len = game.players.len();
+                let dj = game.players.iter().position(|p| p.turn_player).unwrap_or(0);
+
+                game.players[dj].turn_player = false;
+                game.players[(dj + 1) % len].turn_player = true;
+            }
+
+            Ok(winner)
+        })?;
+
+        if winner.is_none() {
+            self.enqueue_availability_check(game.hits_remaining.front().cloned());
+        }
+
+        Ok((game, winner))
     }
 
     pub fn get_winner(&self, game: &Game) -> Option<Player> {

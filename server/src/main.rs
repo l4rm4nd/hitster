@@ -1,3 +1,4 @@
+mod bingo;
 mod games;
 mod hits;
 mod merge_db;
@@ -46,7 +47,7 @@ extern crate rocket;
 #[derive(Serialize, JsonSchema, Clone, Eq, PartialEq, Debug)]
 #[serde(rename_all = "snake_case")]
 pub enum GlobalEvent {
-    CreateGame(GamePayload),
+    CreateGame(Box<GamePayload>),
     CreateHitIssue(HitIssue),
     ProcessHits {
         available: usize,
@@ -141,6 +142,13 @@ fn rocket_from_config(figment: Figment) -> Rocket<Build> {
                 users_routes::logout,
                 users_routes::register,
                 //users_routes::get_user,
+                games_routes::bingo_answer,
+                games_routes::bingo_erase,
+                games_routes::bingo_judge,
+                games_routes::bingo_mark,
+                games_routes::bingo_next,
+                games_routes::bingo_skip,
+                games_routes::bingo_spin,
                 games_routes::claim_hit,
                 games_routes::confirm_slot,
                 games_routes::create_game,

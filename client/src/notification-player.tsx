@@ -68,11 +68,7 @@ export default function NotificationPlayer({ user }: { user: User | null }) {
                             : nodeToString(e.text),
                 } satisfies SpeechEvent)
                 if (e.toast !== false)
-                    toast(
-                        <div className="p-3" aria-hidden={true}>
-                            {e.text}
-                        </div>,
-                    )
+                    toast(<div aria-hidden={true}>{e.text}</div>)
                 if (timer.current === null) {
                     handleSpeechEvent()
                 }
@@ -480,11 +476,12 @@ export default function NotificationPlayer({ user }: { user: User | null }) {
         <>
             <div aria-hidden={true}>
                 <ToastContainer
-                    position="top-right"
-                    autoClose={false}
+                    position="bottom-center"
+                    autoClose={4000}
+                    limit={2}
                     hideProgressBar={true}
                     newestOnTop={true}
-                    closeOnClick={false}
+                    closeOnClick={true}
                     pauseOnFocusLoss={false}
                     role=""
                     closeButton

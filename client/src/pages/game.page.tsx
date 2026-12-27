@@ -7,13 +7,13 @@ import {
 } from "@rwh/keystrokes"
 import deepcopy from "deep-copy"
 import { detect } from "detect-browser"
-import { useCallback, useEffect, useMemo } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import Button from "react-bootstrap/Button"
 import ButtonGroup from "react-bootstrap/ButtonGroup"
 import Dropdown from "react-bootstrap/Dropdown"
 import DropdownButton from "react-bootstrap/DropdownButton"
-import Table from "react-bootstrap/Table"
 import { Trans, useTranslation } from "react-i18next"
+import { BsGearFill, BsPersonPlusFill, BsShareFill } from "react-icons/bs"
 import { Link, useLoaderData, useNavigate } from "react-router"
 import { titleCase } from "title-case"
 import { useImmer } from "use-immer"
@@ -23,6 +23,7 @@ import {
     GameEvent,
     GameMode,
     GameState,
+    GameVariant,
     Hit,
     Player,
     PlayerState,
@@ -36,6 +37,7 @@ import {
     HitRevealedData,
     JoinedGameData,
     LeftGameData,
+    NotificationData,
     ScoredData,
     SkippedHitData,
     TokenReceivedData,
@@ -45,6 +47,8 @@ import { useModalShown } from "../hooks"
 import ReportHitIssueModal from "../modals/report-hit-issue"
 import GameService from "../services/games.service"
 import AddLocalPlayerScreen from "./game/add-local-player"
+import BingoGame from "./game/bingo/bingo-game"
+import { getRoundTiming } from "./game/bingo/utils"
 import GameEndScreen from "./game/end-screen"
 import { HitPlayer } from "./game/hit-player"
 import HitsView from "./game/hits-view"
@@ -52,10 +56,25 @@ import LeaveGameQuestion from "./game/leave-game-question"
 import GameSettings from "./game/settings"
 import SlotSelector from "./game/slot-selector"
 
+async function shareGame(onCopied: () => void) {
+    const url = window.location.href
+
+    if (navigator.share) {
+        // rejects if the user closes the dialog
+        await navigator.share({ title: "Hitster", url }).catch(() => {})
+    } else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(url)
+        onCopied()
+    }
+}
+
 export default function Game() {
     const gameService = useMemo(() => new GameService(), [])
     const { user, showError } = useContext()
     const [game, setGame] = useImmer(useLoaderData() as GameEntity)
+    const [timing, setTiming] = useState(() =>
+        getRoundTiming(game.bingo, game.hit_duration, null),
+    )
     const [hitSrc, setHitSrc] = useImmer("")
     const [showHits, setShowHits] = useImmer<boolean[]>([])
     const [gameEndedState, setGameEndedState] = useImmer<GameEntity | null>(
@@ -68,6 +87,9 @@ export default function Game() {
     const { t } = useTranslation()
     const [winner, setWinner] = useImmer<Player | null>(null)
     const modalShown = useModalShown()
+    const isBingo = game.variant === GameVariant.Bingo
+    const me = game.players.find((p) => p.id === user?.id)
+    const isRunning = game.state !== GameState.Open
     const [showLeaveGameQuestion, setShowLeaveGameQuestion] = useImmer(false)
 
     const joinOrLeaveGame = useCallback(async () => {
@@ -138,13 +160,74 @@ export default function Game() {
         )
     }, [game.players, user])
 
+    const hitDuration = useRef(game.hit_duration)
+
+    useEffect(() => {
+        hitDuration.current = game.hit_duration
+    }, [game.hit_duration])
+
     useEffect(() => {
         const eventSource = new EventSource(`/api/games/${game.id}/events`)
+        let connected = false
+
+        // Phones suspend pages as soon as the screen turns off, and thus miss events
+        const resync = async () => {
+            const current = await gameService
+                .get(game.id)
+                .catch(() => undefined)
+
+            if (current === undefined) return
+
+            setGame(current)
+            setTiming((timing) =>
+                getRoundTiming(current.bingo, current.hit_duration, timing),
+            )
+        }
+
+        const handleVisibilityChange = () => {
+            if (document.visibilityState === "visible") resync()
+        }
+
+        document.addEventListener("visibilitychange", handleVisibilityChange)
+
+        eventSource.addEventListener("open", () => {
+            if (connected) resync()
+            connected = true
+        })
+
+        eventSource.addEventListener("bingo", (e) => {
+            const ge = GameEvent.parse(JSON.parse(e.data))
+
+            setTiming((timing) =>
+                getRoundTiming(ge.bingo, hitDuration.current, timing),
+            )
+            setGame((g) => {
+                g.state = ge.state ?? g.state
+                g.players = ge.players ?? g.players
+                g.hit = ge.hit ?? null
+                g.bingo = ge.bingo ?? null
+
+                if (ge.winner !== undefined) {
+                    EventManager.publish(Events.gameEnded, {
+                        game: deepcopy(g),
+                        winner: ge.winner,
+                    } satisfies GameEndedData)
+                }
+
+                if (g.state === GameState.Open) g.bingo = null
+            })
+        })
 
         eventSource.addEventListener("change_state", (e) => {
             const ge = GameEvent.parse(JSON.parse(e.data))
 
-            if (ge.state === GameState.Guessing) {
+            setTiming((timing) =>
+                getRoundTiming(ge.bingo, hitDuration.current, timing),
+            )
+
+            if (ge.bingo !== undefined) {
+                setHitSrc("")
+            } else if (ge.state === GameState.Guessing) {
                 setHitSrc(`/api/games/${game.id}/hit?key=${Math.random()}`)
             } else if (ge.state === GameState.Open) {
                 setHitSrc("")
@@ -156,7 +239,7 @@ export default function Game() {
                 } satisfies ScoredData)
             }
 
-            if (ge.hit)
+            if (ge.hit && ge.bingo === undefined)
                 EventManager.publish(Events.hitRevealed, {
                     hit: ge.hit,
                     player: ge.last_scored ?? null,
@@ -179,7 +262,10 @@ export default function Game() {
                         EventManager.publish(Events.gameStarted, {
                             game_id: g.id,
                         } satisfies GameStartedData)
-                    } else if (g.state === GameState.Confirming) {
+                    } else if (
+                        g.state === GameState.Confirming &&
+                        g.variant === GameVariant.Classic
+                    ) {
                         const turn_player = g.players.find((p) => p.turn_player)
 
                         if (
@@ -199,6 +285,7 @@ export default function Game() {
                 g.last_scored = ge.last_scored ?? null
                 g.state = ge.state as GameState
                 g.hit = ge.hit ?? null
+                g.bingo = ge.bingo ?? null
 
                 if (ge.players !== undefined) g.players = ge.players
             })
@@ -287,6 +374,9 @@ export default function Game() {
                     g.start_tokens = ge.settings.start_tokens ?? g.start_tokens
                     g.goal = ge.settings.goal ?? g.goal
                     g.packs = ge.settings.packs ?? g.packs
+                    g.variant = ge.settings.variant ?? g.variant
+                    g.bingo_difficulty =
+                        ge.settings.bingo_difficulty ?? g.bingo_difficulty
                 }
             })
         })
@@ -299,10 +389,14 @@ export default function Game() {
             },
         )
 
-        if (game.state !== GameState.Open)
+        if (game.state !== GameState.Open && !isBingo)
             setHitSrc(`/api/games/${game.id}/hit?key=${Math.random()}`)
 
         return () => {
+            document.removeEventListener(
+                "visibilitychange",
+                handleVisibilityChange,
+            )
             eventSource.close()
             unsubscribeGameEnded()
         }
@@ -389,11 +483,17 @@ export default function Game() {
                         " - Hitster"}
                 </title>
             </Helmet>
-            <FA>
-                <h2 className="h4">
-                    {t("gameId")}: {game.id}, {t("state")}: {game.state}
-                </h2>
-            </FA>
+            <div className="game-header">
+                <FA>
+                    <h1 className="h3 mb-0">
+                        {isBingo ? t("variantBingo") : t("variantClassic")}
+                    </h1>
+                </FA>
+                <p className="text-body-secondary mb-0">
+                    {t("gameId")}: <code>{game.id}</code> · {t(game.mode)} ·{" "}
+                    {isRunning ? t("running") : t("open")}
+                </p>
+            </div>
             <LeaveGameQuestion
                 show={showLeaveGameQuestion}
                 onHide={(yes: boolean) => {
@@ -401,107 +501,278 @@ export default function Game() {
                     setShowLeaveGameQuestion(false)
                 }}
             />
-            <p>{t("gameActions")}</p>
-            <Button
-                className="me-2"
-                disabled={
-                    game.state !== GameState.Open &&
-                    !game.players.some((p) => p.id === user?.id)
-                }
-                onClick={joinOrLeaveGame}
-                aria-keyshortcuts={
-                    game.players.some((p) => p.id === user?.id)
-                        ? t("leaveGameShortcut")
-                        : t("joinGameShortcut")
-                }
+            <div
+                className="game-actions"
+                role="group"
+                aria-label={t("gameActions")}
             >
-                {game.players.some((p) => p.id === user?.id)
-                    ? t("leaveGame")
-                    : t("joinGame")}
-            </Button>
-            {game.players.find((p) => p.id === user?.id)?.creator ? (
-                <>
+                {me === undefined ? (
                     <Button
-                        className="me-2"
+                        size="lg"
+                        disabled={isRunning || game.mode === GameMode.Local}
+                        onClick={joinOrLeaveGame}
+                        aria-keyshortcuts={t("joinGameShortcut")}
+                    >
+                        {isRunning ? t("gameAlreadyRunning") : t("joinGame")}
+                    </Button>
+                ) : null}
+                {me?.creator && !isRunning ? (
+                    <Button
+                        size="lg"
                         disabled={!canStartOrStopGame()}
                         onClick={startOrStopGame}
                         aria-keyshortcuts={
-                            canStartOrStopGame()
-                                ? game.state !== GameState.Open
-                                    ? t("stopGameShortcut")
-                                    : t("startGameShortcut")
-                                : ""
+                            canStartOrStopGame() ? t("startGameShortcut") : ""
                         }
                         aria-label={
                             detect()?.name === "firefox" && canStartOrStopGame()
-                                ? game.state !== GameState.Open
-                                    ? `${t("stopGameShortcut")} ${t("stopGame")}`
-                                    : `${t("startGameShortcut")} ${t("startGame")}`
-                                : ""
+                                ? `${t("startGameShortcut")} ${t("startGame")}`
+                                : undefined
                         }
                     >
                         {canStartOrStopGame()
-                            ? game.state !== GameState.Open
-                                ? t("stopGame")
-                                : t("startGame")
+                            ? t("startGame")
                             : t("startGameNotEnoughPlayers")}
                     </Button>
-                </>
-            ) : (
-                ""
-            )}
-            <Button
-                className="me-2"
-                aria-expanded={false}
-                aria-keyshortcuts={t("gameSettingsShortcut")}
-                aria-label={
-                    detect()?.name === "firefox"
-                        ? `${t("gameSettingsShortcut")} ${t("gameSettings")}`
-                        : ""
-                }
-                onClick={() => setShowSettings(true)}
-            >
-                {t("gameSettings")}
-            </Button>
+                ) : null}
+                <Button
+                    variant="outline-secondary"
+                    aria-expanded={false}
+                    aria-keyshortcuts={t("gameSettingsShortcut")}
+                    aria-label={
+                        detect()?.name === "firefox"
+                            ? `${t("gameSettingsShortcut")} ${t("gameSettings")}`
+                            : undefined
+                    }
+                    onClick={() => setShowSettings(true)}
+                >
+                    <BsGearFill aria-hidden={true} /> {t("settings")}
+                </Button>
+                {game.mode !== GameMode.Local && !isRunning ? (
+                    <Button
+                        variant="outline-secondary"
+                        onClick={() =>
+                            shareGame(() =>
+                                EventManager.publish(Events.notification, {
+                                    text: t("linkCopied"),
+                                } satisfies NotificationData),
+                            )
+                        }
+                    >
+                        <BsShareFill aria-hidden={true} /> {t("invitePlayers")}
+                    </Button>
+                ) : null}
+                {game.mode === GameMode.Local && !isRunning ? (
+                    <Button
+                        variant="outline-secondary"
+                        aria-expanded="false"
+                        onClick={() => setShowAddPlayer(true)}
+                    >
+                        <BsPersonPlusFill aria-hidden={true} /> {t("addPlayer")}
+                    </Button>
+                ) : null}
+                {me?.creator && isRunning ? (
+                    <Button
+                        variant="outline-secondary"
+                        onClick={startOrStopGame}
+                        aria-keyshortcuts={t("stopGameShortcut")}
+                        aria-label={
+                            detect()?.name === "firefox"
+                                ? `${t("stopGameShortcut")} ${t("stopGame")}`
+                                : undefined
+                        }
+                    >
+                        {t("stopGame")}
+                    </Button>
+                ) : null}
+                {me !== undefined ? (
+                    <Button
+                        variant="outline-danger"
+                        onClick={joinOrLeaveGame}
+                        aria-keyshortcuts={t("leaveGameShortcut")}
+                    >
+                        {t("leaveGame")}
+                    </Button>
+                ) : null}
+            </div>
             <GameSettings
                 show={showSettings}
                 game={game}
-                editable={
-                    game.state === GameState.Open &&
-                    (game.players.find((p) => p.id === user?.id)?.creator ??
-                        false) === true
-                }
+                editable={!isRunning && me?.creator === true}
                 onHide={() => setShowSettings(false)}
             />
-            <h3 className="h5">{t("player", { count: 2 })}</h3>
-            <Table responsive>
-                <thead>
-                    <tr>
-                        <th>{t("name")}</th>
-                        <th>{t("token", { count: 2 })}</th>
-                        <th>{t("hit", { count: 2 })}</th>
-                        {user !== null &&
-                        game.players.find((p) => p.id === user.id)?.creator ===
-                            true ? (
-                            <th>{t("kick")}</th>
+            {showAddPlayer ? (
+                <AddLocalPlayerScreen
+                    show={showAddPlayer}
+                    onHide={() => setShowAddPlayer(false)}
+                    game={game}
+                />
+            ) : (
+                ""
+            )}
+            {isBingo && game.bingo !== null ? (
+                <BingoGame game={game} timing={timing} />
+            ) : null}
+            {!isBingo && isRunning ? (
+                <section className="panel">
+                    <h2 className="h4">{t("hitHeading")}</h2>
+                    <p>
+                        {game.hit === null ? (
+                            t("hitUnknown")
+                        ) : game.hit?.belongs_to === "" ? (
+                            <Trans
+                                i18nKey="hitRevealed"
+                                values={{
+                                    title: game.hit.title,
+                                    artist: game.hit.artist,
+                                    year: game.hit.year,
+                                    player: titleCase(
+                                        game.last_scored?.name ?? t("noone"),
+                                    ),
+                                }}
+                                components={[
+                                    <b />,
+                                    <Link
+                                        to={`/hits/${game.hit.id}`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                    >
+                                        <b />
+                                    </Link>,
+                                    <b />,
+                                    <b />,
+                                ]}
+                                shouldUnescape={true}
+                                tOptions={{
+                                    interpolation: { escapeValue: true },
+                                }}
+                            />
                         ) : (
-                            ""
+                            <Trans
+                                i18nKey="hitRevealedBelonging"
+                                values={{
+                                    title: game.hit.title,
+                                    artist: game.hit.artist,
+                                    year: game.hit.year,
+                                    belongs_to: game.hit.belongs_to,
+                                    player: titleCase(
+                                        game.last_scored?.name ?? t("noone"),
+                                    ),
+                                }}
+                                components={[
+                                    <b />,
+                                    <Link
+                                        to={`/hits/${game.hit.id}`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                    >
+                                        <b />
+                                    </Link>,
+                                    <b />,
+                                    <b />,
+                                    <b />,
+                                ]}
+                                shouldUnescape={true}
+                                tOptions={{
+                                    interpolation: { escapeValue: true },
+                                }}
+                            />
                         )}
-                    </tr>
-                </thead>
-                <tbody>
-                    {game.players.map((p, i) => {
-                        return (
-                            <tr key={`player-${p.id}`}>
-                                <td>
-                                    {p.name +
-                                        (p.creator === true
-                                            ? " (" + t("creator") + ")"
-                                            : "")}
-                                </td>
-                                <td>{p.tokens}</td>
-                                <td>
+                    </p>
+                    <div className="game-actions">
+                        <HitPlayer
+                            src={hitSrc}
+                            duration={
+                                game.state === GameState.Confirming
+                                    ? 0
+                                    : game.hit_duration
+                            }
+                            shortcut={t("playOrStopHitShortcut")}
+                        />
+                        {canSkip() ? (
+                            <Button
+                                variant="outline-secondary"
+                                aria-keyshortcuts={t("skipHitShortcut")}
+                                aria-label={
+                                    detect()?.name === "firefox"
+                                        ? `${t("skipHitShortcut")} ${t("skipHit")}`
+                                        : undefined
+                                }
+                                onClick={skipHit}
+                            >
+                                {t("skipHit")}
+                            </Button>
+                        ) : null}
+                        {game.mode !== GameMode.Local ? (
+                            canClaim(me) ? (
+                                <Button
+                                    variant="outline-secondary"
+                                    onClick={async () =>
+                                        await gameService.claim(
+                                            game.id,
+                                            undefined,
+                                        )
+                                    }
+                                >
+                                    {t("claimHit")}
+                                </Button>
+                            ) : null
+                        ) : game.players.some((p) => canClaim(p)) ? (
+                            <DropdownButton
+                                as={ButtonGroup}
+                                variant="outline-secondary"
+                                title={t("claimHit")}
+                            >
+                                {game.players.map((p) => (
+                                    <Dropdown.Item
+                                        as="button"
+                                        eventKey={p.id}
+                                        key={p.id}
+                                        disabled={!canClaim(p)}
+                                        onClick={async () =>
+                                            await gameService.claim(
+                                                game.id,
+                                                p.id,
+                                            )
+                                        }
+                                    >
+                                        {p.name}
+                                    </Dropdown.Item>
+                                ))}
+                            </DropdownButton>
+                        ) : null}
+                    </div>
+                    <SlotSelector game={game} />
+                </section>
+            ) : null}
+            <section className="panel">
+                <h2 className="h5">
+                    {t("player", { count: 2 })} ({game.players.length})
+                </h2>
+                <ul className="player-list">
+                    {game.players.map((p, i) => (
+                        <li
+                            key={`player-${p.id}`}
+                            className={p.turn_player ? "turn-player" : ""}
+                        >
+                            <span className="player-name">
+                                {p.name}
+                                {p.creator ? (
+                                    <span className="text-body-secondary">
+                                        {" "}
+                                        ({t("creator")})
+                                    </span>
+                                ) : null}
+                            </span>
+                            {!isBingo && isRunning ? (
+                                <>
+                                    <span className="player-tokens">
+                                        {p.tokens}{" "}
+                                        {t("token", { count: p.tokens })}
+                                    </span>
                                     <Button
+                                        size="sm"
+                                        variant="outline-primary"
                                         disabled={p.hits.length === 0}
                                         aria-expanded="false"
                                         onClick={() =>
@@ -510,8 +781,7 @@ export default function Game() {
                                             })
                                         }
                                     >
-                                        {t("hit", { count: 2 }) +
-                                            `: ${p.hits.length}`}
+                                        {`${t("hit", { count: 2 })}: ${p.hits.length} / ${game.goal}`}
                                     </Button>
                                     <HitsView
                                         show={showHits[i]}
@@ -523,116 +793,36 @@ export default function Game() {
                                         player={p}
                                         gameId={game.id}
                                     />
-                                </td>
-                                {user !== null &&
-                                game.players.find((p) => p.id === user.id)
-                                    ?.creator === true ? (
-                                    <td>
-                                        <Button
-                                            disabled={user?.id === p.id}
-                                            onClick={async () =>
-                                                await gameService.kickPlayer(
-                                                    game.id,
-                                                    p.id,
-                                                )
-                                            }
-                                        >
-                                            {t("kick")}
-                                        </Button>
-                                    </td>
-                                ) : (
-                                    ""
-                                )}
-                            </tr>
-                        )
-                    })}
-                </tbody>
-            </Table>
-            <Button
-                aria-expanded="false"
-                disabled={
-                    game.mode !== GameMode.Local ||
-                    game.state !== GameState.Open
-                }
-                onClick={() => setShowAddPlayer(true)}
-            >
-                {game.mode !== GameMode.Local
-                    ? t("addPlayerNotLocalGame")
-                    : game.state != GameState.Open
-                      ? t("addPlayerNotWaiting")
-                      : t("addPlayer")}
-            </Button>
-            {showAddPlayer ? (
-                <AddLocalPlayerScreen
-                    show={showAddPlayer}
-                    onHide={() => setShowAddPlayer(false)}
-                    game={game}
-                />
-            ) : (
-                ""
-            )}
-            <h2 className="h4">{t("hitHeading")}</h2>
-            <p>
-                {game.state === GameState.Open ? (
-                    t("hitNoGameRunning")
-                ) : game.hit === null ? (
-                    t("hitUnknown")
-                ) : game.hit?.belongs_to === "" ? (
-                    <Trans
-                        i18nKey="hitRevealed"
-                        values={{
-                            title: game.hit.title,
-                            artist: game.hit.artist,
-                            year: game.hit.year,
-                            player: titleCase(
-                                game.last_scored?.name ?? t("noone"),
-                            ),
-                        }}
-                        components={[
-                            <b />,
-                            <Link
-                                to={`/hits/${game.hit.id}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                            >
-                                <b />
-                            </Link>,
-                            <b />,
-                            <b />,
-                        ]}
-                        shouldUnescape={true}
-                        tOptions={{ interpolation: { escapeValue: true } }}
-                    />
-                ) : (
-                    <Trans
-                        i18nKey="hitRevealedBelonging"
-                        values={{
-                            title: game.hit.title,
-                            artist: game.hit.artist,
-                            year: game.hit.year,
-                            belongs_to: game.hit.belongs_to,
-                            player: titleCase(
-                                game.last_scored?.name ?? t("noone"),
-                            ),
-                        }}
-                        components={[
-                            <b />,
-                            <Link
-                                to={`/hits/${game.hit.id}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                            >
-                                <b />
-                            </Link>,
-                            <b />,
-                            <b />,
-                            <b />,
-                        ]}
-                        shouldUnescape={true}
-                        tOptions={{ interpolation: { escapeValue: true } }}
-                    />
-                )}
-            </p>
+                                </>
+                            ) : null}
+                            {me?.creator && me.id !== p.id ? (
+                                <Button
+                                    size="sm"
+                                    variant="outline-danger"
+                                    aria-label={`${t("kick")}: ${p.name}`}
+                                    onClick={async () =>
+                                        await gameService.kickPlayer(
+                                            game.id,
+                                            p.id,
+                                        )
+                                    }
+                                >
+                                    {t("kick")}
+                                </Button>
+                            ) : null}
+                        </li>
+                    ))}
+                </ul>
+                {!isRunning ? (
+                    <p className="text-body-secondary mb-0 mt-3">
+                        {t(
+                            isBingo
+                                ? "variantBingoDescription"
+                                : "variantClassicDescription",
+                        )}
+                    </p>
+                ) : null}
+            </section>
             {user?.permissions.write_issues &&
             game.state !== GameState.Open &&
             game.hit !== null ? (
@@ -652,80 +842,6 @@ export default function Game() {
             ) : (
                 ""
             )}
-            <HitPlayer
-                src={hitSrc}
-                duration={
-                    game.state === GameState.Confirming ? 0 : game.hit_duration
-                }
-                shortcut={t("playOrStopHitShortcut")}
-            />
-            <Button
-                className="me-2"
-                disabled={!canSkip()}
-                aria-keyshortcuts={canSkip() ? t("skipHitShortcut") : ""}
-                aria-label={
-                    detect()?.name === "firefox"
-                        ? canSkip()
-                            ? `${t("skipHitShortcut")} ${t("skipHit")}`
-                            : ""
-                        : ""
-                }
-                onClick={skipHit}
-            >
-                {canSkip()
-                    ? t("skipHit")
-                    : game.players.find((p) => p.id === user?.id)?.state ===
-                        PlayerState.Guessing
-                      ? t("skipHitNotGuessing")
-                      : game.players.find((p) => p.id === user?.id)?.tokens ===
-                          0
-                        ? t("skipHitNoToken")
-                        : t("cannotSkipHit")}
-            </Button>
-            {game.mode !== GameMode.Local ? (
-                <Button
-                    className="me-2"
-                    disabled={
-                        !canClaim(game.players.find((p) => p.id === user?.id))
-                    }
-                    onClick={async () =>
-                        await gameService.claim(game.id, undefined)
-                    }
-                >
-                    {canClaim(game.players.find((p) => p.id === user?.id))
-                        ? t("claimHit")
-                        : (game.players.find((p) => p.id === user?.id)
-                                ?.tokens ?? 0) < 3
-                          ? t("claimHitNoToken")
-                          : t("cannotClaimHit")}
-                </Button>
-            ) : (
-                <DropdownButton
-                    as={ButtonGroup}
-                    title={
-                        game.players.every((p) => canClaim(p))
-                            ? t("claimHit")
-                            : t("cannotClaimHit")
-                    }
-                    className="me-2"
-                    disabled={game.players.every((p) => !canClaim(p))}
-                >
-                    {game.players.map((p) => (
-                        <Dropdown.Item
-                            as="button"
-                            eventKey={p.id}
-                            key={p.id}
-                            disabled={!canClaim(p)}
-                            onClick={async () =>
-                                await gameService.claim(game.id, p.id)
-                            }
-                        >
-                            {p.name}
-                        </Dropdown.Item>
-                    ))}
-                </DropdownButton>
-            )}
-            <SlotSelector game={game} />
             {gameEndedState !== null ? (
                 <GameEndScreen
                     game={gameEndedState}

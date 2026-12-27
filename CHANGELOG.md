@@ -20,15 +20,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     -   filter hits with issues within the hits browser if permissions are set
     -   automatically generate issues if a hit cannot be downloaded, making it easier to detect failing hit downloads
     -   when hits are played in games, automatically run a background check wether the hit is still available or not, and generate issues if the hit isn't available anymore
+-   added Hitster Bingo as a new game type: everyone submits their answer on their own device at the same time, and correct answers allow to cross out boxes on a bingo card
+-   games can be joined by entering their ID, and the link to a game can be shared from the game screen
+-   added the environment variables DOWNLOAD_CONCURRENCY, PROCESSING_CONCURRENCY and HIT_MAX_LENGTH to configure the download of hits
 
 ### Changed
 
+-   reworked the user interface, especially for mobile phones
+-   hits are now downloaded and processed in parallel, and downloads are tried again if YouTube rejects them
 -   [added missing labels to controls on hit creation page (#49)](https://github.com/Timtam/hitster/issues/49)
 -   [prevent alt + shift + n from creating new tabs in Google Chrome while on game screen (#59)](https://github.com/Timtam/hitster/issues/50)
 -   [changed pack filter in hits browser to allow filtering for hits without any assigned packs (#48)](https://github.com/Timtam/hitster/issues/48)
 -   [reworked authentification workflow to keep old tokens around for as long as they can still be used to refresh, which hopefully fixes double-authentification errors (#46)](https://github.com/Timtam/hitster/issues/46)
 -   major refactoring to fix linting errors and harden server against crashes
 -   update Rust to v1.94
+-   update dependencies with known vulnerabilities
+-   Docker images are now published to the GitHub Container Registry, releases are created from conventional commits
+
+### Fixed
+
+-   the game lobby no longer hides all other games whenever a game gets removed
+-   audio files can be requested in parts, which is required to play them on iOS
+-   games no longer get stuck after a phone was locked or lost its connection
+-   hits are no longer marked as downloaded if processing them failed
 
 ## [2025.12.16-1] - 2025-12-16
 
