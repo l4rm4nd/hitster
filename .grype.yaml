@@ -1,0 +1,12 @@
+# Findings that can't be fixed by updating and that don't affect this project.
+ignore:
+  # Pulled in by serde_yml, no fixed version exists. The server only parses the hits file that is
+  # compiled into it and serializes its own data, it never parses YAML from users.
+  - vulnerability: GHSA-gfxp-f68g-8x78
+    package:
+      name: libyml
+  # Pulled in by sqlx 0.7 for TLS connections to remote databases, this project only uses SQLite.
+  # Can be removed as soon as rocket_db_pools supports a newer sqlx.
+  - vulnerability: GHSA-82j2-j2ch-gfr8
+    package:
+      name: rustls-webpki

@@ -107,6 +107,23 @@ There is more to it, like tokens you can earn by also guessing title and artist 
 
 
 
+### Hitster Bingo
+
+Besides the classic game, you can also play Hitster Bingo. Select it when creating a game or within the game settings:
+
+* Everyone gets a bingo card with 5x5 boxes in the colors of five categories.
+* Each round, the DJ spins the disco ball to pick a category, and a song starts playing. The DJ role moves on to the next player every round.
+* All players submit an answer on their own device at the same time, 25 seconds by default.
+* Everyone who is right crosses out one box of that category on their card.
+* The first player to complete a row, column or diagonal wins. If there is a tie, the tied players continue until only one of them is right.
+
+| difficulty | categories |
+| ---------- | ---------- |
+| Beginners (side A) | solo or group, before 2000, 4 years up or down, 2 years up or down, decade |
+| Experts (side B) | song title, artist, exact year, 3 years up or down, decade |
+
+Beginners who guess the exact year in one of the "up or down" categories may also remove one cross from the card of an opponent. Titles and artists are checked automatically with some tolerance for typos, but the creator of the game can overrule the decision. The hits database doesn't know if a song is performed by a group, so the creator of the game decides this unless the hit lists multiple artists.
+
 ### Built With
 
 * [![React][React.js]][React-url]
@@ -134,10 +151,10 @@ Follow these steps to get a dev environment ready to run the project locally.
 
 #### Launching a container
 
-The project is supposed to run inside a Docker container. As such, it holds a Dockerfile which builds the project. It also pushes docker images whenever a commit is created. If you just want to spin it up locally to give it a try, run the following command with Docker installed:
+The project is supposed to run inside a Docker container. As such, it holds a Dockerfile which builds the project. Images for amd64 and arm64 are published to the GitHub Container Registry for every release. If you just want to spin it up locally to give it a try, run the following command with Docker installed:
 
 ```sh
-docker run -p 8000:8000 tonironaldbarth/hitster:latest
+docker run -p 8000:8000 ghcr.io/l4rm4nd/hitster:latest
 ```
 
 Multiple containers are available to choose from:
@@ -145,8 +162,8 @@ Multiple containers are available to choose from:
 | tag | purpose |
 | --- | ------- |
 | latest | newest stable version |
-| dev | bleeding edge dev (might break unpredictably, contains all newest features that haven't been merged into stable) |
-| <release_name> | a specific release that won't change anymore, see the [list of available tags](https://github.com/Timtam/hitster/tags) for your possible options |
+| `<major>.<minor>.x` | newest release of a minor version, e.g. 0.1.x |
+| `<version>` | a specific release that will not change anymore, e.g. 0.1.0, see the [list of releases](https://github.com/l4rm4nd/hitster/releases) for your possible options |
 
 The Docker containers currently only automatically gets built for amd64 and arm64, feel free to open an issue or pull request to add/request more build targets.
 
@@ -171,7 +188,7 @@ The Docker container exposes some volumes which you can connect to to persist yo
 You can launch a docker container by specifying your volumes like follows:
 
 ```sh
-docker run -v hits:/hits -v hitster.sqlite:/hitster.sqlite -p 8000:8000 tonironaldbarth/hitster
+docker run -v hits:/hits -v hitster.sqlite:/hitster.sqlite -p 8000:8000 ghcr.io/l4rm4nd/hitster
 ```
 
 #### Docker Compose
@@ -181,7 +198,7 @@ An easier way of launching a Hitster server is by utilizing Docker Compose. You 
 ```yaml
 services:
   hitster:
-    image: tonironaldbarth/hitster:latest
+    image: ghcr.io/l4rm4nd/hitster:latest
     ### comment above line and uncomment if you want to build from source
     #build:
     #  context: .
@@ -276,7 +293,7 @@ Replace <username\> with the username of choice. You'll be prompted to input a p
 When running Hitster in Docker, you can run the following command to create a new administrative user:
 
 ```sh
-docker run -v hitster.sqlite:/hitster.sqlite --entrypoint /hitster/cli tonironaldbarth/hitster:latest users create -a <username>
+docker run -v hitster.sqlite:/hitster.sqlite --entrypoint /hitster/cli ghcr.io/l4rm4nd/hitster:latest users create -a <username>
 ```
 
 If running in Docker Compose, the command would look something like this:
@@ -317,7 +334,7 @@ The project can be configured through environment variables. Environment variabl
   ```
 * (Docker only) handing them to the docker run command via the -e switch, e.g.:
   ```sh
-  docker run -e DATABASE_URL=sqlite://hitster.sqlite -p 8000:8000 tonironaldbarth/hitster
+  docker run -e DATABASE_URL=sqlite://hitster.sqlite -p 8000:8000 ghcr.io/l4rm4nd/hitster
   ```
 
 The following environment variables are available. Required variables are set to default values when running via docker.
@@ -328,6 +345,9 @@ The following environment variables are available. Required variables are set to
 | ALTCHA_KEY | no | a random secret key necessary to generate altcha challenges, it isn't required to run the server, but it'll be required if you're planning to allow user registration and other form submissions |
 | CLIENT_DIRECTORY | no | specify the location of the compiled client files, usually not needed in Docker, ./client in local mode |
 | DOWNLOAD_DIRECTORY | no | download location of the songs downloaded by the server, /hits in Docker containers by default, ./hits otherwise |
+| DOWNLOAD_CONCURRENCY | no | how many songs are downloaded at the same time, 4 by default. Higher values are faster, but also make it more likely to get blocked by YouTube. |
+| PROCESSING_CONCURRENCY | no | how many songs are converted and normalized at the same time, all CPU cores but one by default |
+| HIT_MAX_LENGTH | no | only keep this many seconds of each song, which speeds up processing and saves disk space. The entire song is kept by default. Doesn't affect songs that are already downloaded. |
 
 In addition to those custom environment variables, the server can be further tweaked by populating Rocket-specific environment variables. Some important variables would be ROCKET_ADDRESS to specify the address to bind to the server, as well as ROCKET_PORT to change the port the server is listening on. For a permanently deployed service, we recommend setting the ROCKET_SECRET_KEY environment variable to a randomly generated key, which will allow users to stay logged in even if the server restarts. Please see the [list of rocket environment variables](https://rocket.rs/guide/v0.5/configuration/) on the rocket website.
 

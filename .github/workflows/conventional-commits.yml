@@ -1,0 +1,265 @@
+name: CI
+
+# Every push to main is tested and scanned. If it contains conventional commits that are worth a
+# release (feat, fix, ...), a new version is tagged, the image is pushed to ghcr.io and a GitHub
+# release is created. Pull requests are only tested and scanned.
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+# never run two releases at the same time
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  server:
+    name: Test server
+    runs-on: ubuntu-latest
+    env:
+      SQLX_OFFLINE: "true"
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Rust
+        # keep in sync with RUST_VERSION in the Dockerfile
+        run: |
+          rustup toolchain install 1.94 --profile minimal --component clippy
+          rustup default 1.94
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Clippy
+        run: cargo clippy --locked -p hitster-server --no-default-features --features yt_dl --all-targets
+
+      - name: Test
+        run: cargo test --locked -p hitster-server --no-default-features --features yt_dl
+
+  client:
+    name: Test client
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+
+  grype:
+    name: SCA with Syft & Grype
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Generate SBOM with Syft
+        run: docker run --rm -v "$PWD:/pwd" anchore/syft:latest dir:/pwd -o cyclonedx-json > sbom.json
+
+      - name: Scan SBOM with Grype
+        run: docker run --rm -v "$PWD:/pwd" anchore/grype:latest sbom:/pwd/sbom.json -c /pwd/.grype.yaml --fail-on high
+
+      - name: Upload SBOM artifact
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: sbom
+          path: sbom.json
+
+  semgrep:
+    name: SAST with Semgrep
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # The excluded rule wants a USER in the Dockerfile, but s6-overlay's /init has to start as root.
+      - name: Run Semgrep
+        run: |
+          docker run --rm -v "${PWD}:/src" semgrep/semgrep semgrep scan \
+            --metrics=off \
+            --config "p/default" \
+            --config "p/secrets" \
+            --config "p/owasp-top-ten" \
+            --config "p/rust" \
+            --config "p/typescript" \
+            --config "p/react" \
+            --config "p/xss" \
+            --exclude-rule "dockerfile.security.missing-user-entrypoint.missing-user-entrypoint" \
+            --severity ERROR --error
+
+  changelog:
+    name: Changelog
+    needs: [server, client, grype, semgrep]
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      skipped: ${{ steps.changelog.outputs.skipped }}
+      tag: ${{ steps.changelog.outputs.tag }}
+      clean_changelog: ${{ steps.changelog.outputs.clean_changelog }}
+      version: ${{ steps.changelog.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # The version only lives in the git tag. CHANGELOG.md is maintained by hand and must not be
+      # overwritten, the generated changelog ends up in the GitHub release instead.
+      - name: Conventional Changelog Action
+        id: changelog
+        uses: TriPSs/conventional-changelog-action@v6
+        with:
+          preset: conventionalcommits
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          output-file: "false"
+          skip-version-file: "true"
+          skip-commit: "true"
+
+  # Both platforms are built on native runners, emulating the Rust build for arm64 takes hours.
+  build:
+    name: Build image (${{ matrix.arch }})
+    needs: [changelog]
+    if: needs.changelog.outputs.skipped == 'false'
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set image name
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Docker Metadata
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ env.IMAGE }}
+
+      - name: Build and push by digest
+        id: build
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/${{ matrix.arch }}
+          labels: ${{ steps.meta.outputs.labels }}
+          outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
+          cache-from: type=gha,scope=${{ matrix.arch }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.arch }}
+          build-args: |
+            HITSTER_VERSION=${{ needs.changelog.outputs.version }}
+            HITSTER_BRANCH=${{ github.ref_name }}
+
+      # Make sure that the image really starts before it gets a tag. The first start imports all
+      # hits before the server answers, which takes a few minutes.
+      - name: Smoke test
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          docker run -d --name hitster -p 8000:8000 -e ROCKET_ADDRESS=0.0.0.0 \
+            -e ROCKET_SECRET_KEY="$(openssl rand -base64 32)" "$IMAGE@$DIGEST"
+          for _ in $(seq 180); do
+            if curl -sf -o /dev/null http://127.0.0.1:8000/api/games && curl -sf -o /dev/null http://127.0.0.1:8000/; then
+              echo "The server is up"
+              exit 0
+            fi
+            sleep 5
+          done
+          docker logs --tail 100 hitster
+          exit 1
+
+      - name: Export digest
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: mkdir -p digests && touch "digests/${DIGEST#sha256:}"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: digest-${{ matrix.arch }}
+          path: digests/*
+          retention-days: 1
+
+  deploy:
+    name: Deploy Image
+    needs: [changelog, build]
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: digest-*
+          path: digests
+          merge-multiple: true
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Tag multi-platform image
+        working-directory: digests
+        env:
+          VERSION: ${{ needs.changelog.outputs.version }}
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}"
+          docker buildx imagetools create \
+            -t "$IMAGE:latest" \
+            -t "$IMAGE:$VERSION" \
+            -t "$IMAGE:${VERSION%.*}.x" \
+            $(printf "$IMAGE@sha256:%s " *)
+          docker buildx imagetools inspect "$IMAGE:$VERSION"
+
+  release:
+    name: Release
+    needs: [changelog, deploy]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Create Release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ needs.changelog.outputs.tag }}
+          name: ${{ needs.changelog.outputs.tag }}
+          generate_release_notes: true
+          body: |
+            <details>
+              <summary>🤖 Autogenerated Conventional Changelog</summary>
+
+            ${{ needs.changelog.outputs.clean_changelog }}
+            </details>
