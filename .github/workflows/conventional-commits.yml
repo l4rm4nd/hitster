@@ -186,7 +186,10 @@ jobs:
         env:
           DIGEST: ${{ steps.build.outputs.digest }}
         run: |
+          # The database has to exist as a file, otherwise Docker creates a directory at the volume path.
+          touch "$RUNNER_TEMP/hitster.sqlite"
           docker run -d --name hitster -p 8000:8000 -e ROCKET_ADDRESS=0.0.0.0 \
+            -v "$RUNNER_TEMP/hitster.sqlite:/hitster.sqlite" \
             -e ROCKET_SECRET_KEY="$(openssl rand -base64 32)" "$IMAGE@$DIGEST"
           for _ in $(seq 180); do
             if curl -sf -o /dev/null http://127.0.0.1:8000/api/games && curl -sf -o /dev/null http://127.0.0.1:8000/; then
