@@ -51,6 +51,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 -   players no longer get told that the game ended whenever somebody leaves a game that is not running
 -   the game settings no longer scroll to the top when selecting a pack
 -   the game lobby notices when a bingo game ends
+-   game settings are saved automatically, and packs are selected from a searchable list
+-   the year of a solution no longer wraps next to long titles
+-   the menu closes after opening the login or registration page
+-   the buttons to edit and delete packs no longer overlap the pack names
+-   the links to packs on the page of a hit filter by that pack
 -   hits are no longer marked as downloaded if processing them failed
 -   selecting several packs in the hits browser shows the hits of all of them, instead of only those that are part of every selected pack
 

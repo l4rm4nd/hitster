@@ -5,6 +5,7 @@ filters: "Filter"
 Local: lokal
 noAccountYet: "Noch kein Konto?"
 noHitsFound: "Keine Hits gefunden."
+noPacksFound: "Keine Packs gefunden."
 passwordMismatch: "Die Passwörter stimmen nicht überein."
 Private: privat
 Public: öffentlich
@@ -104,6 +105,7 @@ deleteIssueQuestion: Möchtest du dieses Problem wirklich löschen?
 deletePack: Pack löschen
 deletePackQuestion: Möchtest du das Pack wirklich löschen?
 descending: Absteigend
+done: "Fertig"
 dontIntercept: Keine Vermutung äußern
 downloadStarted: Download wurde gestartet.
 downloaded_one: "{{hits}} verfügbar"
@@ -152,6 +154,7 @@ gameSettings: Spieleinstellungen
 gameSettingsBingoDuration: "Wie viele Sekunden haben die Spieler Zeit zum Antworten? In lokalen Spielen gibt es kein Zeitlimit."
 gameSettingsHitDuration: Wie viele Sekunden eines Hits werden zu jeder Spielrunde abgespielt?
 gameSettingsHitGoal: Wie viele Hits muss ein Spieler erraten, um das Spiel zu gewinnen?
+gameSettingsNoPacks: "Wähle mindestens ein Pack aus. Bis dahin gilt die vorherige Auswahl."
 gameSettingsNotCreator: Nur der Ersteller des Spiels kann es bearbeiten
 gameSettingsPacks: "Wähle alle die Packs aus, welche in diesem Spiel genutzt werden sollen:"
 gameSettingsShortcut: Alt+Umschalt+E
@@ -341,8 +344,12 @@ reportIssue: Problem melden
 resetFilters: "Filter zurücksetzen"
 running: läuft
 save: Speichern
+saved: "Gespeichert"
+savedAutomatically: "Änderungen werden automatisch gespeichert"
+saving: "Wird gespeichert…"
 search: Suche
 searchHits: "Titel, Interpret oder Film suchen"
+searchPacks: "Packs suchen"
 section: Abschnitt
 select: Auswählen
 selectAll: Alles auswählen
@@ -355,6 +362,7 @@ selectPreviousSlotShortcut: Alt+Umschalt+Pfeil nach oben
 selectSlotFirst: Wähle erst eine Möglichkeit
 settings: Einstellungen
 sfxVolume: Lautstärke der Sound Effekte
+showHits: "Hits anzeigen"
 showPassword: "Passwort anzeigen"
 showResults: Zeige Ergebnis {{start}} bis {{end}} von {{total}}
 skipHit: Überspringe diesen Hit, indem du einen Chip bezahlst

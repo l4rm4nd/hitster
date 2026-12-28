@@ -31,6 +31,7 @@ export default function Navigation({
     const navRef = useRef<HTMLElement | null>(null)
     const navigate = useNavigate()
     const { t } = useTranslation()
+    const [expanded, setExpanded] = useState(false)
     const [showSettings, setShowSettings] = useState(false)
     const [showShortcuts, setShowShortcuts] = useState(false)
     const [showHitsStatus, setShowHitsStatus] = useState(false)
@@ -67,6 +68,8 @@ export default function Navigation({
         <>
             <Navbar
                 collapseOnSelect
+                expanded={expanded}
+                onToggle={setExpanded}
                 expand="lg"
                 aria-label={t("navigation")}
                 fixed="top"
@@ -75,7 +78,11 @@ export default function Navigation({
                 data-bs-theme="dark"
             >
                 <Container fluid="lg">
-                    <Navbar.Brand as={NavLink} to="/">
+                    <Navbar.Brand
+                        as={NavLink}
+                        to="/"
+                        onClick={() => setExpanded(false)}
+                    >
                         Hitster
                     </Navbar.Brand>
                     <Nav
@@ -165,7 +172,7 @@ export default function Navigation({
                             </Popover>
                         </Overlay>
                     </Nav>
-                    <Navbar.Toggle aria-label={t("mainMenu")} />
+                    <Navbar.Toggle label={t("mainMenu")} />
                     <Navbar.Collapse>
                         <Nav activeKey={location.pathname} className="me-auto">
                             <Nav.Link as={NavLink} eventKey="/" to="/">
@@ -204,31 +211,27 @@ export default function Navigation({
                                         username: user?.name,
                                     })}
                                 >
-                                    <NavDropdown.Item as="div" className="me-2">
-                                        <Nav.Link
-                                            onClick={async () => {
-                                                const res = await fetch(
-                                                    "/api/users/logout",
-                                                    {
-                                                        method: "POST",
-                                                        credentials: "include",
-                                                    },
-                                                )
+                                    <NavDropdown.Item
+                                        as="button"
+                                        eventKey="logout"
+                                        onClick={async () => {
+                                            const res = await fetch(
+                                                "/api/users/logout",
+                                                {
+                                                    method: "POST",
+                                                    credentials: "include",
+                                                },
+                                            )
 
-                                                if (res.status === 200)
-                                                    navigate("", {
-                                                        replace: true,
-                                                    })
-                                            }}
-                                        >
-                                            {t("logout")}
-                                        </Nav.Link>
+                                            if (res.status === 200)
+                                                navigate("", { replace: true })
+                                        }}
+                                    >
+                                        {t("logout")}
                                     </NavDropdown.Item>
-                                    <NavDropdown.Item as="div" className="me-2">
-                                        <Navbar.Text>
-                                            {t("deleteAccount")}
-                                        </Navbar.Text>
-                                    </NavDropdown.Item>
+                                    <NavDropdown.ItemText>
+                                        {t("deleteAccount")}
+                                    </NavDropdown.ItemText>
                                 </NavDropdown>
                             ) : (
                                 <NavDropdown
@@ -246,15 +249,19 @@ export default function Navigation({
                                     }
                                     className="me-auto"
                                 >
-                                    <NavDropdown.Item as="div" className="me-2">
-                                        <Nav.Link as={NavLink} to="/login">
-                                            {t("login")}
-                                        </Nav.Link>
+                                    <NavDropdown.Item
+                                        as={NavLink}
+                                        eventKey="/login"
+                                        to="/login"
+                                    >
+                                        {t("login")}
                                     </NavDropdown.Item>
-                                    <NavDropdown.Item as="div" className="me-2">
-                                        <Nav.Link as={NavLink} to="/register">
-                                            {t("register")}
-                                        </Nav.Link>
+                                    <NavDropdown.Item
+                                        as={NavLink}
+                                        eventKey="/register"
+                                        to="/register"
+                                    >
+                                        {t("register")}
                                     </NavDropdown.Item>
                                 </NavDropdown>
                             )}

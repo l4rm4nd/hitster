@@ -683,12 +683,13 @@ export default function Game() {
                     </Button>
                 ) : null}
             </div>
-            <GameSettings
-                show={showSettings}
-                game={game}
-                editable={!isRunning && me?.creator === true}
-                onHide={() => setShowSettings(false)}
-            />
+            {showSettings ? (
+                <GameSettings
+                    game={game}
+                    editable={!isRunning && me?.creator === true}
+                    onHide={() => setShowSettings(false)}
+                />
+            ) : null}
             {showDelete ? (
                 <DeleteGameModal
                     onHide={async (yes) => {

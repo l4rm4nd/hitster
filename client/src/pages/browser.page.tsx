@@ -109,14 +109,6 @@ export default function Browser() {
         () => availablePacks.map((pack) => pack.id),
         [availablePacks],
     )
-    const getPacksQuery = useCallback(
-        (selectedPacks: readonly string[]) => {
-            if (selectedPacks.length === availablePackIds.length) return
-            if (selectedPacks.length === 0) return []
-            return Array.from(selectedPacks)
-        },
-        [availablePackIds.length],
-    )
     const updateSearchParams = useCallback(
         (
             update: (params: URLSearchParams) => void,
@@ -195,19 +187,17 @@ export default function Browser() {
         return {
             filters: activeFilters,
             packs: selectedPacks,
-            packsQuery: unpackedOnly ? [] : getPacksQuery(selectedPacks),
+            packsQuery: unpackedOnly
+                ? []
+                : selectedPacks.length === availablePackIds.length
+                  ? undefined
+                  : selectedPacks,
             page: currentPage,
             textFilters: currentTextFilters,
             sortBy: sortCriteria as SortBy[],
             sortDirection: currentSortDirection,
         }
-    }, [
-        searchParams,
-        availablePackIds,
-        availablePacks,
-        canReadIssues,
-        getPacksQuery,
-    ])
+    }, [searchParams, availablePackIds, availablePacks, canReadIssues])
 
     const [drafts, setDrafts] = useState(textFilters)
     const writtenFilters = useRef(textFilters)
@@ -816,19 +806,17 @@ export default function Browser() {
                 selected={packs}
                 packs={availablePacks}
                 show={showPackFilter}
-                onHide={(selected) => {
-                    const nextPacksQuery = getPacksQuery(selected)
-
+                onHide={(selected, all) => {
                     setShowPackFilter(false)
                     updateSearchParams((params) => {
                         params.delete("packs")
-                        if (nextPacksQuery?.length === 0)
-                            params.set("packs", "")
+                        params.set("p", "1")
+                        if (all) return
+                        if (selected.length === 0) params.set("packs", "")
                         else
-                            nextPacksQuery?.forEach((pack) =>
+                            selected.forEach((pack) =>
                                 params.append("packs", pack),
                             )
-                        params.set("p", "1")
                     })
                 }}
             />

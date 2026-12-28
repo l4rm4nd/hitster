@@ -1,5 +1,18 @@
+import type { FullHit, Pack } from "./entities"
+
 export const RE_YOUTUBE =
     /(?:youtube\.com\/(?:[^/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?/\s]{11})/i
+
+/** whether all the required fields are filled in, except for the video */
+export function isHitComplete(hit: FullHit): boolean {
+    return hit.title.trim() !== "" && hit.artist.trim() !== "" && hit.year > 0
+}
+
+export function filterPacks(packs: Pack[], text: string): Pack[] {
+    return packs.filter((pack) =>
+        pack.name.toLowerCase().includes(text.trim().toLowerCase()),
+    )
+}
 
 export const MAX_NAME_LENGTH = 30
 

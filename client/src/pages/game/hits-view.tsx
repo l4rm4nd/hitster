@@ -59,7 +59,7 @@ export default function HitsView({
                                             {h.title}
                                         </Link>
                                     </td>
-                                    <td>{h.year}</td>
+                                    <td className="text-nowrap">{h.year}</td>
                                     <td>{h.belongs_to}</td>
                                     <td>
                                         <HitPlayer

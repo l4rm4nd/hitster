@@ -5,10 +5,11 @@ filters: "Filters"
 Local: local
 noAccountYet: "No account yet?"
 noHitsFound: "No hits found."
+noPacksFound: "No packs found."
 passwordMismatch: "The passwords don't match."
 Private: private
 Public: public
-action: Aktion
+action: Action
 addPlayer: Add local player
 addPlayerNotLocalGame: You can only add local players in a local game
 addPlayerNotWaiting: You can only add local players while the game is stopped
@@ -104,6 +105,7 @@ deleteIssueQuestion: Do you really want to delete this issue?
 deletePack: Delete pack
 deletePackQuestion: Do you really want to delete this pack?
 descending: Descending
+done: "Done"
 dontIntercept: Don't intercept
 downloadStarted: Download started.
 downloaded_one: "{{hits}} downloaded"
@@ -152,6 +154,7 @@ gameSettings: Game settings
 gameSettingsBingoDuration: "How many seconds do the players have to answer? There is no time limit in local games."
 gameSettingsHitDuration: How many seconds of a hit will every player hear when guessing?
 gameSettingsHitGoal: How many hits do the players need to guess correctly in order to win?
+gameSettingsNoPacks: "Select at least one pack. Until then, the previous selection is used."
 gameSettingsNotCreator: Only the creator can edit the game settings
 gameSettingsPacks: "Check all the packs you want to use in this game:"
 gameSettingsShortcut: Alt+Shift+E
@@ -337,8 +340,12 @@ reportIssue: Report issue
 resetFilters: "Reset filters"
 running: Running
 save: Save
+saved: "Saved"
+savedAutomatically: "Changes are saved automatically"
+saving: "Saving…"
 search: Search
 searchHits: "Search title, artist or film"
+searchPacks: "Search packs"
 section: Abschnitt
 select: Select
 selectAll: Select all
@@ -351,6 +358,7 @@ selectPreviousSlotShortcut: Alt+Shift+Up arrow
 selectSlotFirst: Select a slot first
 settings: Settings
 sfxVolume: SFX Volume
+showHits: "Show hits"
 showPassword: "Show password"
 showResults: Show result {{start}} to {{end}} out of {{total}}
 skipHit: Skip this hit by paying one token
