@@ -15,14 +15,13 @@
 [![Stargazers][stars-shield]][stars-url]
 [![Issues][issues-shield]][issues-url]
 [![GPLv3 License][license-shield]][license-url]
-[![LinkedIn][linkedin-shield]][linkedin-url]
 
 
 
 <!-- PROJECT LOGO -->
 <br />
 <div align="center">
-  <a href="https://github.com/Timtam/hitster">
+  <a href="https://github.com/l4rm4nd/hitster">
     <!-- <img src="images/logo.png" alt="Logo" width="80" height="80"> -->
     Hitster on GitHub
   </a>
@@ -32,14 +31,14 @@
   <p align="center">
     An unofficial web-based implementation of the <a href="https://hitstergame.com/">Hitster card game by Koninklijke Jumbo B.V.</a>
     <br />
+    Play the classic timeline game or Hitster Bingo with your friends, right in the browser.
     <br />
-    <a href="https://hitster.toni-barth.online/">View Stable Demo</a>
-    �
-    <a href="https://hitster-dev.toni-barth.online/">View Development Demo</a>
-    �
-    <a href="https://github.com/Timtam/hitster/issues/new?labels=bug&template=bug-report---.md">Report Bug</a>
-    �
-    <a href="https://github.com/Timtam/hitster/issues/new?labels=enhancement&template=feature-request---.md">Request Feature</a>
+    <br />
+    <a href="https://github.com/l4rm4nd/hitster/releases">Releases</a>
+    ·
+    <a href="https://github.com/l4rm4nd/hitster/issues/new?labels=bug&template=bug-report---.md">Report Bug</a>
+    ·
+    <a href="https://github.com/l4rm4nd/hitster/issues/new?labels=enhancement&template=feature-request---.md">Request Feature</a>
   </p>
 </div>
 
@@ -52,7 +51,16 @@
     <li>
       <a href="#about-the-project">About The Project</a>
       <ul>
+        <li><a href="#about-this-fork">About This Fork</a></li>
         <li><a href="#built-with">Built With</a></li>
+      </ul>
+    </li>
+    <li>
+      <a href="#game-modes">Game Modes</a>
+      <ul>
+        <li><a href="#hitster-bingo">Hitster Bingo</a></li>
+        <li><a href="#classic">Classic</a></li>
+        <li><a href="#playing-together">Playing Together</a></li>
       </ul>
     </li>
     <li>
@@ -94,30 +102,28 @@
 
 <!-- [![Product Name Screen Shot][product-screenshot]](https://example.com) -->
 
-Hitster is a music quiz card game developed and released by Koninklijke Jumbo B.V. Its very easy to play and is fun to play for literally everyone. Here is a short rundown of how to play:
+Hitster is a music quiz card game developed and released by Koninklijke Jumbo B.V. This project brings it to your browser: a song starts playing, and you and your friends guess its title, artist or release year. You host the server yourself, and nobody needs to register to play.
 
-* Everyone receives a hit card at the beginning of a game. A hit contains information about a song, containing its title, the artist and year when it was released.
-* A short snippet of a hit is played to you. You'll have to guess if it was released either before or after the hit that you already have in your collection.
-* If you guessed correctly, you'll earn the hit card and add it to your collection. The game will continue to the next player.
-* Next time it's your turn, you'll be played a hit again, but this time, you'll have to guess if it was released either before your earliest hit's release year, between your two hits, or after the latest hit release. Guess correctly to earn yourself another hit card, grow your collection, but also make it harder to guess your next hit correctly.
+* two game modes: [Hitster Bingo](#hitster-bingo) and the [classic](#classic) timeline game
+* more than 7,000 songs, sorted into packs you can pick from
+* online games for everyone on their own device, or local games on a single device
+* a user interface for desktops and mobile phones, in English and German
+* a hits browser to search songs, and to manage songs and packs if you have the permissions
+* a documented REST API
 
-There is more to it, like tokens you can earn by also guessing title and artist of a hit, and paying them to intercept your opponents by correcting their guesses to earn their hit for your own. But see for yourself, you don't need to register, just visit the demo and play a game with at least one of your friends.
+### About This Fork
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+This project is a fork of [Timtam/hitster](https://github.com/Timtam/hitster), created by Toni Barth. All credit for the original game, the server and the song collection goes to Toni Barth and the contributors of that repository.
 
+This fork has changed so heavily that the changes no longer fit into a pull request for the original project, so it is developed independently. The most important differences are:
 
+* Hitster Bingo as an additional game mode, which is also the default for new games
+* a reworked user interface, especially for mobile phones
+* hosts can choose their own name, and games can be joined by ID or by sharing a link
+* songs are downloaded and processed in parallel, which can be configured
+* Docker images for amd64 and arm64 on the GitHub Container Registry, with automated releases
 
-### Hitster Bingo
-
-Hitster Bingo is the default for new games. You can switch to the classic game when creating a game or within the game settings:
-
-* Everyone gets their own random bingo card with 5x5 boxes, five for each of the five categories: song title, artist, exact year, 3 years up or down, and decade.
-* Each round, the DJ spins the disco ball to pick a category, and a song starts playing. The DJ role moves on to the next player every round.
-* All players submit an answer on their own device at the same time, 25 seconds by default.
-* Everyone who is right crosses out one box of that category on their card.
-* The first player to complete a row, column or diagonal wins. If there is a tie, the tied players continue until only one of them is right.
-
-Players who guess the exact year in the "3 years up or down" category may also remove one cross from the card of an opponent. All answers are checked automatically against the hits database. Titles and artists allow some tolerance for typos, and the creator of the game can overrule the decision.
+See the [changelog](CHANGELOG.md) and the [releases](https://github.com/l4rm4nd/hitster/releases) for details. Please report problems with this fork [here](https://github.com/l4rm4nd/hitster/issues) and not in the original repository.
 
 ### Built With
 
@@ -126,6 +132,58 @@ Players who guess the exact year in the "3 years up or down" category may also r
 * [Rocket][rocket-url]
 
 ... and loads more
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+
+
+<!-- GAME MODES -->
+## Game Modes
+
+You select the mode when creating a game. The host can still change it in the game settings until the game starts. Every game needs at least two players.
+
+### Hitster Bingo
+
+Everyone plays at the same time, each on their own card. This is the default mode.
+
+1. Everyone gets a random bingo card with 5x5 boxes, five for each of the five categories.
+2. Each round, one player is the DJ and spins the disco ball to pick a category. The DJ role moves on to the next player every round.
+3. A song starts playing, and everyone secretly submits an answer. You have 25 seconds by default. There is no time limit in local games.
+4. The song is revealed. Everyone who is right crosses out one box of that category on their card.
+5. The first player to complete a row, column or diagonal wins. If several players manage to do so in the same round, they continue until only one of them is right.
+
+| category | what to guess |
+| -------- | ------------- |
+| Song title | the title of the song |
+| Artist | who performs the song. The main artist is enough for collaborations. |
+| Exact year | the exact release year |
+| 3 years up or down | the release year, you may be off by up to 3 years |
+| Decade | the decade the song was released in |
+
+If you hit the exact year in the "3 years up or down" category, you may also remove one cross from the card of an opponent.
+
+All answers are checked automatically. Small typos in titles and artists are fine, and the host can overrule the decision about them.
+
+### Classic
+
+Take turns and sort songs into your own timeline:
+
+1. Everyone starts with one hit card, which shows the title, artist and release year of a song.
+2. When it's your turn, a song is played. Guess where it belongs in your timeline: before, between or after the hits you already have.
+3. If you are right, you keep the hit. The more hits you collect, the harder it gets to find the right spot.
+4. The first player to reach the goal wins, which is 10 hits by default.
+
+There are also tokens. You earn one by naming two additional facts about the song, for example its title and artist. Pay one token to skip a song or to intercept the guess of another player, or three tokens to add a random hit to your timeline right away.
+
+### Playing Together
+
+| visibility | who can join |
+| ---------- | ------------ |
+| Public | everyone, the game is listed in the lobby |
+| Private | everyone who has the link or the game ID |
+| Local | everyone plays on the same device, the host adds the other players |
+
+The host can choose a name in the lobby or in the game settings. The browser remembers it for the next game.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -146,13 +204,16 @@ Follow these steps to get a dev environment ready to run the project locally.
 
 #### Launching a container
 
-The project is supposed to run inside a Docker container. As such, it holds a Dockerfile which builds the project. Images for amd64 and arm64 are published to the GitHub Container Registry for every release. If you just want to spin it up locally to give it a try, run the following command with Docker installed:
+The project is supposed to run inside a Docker container. As such, it holds a Dockerfile which builds the project. Images for amd64 and arm64 are published to the GitHub Container Registry for every release. If you just want to spin it up locally to give it a try, run the following commands with Docker installed:
 
 ```sh
-docker run -p 8000:8000 ghcr.io/l4rm4nd/hitster:latest
+touch hitster.sqlite
+docker run -p 8000:8000 -e ROCKET_ADDRESS=0.0.0.0 -v ./hitster.sqlite:/hitster.sqlite ghcr.io/l4rm4nd/hitster:latest
 ```
 
-Multiple containers are available to choose from:
+The database file has to exist before you start the container, see [Creating the hitster database](#creating-the-hitster-database). The first start takes a few minutes, because all songs get imported into the database. Afterwards, the server downloads the songs in the background. You can start playing as soon as enough songs are available.
+
+Multiple tags are available to choose from:
 
 | tag | purpose |
 | --- | ------- |
@@ -160,13 +221,12 @@ Multiple containers are available to choose from:
 | `<major>.<minor>.x` | newest release of a minor version, e.g. 0.1.x |
 | `<version>` | a specific release that will not change anymore, e.g. 0.1.0, see the [list of releases](https://github.com/l4rm4nd/hitster/releases) for your possible options |
 
-The Docker containers currently only automatically gets built for amd64 and arm64, feel free to open an issue or pull request to add/request more build targets.
-
 If you want to build the container for yourself, clone the repository, open a command line and navigate into the project directory, then run the following commands:
 
 ```sh
 docker build -t hitster .
-docker run -p 8000:8000 hitster
+touch hitster.sqlite
+docker run -p 8000:8000 -e ROCKET_ADDRESS=0.0.0.0 -v ./hitster.sqlite:/hitster.sqlite hitster
 ```
 
 The Hitster application will be accessible on localhost Port 8000 afterwards. Please see below for a <a href="#environment-variables">list of environment variables</a> to further configure the container.
@@ -183,12 +243,13 @@ The Docker container exposes some volumes which you can connect to to persist yo
 You can launch a docker container by specifying your volumes like follows:
 
 ```sh
-docker run -v hits:/hits -v hitster.sqlite:/hitster.sqlite -p 8000:8000 ghcr.io/l4rm4nd/hitster
+touch hitster.sqlite
+docker run -v hits:/hits -v ./hitster.sqlite:/hitster.sqlite -e ROCKET_ADDRESS=0.0.0.0 -p 8000:8000 ghcr.io/l4rm4nd/hitster:latest
 ```
 
 #### Docker Compose
 
-An easier way of launching a Hitster server is by utilizing Docker Compose. You can find an example docker-compose.yml file below:
+An easier way of launching a Hitster server is by utilizing Docker Compose. Create the database file with `touch hitster.sqlite` first, and replace the example keys with your own random values. You can find an example docker-compose.yml file below:
 
 ```yaml
 services:
@@ -217,7 +278,7 @@ Setting up the project locally will requires several tools, which need to be acc
 
 You'll need the following tools to be installed:
 
-* Node.js v20
+* Node.js v24
 * Rust: we recommend to install the most recent stable version, that'll most likely be the version we're developing with as well
 * FFMpeg: we recommend installing the yt-dlp compatible static builds from [its corresponding GitHub repository](https://github.com/yt-dlp/FFmpeg-Builds)
 * [FFMpeg-normalize](https://github.com/slhck/ffmpeg-normalize)
@@ -263,6 +324,8 @@ When trying to run the server, you might ask yourself, how do I get this hitster
 error: error returned from database: (code: 14) unable to open database file
 ```
 
+The file doesn't exist in that case. With Docker, the same happens if you didn't mount a file, because Docker then creates a directory instead.
+
 All you need to do to fix this is provide an empty file, the server will populate all the necessary database info it needs. To do this, just create an empty text file and call it hitster.sqlite, or if on a Unix-based command line, use:
 
 ```sh
@@ -288,7 +351,7 @@ Replace <username\> with the username of choice. You'll be prompted to input a p
 When running Hitster in Docker, you can run the following command to create a new administrative user:
 
 ```sh
-docker run -v hitster.sqlite:/hitster.sqlite --entrypoint /hitster/cli ghcr.io/l4rm4nd/hitster:latest users create -a <username>
+docker run -it -v ./hitster.sqlite:/hitster.sqlite --entrypoint /hitster/cli ghcr.io/l4rm4nd/hitster:latest users create -a <username>
 ```
 
 If running in Docker Compose, the command would look something like this:
@@ -321,7 +384,7 @@ The project can be configured through environment variables. Environment variabl
 
 * (local only) by setting them via EXPORT on Linux or SET on Windows, e.g.:
   ```sh
-  export DATABASE_URL=~/sqlite://hitster.sqlite
+  export DATABASE_URL=sqlite://hitster.sqlite
   ```
 * (local only) by specifying them inside a .env file, which will have to be placed inside the server directory of this repository. A file could look like this:
   ```sh
@@ -329,7 +392,7 @@ The project can be configured through environment variables. Environment variabl
   ```
 * (Docker only) handing them to the docker run command via the -e switch, e.g.:
   ```sh
-  docker run -e DATABASE_URL=sqlite://hitster.sqlite -p 8000:8000 ghcr.io/l4rm4nd/hitster
+  docker run -e DOWNLOAD_CONCURRENCY=2 -e ROCKET_ADDRESS=0.0.0.0 -v ./hitster.sqlite:/hitster.sqlite -p 8000:8000 ghcr.io/l4rm4nd/hitster:latest
   ```
 
 The following environment variables are available. Required variables are set to default values when running via docker.
@@ -344,7 +407,7 @@ The following environment variables are available. Required variables are set to
 | PROCESSING_CONCURRENCY | no | how many songs are converted and normalized at the same time, all CPU cores but one by default |
 | HIT_MAX_LENGTH | no | only keep this many seconds of each song, which speeds up processing and saves disk space. The entire song is kept by default. Doesn't affect songs that are already downloaded. |
 
-In addition to those custom environment variables, the server can be further tweaked by populating Rocket-specific environment variables. Some important variables would be ROCKET_ADDRESS to specify the address to bind to the server, as well as ROCKET_PORT to change the port the server is listening on. For a permanently deployed service, we recommend setting the ROCKET_SECRET_KEY environment variable to a randomly generated key, which will allow users to stay logged in even if the server restarts. Please see the [list of rocket environment variables](https://rocket.rs/guide/v0.5/configuration/) on the rocket website.
+In addition to those custom environment variables, the server can be further tweaked by populating Rocket-specific environment variables. Some important variables would be ROCKET_ADDRESS to specify the address to bind to the server (it needs to be 0.0.0.0 in Docker, otherwise you can't reach it from outside of the container), as well as ROCKET_PORT to change the port the server is listening on. For a permanently deployed service, we recommend setting the ROCKET_SECRET_KEY environment variable to a randomly generated key, which will allow users to stay logged in even if the server restarts. Please see the [list of rocket environment variables](https://rocket.rs/guide/v0.5/configuration/) on the rocket website.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -353,20 +416,17 @@ In addition to those custom environment variables, the server can be further twe
 
 The server component of this game comes with a REST API that in turn is used by the client to control all aspects of the game and all that comes with it. We're trying our best to keep the REST API properly documented and strongly motivate you to develop alternative game frontends if you're unhappy with the one provided by us.
 
-Every self-hosted instance launches its own Swagger API documentation under the /swagger-ui route, as well as a Rapidoc API documentation under /rapidoc. Here are the links to the API docs provided by our demo instances:
+Every self-hosted instance launches its own Swagger API documentation under the /swagger-ui route, as well as a Rapidoc API documentation under /rapidoc. If you run the server locally, you can find them here:
 
-* [Swagger UI for stable hitster](https://hitster.toni-barth.online/swagger-ui)
-* [Rapidoc for stable hitster](https://hitster.toni-barth.online/rapidoc)
-
-* [Swagger UI for hitster under active development](https://hitster-dev.toni-barth.online/swagger-ui)
-* [Rapidoc for hitster under active development](https://hitster-dev.toni-barth.online/rapidoc)
+* Swagger UI: <http://localhost:8000/swagger-ui>
+* Rapidoc: <http://localhost:8000/rapidoc>
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 <!-- ROADMAP -->
 ## Roadmap
 
-See the [open issues](https://github.com/github_username/repo_name/issues) for a full list of proposed features (and known issues).
+See the [open issues](https://github.com/l4rm4nd/hitster/issues) for a full list of proposed features (and known issues).
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -382,7 +442,7 @@ Don't forget to give the project a star! Thanks again!
 
 1. Fork the Project
 2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
+3. Commit your Changes (`git commit -m 'feat: add some AmazingFeature'`). Please use [Conventional Commits](https://www.conventionalcommits.org/), as releases are created from them.
 4. Push to the Branch (`git push origin feature/AmazingFeature`)
 5. Open a Pull Request
 
@@ -393,7 +453,9 @@ Don't forget to give the project a star! Thanks again!
 <!-- LICENSE -->
 ## License
 
-Distributed under the GNU General Public License, version 3. See `LICENSE` for more information.
+Distributed under the GNU General Public License, version 3. See `LICENSE` for more information. This also applies to the [original project](https://github.com/Timtam/hitster) by Toni Barth, which this fork is based on.
+
+This is an unofficial fan project and not affiliated with Koninklijke Jumbo B.V.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -402,9 +464,11 @@ Distributed under the GNU General Public License, version 3. See `LICENSE` for m
 <!-- CONTACT -->
 ## Contact
 
-Toni Barth - [ToniBarth@troet.cafe](https://troet.cafe/@tonibarth) - contact@toni-barth.online
+Maintainer of this fork: [l4rm4nd](https://github.com/l4rm4nd)
 
-Project Link: <https://github.com/Timtam/hitster>
+Project Link: <https://github.com/l4rm4nd/hitster>
+
+For questions, bugs and ideas, please [open an issue](https://github.com/l4rm4nd/hitster/issues).
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -412,18 +476,16 @@ Project Link: <https://github.com/Timtam/hitster>
 
 <!-- MARKDOWN LINKS & IMAGES -->
 <!-- https://www.markdownguide.org/basic-syntax/#reference-style-links -->
-[contributors-shield]: https://img.shields.io/github/contributors/Timtam/hitster.svg?style=for-the-badge
-[contributors-url]: https://github.com/Timtam/hitster/graphs/contributors
-[forks-shield]: https://img.shields.io/github/forks/Timtam/hitster.svg?style=for-the-badge
-[forks-url]: https://github.com/Timtam/hitster/network/members
-[stars-shield]: https://img.shields.io/github/stars/Timtam/hitster.svg?style=for-the-badge
-[stars-url]: https://github.com/Timtam/hitster/stargazers
-[issues-shield]: https://img.shields.io/github/issues/Timtam/hitster.svg?style=for-the-badge
-[issues-url]: https://github.com/Timtam/hitster/issues
-[license-shield]: https://img.shields.io/github/license/Timtam/hitster.svg?style=for-the-badge
-[license-url]: https://github.com/Timtam/hitster/blob/master/LICENSE
-[linkedin-shield]: https://img.shields.io/badge/-LinkedIn-black.svg?style=for-the-badge&logo=linkedin&colorB=555
-[linkedin-url]: https://www.linkedin.com/in/toni-barth-a54071174/
+[contributors-shield]: https://img.shields.io/github/contributors/l4rm4nd/hitster.svg?style=for-the-badge
+[contributors-url]: https://github.com/l4rm4nd/hitster/graphs/contributors
+[forks-shield]: https://img.shields.io/github/forks/l4rm4nd/hitster.svg?style=for-the-badge
+[forks-url]: https://github.com/l4rm4nd/hitster/network/members
+[stars-shield]: https://img.shields.io/github/stars/l4rm4nd/hitster.svg?style=for-the-badge
+[stars-url]: https://github.com/l4rm4nd/hitster/stargazers
+[issues-shield]: https://img.shields.io/github/issues/l4rm4nd/hitster.svg?style=for-the-badge
+[issues-url]: https://github.com/l4rm4nd/hitster/issues
+[license-shield]: https://img.shields.io/github/license/l4rm4nd/hitster.svg?style=for-the-badge
+[license-url]: https://github.com/l4rm4nd/hitster/blob/main/LICENSE
 [product-screenshot]: images/screenshot.png
 [React.js]: https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB
 [React-url]: https://reactjs.org/
