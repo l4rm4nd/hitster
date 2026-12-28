@@ -33,9 +33,7 @@ export default function AnswerForm({
     const submitted = useRef(false)
 
     const isYear = [
-        BingoCategory.Within4Years,
         BingoCategory.Within3Years,
-        BingoCategory.Within2Years,
         BingoCategory.ExactYear,
     ].includes(category)
     const valid = isYear ? /^\d{4}$/.test(answer) : answer.trim() !== ""
@@ -62,22 +60,12 @@ export default function AnswerForm({
     }, [answer, onSubmit, timeUp, valid])
 
     const choices =
-        category === BingoCategory.SoloOrGroup
-            ? [
-                  { value: "solo", label: t("bingoSolo") },
-                  { value: "group", label: t("bingoGroup") },
-              ]
-            : category === BingoCategory.Before2000
-              ? [
-                    { value: "yes", label: t("bingoBefore2000Yes") },
-                    { value: "no", label: t("bingoBefore2000No") },
-                ]
-              : category === BingoCategory.Decade
-                ? getDecades().map((d) => ({
-                      value: d,
-                      label: t("bingoDecade", { decade: d }),
-                  }))
-                : null
+        category === BingoCategory.Decade
+            ? getDecades().map((d) => ({
+                  value: d,
+                  label: t("bingoDecade", { decade: d }),
+              }))
+            : null
 
     return (
         <Form
@@ -92,13 +80,7 @@ export default function AnswerForm({
                     <legend className="visually-hidden">
                         {t(`bingoQuestion${category}`)}
                     </legend>
-                    <div
-                        className={
-                            choices.length > 2
-                                ? "bingo-choices bingo-choices-many"
-                                : "bingo-choices"
-                        }
-                    >
+                    <div className="bingo-choices bingo-choices-many">
                         {choices.map((c) => (
                             <div key={c.value}>
                                 <input

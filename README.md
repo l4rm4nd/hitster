@@ -34,11 +34,11 @@
     <br />
     <br />
     <a href="https://hitster.toni-barth.online/">View Stable Demo</a>
-    ·
+    ï¿½
     <a href="https://hitster-dev.toni-barth.online/">View Development Demo</a>
-    ·
+    ï¿½
     <a href="https://github.com/Timtam/hitster/issues/new?labels=bug&template=bug-report---.md">Report Bug</a>
-    ·
+    ï¿½
     <a href="https://github.com/Timtam/hitster/issues/new?labels=enhancement&template=feature-request---.md">Request Feature</a>
   </p>
 </div>
@@ -109,20 +109,15 @@ There is more to it, like tokens you can earn by also guessing title and artist 
 
 ### Hitster Bingo
 
-Besides the classic game, you can also play Hitster Bingo. Select it when creating a game or within the game settings:
+Hitster Bingo is the default for new games. You can switch to the classic game when creating a game or within the game settings:
 
-* Everyone gets a bingo card with 5x5 boxes in the colors of five categories.
+* Everyone gets their own random bingo card with 5x5 boxes, five for each of the five categories: song title, artist, exact year, 3 years up or down, and decade.
 * Each round, the DJ spins the disco ball to pick a category, and a song starts playing. The DJ role moves on to the next player every round.
 * All players submit an answer on their own device at the same time, 25 seconds by default.
 * Everyone who is right crosses out one box of that category on their card.
 * The first player to complete a row, column or diagonal wins. If there is a tie, the tied players continue until only one of them is right.
 
-| difficulty | categories |
-| ---------- | ---------- |
-| Beginners (side A) | solo or group, before 2000, 4 years up or down, 2 years up or down, decade |
-| Experts (side B) | song title, artist, exact year, 3 years up or down, decade |
-
-Beginners who guess the exact year in one of the "up or down" categories may also remove one cross from the card of an opponent. Titles and artists are checked automatically with some tolerance for typos, but the creator of the game can overrule the decision. The hits database doesn't know if a song is performed by a group, so the creator of the game decides this unless the hit lists multiple artists.
+Players who guess the exact year in the "3 years up or down" category may also remove one cross from the card of an opponent. All answers are checked automatically against the hits database. Titles and artists allow some tolerance for typos, and the creator of the game can overrule the decision.
 
 ### Built With
 

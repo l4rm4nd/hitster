@@ -17,29 +17,18 @@ betweenYears: between {{year1}} and {{year2}}
 bingoAccept: "Accept"
 bingoAcceptAnswerOf: "Accept the answer of {{player}}"
 bingoAnswered: "Answer submitted"
-bingoBefore2000No: "2000 or later"
-bingoBefore2000Yes: "Before 2000"
 bingoBoxEmpty: "Row {{row}}, column {{column}}: {{category}}"
 bingoBoxMarked: "Row {{row}}, column {{column}}: {{category}}, crossed out"
 bingoCardOf: "Card of {{player}}"
 bingoCategoryArtist: "Artist"
-bingoCategoryBefore2000: "Before 2000?"
 bingoCategoryDecade: "Decade"
 bingoCategoryExactYear: "Exact year"
-bingoCategorySoloOrGroup: "Solo or group"
 bingoCategoryTitle: "Song title"
-bingoCategoryWithin2Years: "2 years up or down"
 bingoCategoryWithin3Years: "3 years up or down"
-bingoCategoryWithin4Years: "4 years up or down"
 bingoCorrect: "Correct"
 bingoDecade: "{{decade}}s"
-bingoDecideGroup: "You are the host, please decide: who performs this song? Duets and collaborations count as groups."
-bingoDifficulty: "Difficulty"
-bingoDifficultyBeginner: "Beginners (side A)"
-bingoDifficultyExpert: "Experts (side B)"
 bingoDontErase: "Don't remove a cross"
 bingoErase: "You got the exact year! Remove one cross from the card of an opponent."
-bingoGroup: "Group"
 bingoLocalErase: "{{player}} got the exact year and can remove one cross from the card of an opponent."
 bingoLocalMark: "{{player}} is right! Cross out one of the highlighted boxes."
 bingoLocalTurn: "Pass the device to {{player}} and don't peek!"
@@ -49,14 +38,10 @@ bingoNoAnswer: "no answer"
 bingoOtherCards: "Other players"
 bingoPass: "No idea"
 bingoQuestionArtist: "Who performs this song?"
-bingoQuestionBefore2000: "Was this song released before the year 2000?"
 bingoQuestionDecade: "In which decade was this song released?"
 bingoQuestionExactYear: "In which exact year was this song released?"
-bingoQuestionSoloOrGroup: "Is this song performed by a solo artist or by a group?"
 bingoQuestionTitle: "What's the title of this song?"
-bingoQuestionWithin2Years: "When was this song released? You may be off by 2 years."
 bingoQuestionWithin3Years: "When was this song released? You may be off by 3 years."
-bingoQuestionWithin4Years: "When was this song released? You may be off by 4 years."
 bingoReject: "Reject"
 bingoRejectAnswerOf: "Reject the answer of {{player}}"
 bingoRevealedNotification: "This was {{title}} by {{artist}} from {{year}}."
@@ -65,13 +50,10 @@ bingoRoundInfo: "Round {{round}} · DJ: {{player}}"
 bingoSecondsLeft_one: "{{count}} second left"
 bingoSecondsLeft_other: "{{count}} seconds left"
 bingoSkip: "Different song"
-bingoSolo: "Solo artist"
 bingoSpin: "Spin the disco ball"
 bingoSpinning: "The disco ball is spinning..."
 bingoSubmitAnswer: "Submit answer"
 bingoTieBreak: "Tie-break! The first one to be the only one with a correct answer wins: {{players}}"
-bingoUndecided: "Not decided yet"
-bingoWaitForDecision: "Waiting for the host to decide who performs this song."
 bingoWaitForSpin: "Waiting for {{player}} to spin the disco ball"
 bingoWaitingForAnswers: "Waiting for answers: {{players}}"
 bingoWaitingForMarks: "Still choosing: {{players}}. Boxes will be picked automatically if you finish the round now."
@@ -268,16 +250,17 @@ manualBingo: >
         <li>The first player to complete a row, a column or a diagonal of five boxes wins. If multiple players manage to do so in the same round, they keep playing until only one of them is right.</li>
     </ol>
 
-    The categories for beginners are:
+    The categories are:
 
     <ul>
-        <li>Solo or group: duets and collaborations count as groups</li>
-        <li>Before 2000?</li>
-        <li>4 years up or down and 2 years up or down: guess the exact year and you can also remove one cross from the card of an opponent</li>
+        <li>Song title</li>
+        <li>Artist</li>
+        <li>Exact year</li>
+        <li>3 years up or down: guess the exact year and you can also remove one cross from the card of an opponent</li>
         <li>Decade</li>
     </ul>
 
-    The categories for experts are song title, artist, exact year, decade and 3 years up or down. The host can overrule the decision about titles and artists, and decides if a song is performed by a group. The difficulty can be changed within the game settings.
+    All answers are checked automatically. Small typos in titles and artists are fine, and the host can overrule the decision about them.
 message: Message
 mode: Mode
 musicVolume: Music volume
@@ -440,3 +423,4 @@ youSkippedHitBelonging: >-
 youWin: Congratulations, you are the winner!
 youtubeUrl: YouTube URL
 youtubeUrlInvalid: Invalid YouTube URL
+yourName: Your name

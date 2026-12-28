@@ -14,13 +14,13 @@ import slugify from "slugify"
 import { useContext } from "../../context"
 import type { Game, Pack } from "../../entities"
 import {
-    BingoDifficulty,
     GameSettings as GameSettingsEntity,
     GameState,
     GameVariant,
 } from "../../entities"
 import GameService from "../../services/games.service"
 import HitService from "../../services/hits.service"
+import { MAX_NAME_LENGTH, saveName } from "../../utils"
 
 export default function GameSettings({
     game,
@@ -39,7 +39,8 @@ export default function GameSettings({
     const [startTokens, setStartTokens] = useState(0)
     const [hitDuration, setHitDuration] = useState(0)
     const [variant, setVariant] = useState(game.variant)
-    const [difficulty, setDifficulty] = useState(game.bingo_difficulty)
+    const creatorName = game.players.find((p) => p.creator)?.name ?? ""
+    const [name, setName] = useState(creatorName)
     const [availablePacks, setAvailablePacks] = useState<Pack[]>([])
     const [packs, setPacks] = useState<string[]>([])
     const selectAllPacks = useRef<HTMLInputElement | null>(null)
@@ -52,10 +53,10 @@ export default function GameSettings({
             setStartTokens(game.start_tokens)
             setHitDuration(game.hit_duration)
             setVariant(game.variant)
-            setDifficulty(game.bingo_difficulty)
+            setName(creatorName)
             setPacks(game.packs)
         }
-    }, [game, show])
+    }, [creatorName, game, show])
 
     useEffect(() => {
         if (show) {
@@ -109,6 +110,28 @@ export default function GameSettings({
                             <Row>
                                 <Col>
                                     <Form onSubmit={(e) => e.preventDefault()}>
+                                        {editable ? (
+                                            <Form.Group
+                                                className="mb-3"
+                                                controlId="game-settings-name"
+                                            >
+                                                <Form.Label>
+                                                    {t("yourName")}
+                                                </Form.Label>
+                                                <Form.Control
+                                                    type="text"
+                                                    autoComplete="nickname"
+                                                    maxLength={MAX_NAME_LENGTH}
+                                                    value={name}
+                                                    onChange={(e) =>
+                                                        setName(
+                                                            e.currentTarget
+                                                                .value,
+                                                        )
+                                                    }
+                                                />
+                                            </Form.Group>
+                                        ) : null}
                                         <Form.Group
                                             className="mb-3"
                                             controlId="game-settings-variant"
@@ -131,56 +154,19 @@ export default function GameSettings({
                                                 }}
                                             >
                                                 <option
-                                                    value={GameVariant.Classic}
-                                                >
-                                                    {t("variantClassic")}
-                                                </option>
-                                                <option
                                                     value={GameVariant.Bingo}
                                                 >
                                                     {t("variantBingo")}
                                                 </option>
+                                                <option
+                                                    value={GameVariant.Classic}
+                                                >
+                                                    {t("variantClassic")}
+                                                </option>
                                             </Form.Select>
                                         </Form.Group>
-                                        {variant === GameVariant.Bingo ? (
-                                            <Form.Group
-                                                className="mb-3"
-                                                controlId="game-settings-difficulty"
-                                            >
-                                                <Form.Label>
-                                                    {t("bingoDifficulty")}
-                                                </Form.Label>
-                                                <Form.Select
-                                                    value={difficulty}
-                                                    disabled={!editable}
-                                                    onChange={(e) =>
-                                                        setDifficulty(
-                                                            e.currentTarget
-                                                                .value as BingoDifficulty,
-                                                        )
-                                                    }
-                                                >
-                                                    <option
-                                                        value={
-                                                            BingoDifficulty.Beginner
-                                                        }
-                                                    >
-                                                        {t(
-                                                            "bingoDifficultyBeginner",
-                                                        )}
-                                                    </option>
-                                                    <option
-                                                        value={
-                                                            BingoDifficulty.Expert
-                                                        }
-                                                    >
-                                                        {t(
-                                                            "bingoDifficultyExpert",
-                                                        )}
-                                                    </option>
-                                                </Form.Select>
-                                            </Form.Group>
-                                        ) : (
+                                        {variant ===
+                                        GameVariant.Bingo ? null : (
                                             <>
                                                 <p>
                                                     {t("gameSettingsHitGoal")}
@@ -393,10 +379,12 @@ export default function GameSettings({
                                                             startTokens,
                                                         packs: packs,
                                                         variant: variant,
-                                                        bingo_difficulty:
-                                                            difficulty,
+                                                        creator_name: name,
                                                     }),
                                                 )
+                                                // don't remember random names
+                                                if (name !== creatorName)
+                                                    saveName(name)
                                                 onHide()
                                             } catch (e) {
                                                 showError(

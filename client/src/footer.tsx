@@ -13,7 +13,7 @@ export default function Footer() {
                     i18nKey="sourceCodeAvailableAt"
                     components={[
                         <a
-                            href="https://github.com/Timtam/hitster"
+                            href="https://github.com/l4rm4nd/hitster"
                             target="_blank"
                         />,
                     ]}
@@ -30,7 +30,7 @@ export default function Footer() {
                     i18nKey="issue"
                     components={[
                         <a
-                            href="https://github.com/Timtam/hitster/issues/new"
+                            href="https://github.com/l4rm4nd/hitster/issues/new"
                             target="_blank"
                         />,
                     ]}
@@ -41,7 +41,7 @@ export default function Footer() {
                     version: "__VERSION__",
                 })}{" "}
                 (
-                <a href="https://github.com/Timtam/hitster/blob/__BRANCH__/CHANGELOG.md">
+                <a href="https://github.com/l4rm4nd/hitster/blob/__BRANCH__/CHANGELOG.md">
                     {t("changelog")}
                 </a>
                 )

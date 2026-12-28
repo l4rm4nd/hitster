@@ -1,13 +1,13 @@
 //! Rules engine for the Hitster Bingo game variant.
 //!
 //! This module only knows about the rules and doesn't deal with users, permissions or events, see
-//! `GameService` for that. The implementation follows the official instructions:
+//! `GameService` for that. The implementation is based on the official instructions:
 //!
 //! * each round, the disco ball picks one out of five categories
 //! * everyone writes down an answer for that category while the song is playing
 //! * everyone who is right crosses out one box in the colour of that category
-//! * beginners who hit the exact year in one of the "years up or down" categories may additionally
-//!   remove one cross from the card of an opponent
+//! * everyone who hits the exact year in the "3 years up or down" category may additionally remove
+//!   one cross from the card of an opponent
 //! * the first player to complete a horizontal, vertical or diagonal line wins
 //! * if multiple players complete a line within the same round, they continue to play against each
 //!   other until one of them is the only one with a correct answer
@@ -31,50 +31,10 @@ pub const ANSWER_GRACE: Duration = Duration::from_millis(1500);
 /// the maximum amount of characters an answer can have
 const MAX_ANSWER_LENGTH: usize = 200;
 
-/// the difficulty of a bingo game, equals the two sides of the game board
-
-#[derive(Deserialize, Serialize, JsonSchema, Clone, Copy, Eq, PartialEq, Debug, Default)]
-pub enum BingoDifficulty {
-    /// the a-side of the game board
-    #[default]
-    Beginner,
-    /// the b-side of the game board
-    Expert,
-}
-
-impl BingoDifficulty {
-    pub fn categories(&self) -> [BingoCategory; CARD_SIZE] {
-        match self {
-            Self::Beginner => [
-                BingoCategory::SoloOrGroup,
-                BingoCategory::Before2000,
-                BingoCategory::Within4Years,
-                BingoCategory::Decade,
-                BingoCategory::Within2Years,
-            ],
-            Self::Expert => [
-                BingoCategory::Title,
-                BingoCategory::ExactYear,
-                BingoCategory::Artist,
-                BingoCategory::Decade,
-                BingoCategory::Within3Years,
-            ],
-        }
-    }
-}
-
 /// everything the players might need to guess
 
 #[derive(Deserialize, Serialize, JsonSchema, Clone, Copy, Eq, PartialEq, Debug)]
 pub enum BingoCategory {
-    /// is the song performed by a solo artist or by a group? answers are `solo` or `group`
-    SoloOrGroup,
-    /// was the song released before the year 2000? answers are `yes` or `no`
-    Before2000,
-    /// guess the year, may be off by four years
-    Within4Years,
-    /// guess the year, may be off by two years
-    Within2Years,
     /// guess the year, may be off by three years
     Within3Years,
     /// guess the decade, the answer is any year within the decade
@@ -88,14 +48,23 @@ pub enum BingoCategory {
 }
 
 impl BingoCategory {
+    /// all categories, there are as many of them as rows and columns on a card
+    pub const ALL: [Self; CARD_SIZE] = [
+        Self::Title,
+        Self::ExactYear,
+        Self::Artist,
+        Self::Decade,
+        Self::Within3Years,
+    ];
+
     /// whether the creator of a game needs to be able to correct the decision made by the server
     pub fn is_judgeable(&self) -> bool {
-        matches!(self, Self::SoloOrGroup | Self::Title | Self::Artist)
+        matches!(self, Self::Title | Self::Artist)
     }
 
     /// whether guessing the exact year allows to remove a cross from the card of an opponent
     fn allows_erasing(&self) -> bool {
-        matches!(self, Self::Within4Years | Self::Within2Years)
+        matches!(self, Self::Within3Years)
     }
 }
 
@@ -145,7 +114,7 @@ pub struct BingoPlayerPayload {
     pub answered: bool,
     /// the answer of the player, only available after the hit was revealed
     pub answer: Option<String>,
-    /// whether the answer is correct, empty as long as nobody decided yet
+    /// whether the answer is correct, empty as long as the hit wasn't revealed yet
     pub correct: Option<bool>,
     /// the player may cross out one box of the current category
     pub can_mark: bool,
@@ -171,10 +140,6 @@ pub struct BingoPayload {
     pub players: Vec<BingoPlayerPayload>,
     /// ids of all players taking part in a tie-break. Empty if there is no tie-break.
     pub tied: Vec<Uuid>,
-    /// the creator needs to decide whether the hit is performed by a group before the game can continue
-    pub needs_decision: bool,
-    /// whether the hit is performed by a group, if already known
-    pub group: Option<bool>,
 }
 
 impl From<&BingoGame> for BingoPayload {
@@ -204,34 +169,25 @@ impl From<&BingoGame> for BingoPayload {
                 })
                 .collect::<Vec<_>>(),
             tied: b.tied.clone(),
-            needs_decision: b.needs_decision(),
-            group: b.group.filter(|_| revealed),
         }
     }
 }
 
 #[derive(Clone, Eq, PartialEq, Debug)]
 pub struct BingoGame {
-    pub difficulty: BingoDifficulty,
     pub phase: BingoPhase,
     pub category: Option<BingoCategory>,
     pub round: u32,
     pub deadline: Option<Instant>,
     pub players: Vec<BingoPlayer>,
     pub tied: Vec<Uuid>,
-    pub group: Option<bool>,
 }
 
 type BingoResult<T = ()> = Result<T, &'static str>;
 
 impl BingoGame {
-    pub fn new(
-        difficulty: BingoDifficulty,
-        players: impl Iterator<Item = Uuid>,
-        rng: &mut impl Rng,
-    ) -> Self {
+    pub fn new(players: impl Iterator<Item = Uuid>, rng: &mut impl Rng) -> Self {
         Self {
-            difficulty,
             phase: BingoPhase::Spinning,
             category: None,
             round: 1,
@@ -239,7 +195,7 @@ impl BingoGame {
             players: players
                 .map(|id| BingoPlayer {
                     id,
-                    cells: create_card(difficulty, rng),
+                    cells: create_card(rng),
                     answer: None,
                     answered: false,
                     correct: None,
@@ -249,7 +205,6 @@ impl BingoGame {
                 })
                 .collect::<Vec<_>>(),
             tied: vec![],
-            group: None,
         }
     }
 
@@ -272,22 +227,14 @@ impl BingoGame {
             && self.players.iter().any(|p| p.id == id && !p.answered)
     }
 
-    pub fn needs_decision(&self) -> bool {
-        self.phase == BingoPhase::Revealed
-            && self.category == Some(BingoCategory::SoloOrGroup)
-            && self.group.is_none()
-            && self.players.iter().any(|p| p.answer.is_some())
-    }
-
     /// spin the disco ball and start the round
     pub fn spin(&mut self, time: Option<Duration>, rng: &mut impl Rng) -> BingoResult {
         if self.phase != BingoPhase::Spinning {
             return Err("the disco ball was already spun in this round");
         }
 
-        let categories = self.difficulty.categories();
         // don't waste rounds with categories that nobody has any boxes left for
-        let useful = categories
+        let useful = BingoCategory::ALL
             .iter()
             .copied()
             .filter(|c| {
@@ -300,7 +247,7 @@ impl BingoGame {
             })
             .collect::<Vec<_>>();
 
-        self.category = useful.choose(rng).or(categories.first()).copied();
+        self.category = useful.choose(rng).or(BingoCategory::ALL.first()).copied();
         self.phase = BingoPhase::Answering;
         self.deadline = time.map(|t| Instant::now() + SPIN_DURATION + t);
 
@@ -358,13 +305,12 @@ impl BingoGame {
 
         self.phase = BingoPhase::Revealed;
         self.deadline = None;
-        self.group = is_known_group(&hit.artist);
 
         for i in 0..self.players.len() {
-            let correct = match self.players[i].answer.as_deref() {
-                Some(answer) => check_answer(category, answer, hit, self.group),
-                None => Some(false),
-            };
+            let correct = self.players[i]
+                .answer
+                .as_deref()
+                .is_some_and(|answer| check_answer(category, answer, hit));
             let exact = self.players[i].answer.as_deref().and_then(parse_year) == Some(hit.year);
 
             self.set_correct(i, correct);
@@ -380,14 +326,14 @@ impl BingoGame {
         }
     }
 
-    fn set_correct(&mut self, idx: usize, correct: Option<bool>) {
+    fn set_correct(&mut self, idx: usize, correct: bool) {
         let tie_break = !self.tied.is_empty();
         let category = self.category;
         let player = &mut self.players[idx];
 
-        player.correct = correct;
+        player.correct = Some(correct);
 
-        if correct == Some(true) {
+        if correct {
             player.can_mark = !tie_break
                 && player.last_mark.is_none()
                 && player
@@ -417,10 +363,6 @@ impl BingoGame {
     pub fn judge(&mut self, id: Uuid, correct: bool) -> BingoResult {
         self.check_judgeable()?;
 
-        if self.category == Some(BingoCategory::SoloOrGroup) {
-            return Err("decide whether the hit is performed by a group instead");
-        }
-
         let idx = self
             .players
             .iter()
@@ -432,32 +374,7 @@ impl BingoGame {
         }
 
         if self.players[idx].correct != Some(correct) {
-            self.set_correct(idx, Some(correct));
-        }
-
-        Ok(())
-    }
-
-    /// decide whether the current hit is performed by a group
-    pub fn decide_group(&mut self, group: bool) -> BingoResult {
-        self.check_judgeable()?;
-
-        if self.category != Some(BingoCategory::SoloOrGroup) {
-            return Err("this isn't necessary for the current category");
-        }
-
-        self.group = Some(group);
-
-        for i in 0..self.players.len() {
-            let correct = self.players[i]
-                .answer
-                .as_deref()
-                .map(|a| a == if group { "group" } else { "solo" })
-                .unwrap_or(false);
-
-            if self.players[i].correct != Some(correct) {
-                self.set_correct(i, Some(correct));
-            }
+            self.set_correct(idx, correct);
         }
 
         Ok(())
@@ -537,8 +454,6 @@ impl BingoGame {
     pub fn finish_round(&mut self) -> BingoResult<Option<Uuid>> {
         if self.phase != BingoPhase::Revealed {
             return Err("the hit wasn't revealed yet");
-        } else if self.needs_decision() {
-            return Err("the creator needs to decide if this hit is performed by a group first");
         }
 
         if self.tied.is_empty() {
@@ -588,7 +503,6 @@ impl BingoGame {
         self.phase = BingoPhase::Spinning;
         self.category = None;
         self.deadline = None;
-        self.group = None;
 
         for p in self.players.iter_mut() {
             p.answer = None;
@@ -638,34 +552,28 @@ fn lines() -> impl Iterator<Item = [usize; CARD_SIZE]> {
         ])
 }
 
-/// Every card contains each category exactly once per row and column, but in a different order.
-/// That makes sure that all cards are equally hard to complete.
-fn create_card(difficulty: BingoDifficulty, rng: &mut impl Rng) -> Vec<BingoCell> {
-    let mut categories = difficulty.categories();
-    let mut rows: [usize; CARD_SIZE] = std::array::from_fn(|i| i);
-    let mut cols = rows;
-
-    categories.shuffle(rng);
-    rows.shuffle(rng);
-    cols.shuffle(rng);
-
-    rows.iter()
-        .flat_map(|r| cols.iter().map(move |c| (r + c) % CARD_SIZE))
-        .map(|i| BingoCell {
-            category: categories[i],
-            marked: false,
+/// Every card contains the same amount of boxes for each category to keep the game fair, but they're
+/// spread randomly across the card.
+fn create_card(rng: &mut impl Rng) -> Vec<BingoCell> {
+    let mut cells = BingoCategory::ALL
+        .into_iter()
+        .flat_map(|category| {
+            std::iter::repeat_n(
+                BingoCell {
+                    category,
+                    marked: false,
+                },
+                CARD_SIZE,
+            )
         })
-        .collect::<Vec<_>>()
+        .collect::<Vec<_>>();
+
+    cells.shuffle(rng);
+    cells
 }
 
 fn parse_year(answer: &str) -> Option<u32> {
     answer.trim().parse::<u32>().ok()
-}
-
-/// Hits don't store whether they're performed by a group. Collaborations always count as groups, but
-/// everything else needs to be decided by the players.
-fn is_known_group(artist: &str) -> Option<bool> {
-    (artist_parts(artist).len() > 1).then_some(true)
 }
 
 /// split collaborations into the individual artists
@@ -699,13 +607,8 @@ fn artist_parts(artist: &str) -> Vec<String> {
         .collect::<Vec<_>>()
 }
 
-/// returns None if the server doesn't know the correct answer
-fn check_answer(
-    category: BingoCategory,
-    answer: &str,
-    hit: &Hit,
-    group: Option<bool>,
-) -> Option<bool> {
+/// compare an answer with the data of the hit
+fn check_answer(category: BingoCategory, answer: &str, hit: &Hit) -> bool {
     let within = |years: u32| {
         parse_year(answer)
             .map(|y| y.abs_diff(hit.year) <= years)
@@ -713,24 +616,20 @@ fn check_answer(
     };
 
     match category {
-        BingoCategory::SoloOrGroup => group.map(|g| answer == if g { "group" } else { "solo" }),
-        BingoCategory::Before2000 => Some(answer == if hit.year < 2000 { "yes" } else { "no" }),
-        BingoCategory::Within4Years => Some(within(4)),
-        BingoCategory::Within3Years => Some(within(3)),
-        BingoCategory::Within2Years => Some(within(2)),
-        BingoCategory::ExactYear => Some(within(0)),
-        BingoCategory::Decade => Some(parse_year(answer).map(|y| y / 10) == Some(hit.year / 10)),
+        BingoCategory::Within3Years => within(3),
+        BingoCategory::ExactYear => within(0),
+        BingoCategory::Decade => parse_year(answer).map(|y| y / 10) == Some(hit.year / 10),
         BingoCategory::Title => {
-            Some(is_similar(answer, &hit.title) || is_similar(answer, &strip_additions(&hit.title)))
+            is_similar(answer, &hit.title) || is_similar(answer, &strip_additions(&hit.title))
         }
         // for collaborations, the name of the main artist is sufficient
-        BingoCategory::Artist => Some(
+        BingoCategory::Artist => {
             is_similar(answer, &hit.artist)
                 || artist_parts(&hit.artist)
                     .first()
                     .map(|a| is_similar(answer, a))
-                    .unwrap_or(false),
-        ),
+                    .unwrap_or(false)
+        }
     }
 }
 
@@ -819,12 +718,9 @@ mod tests {
         }
     }
 
-    fn game(difficulty: BingoDifficulty, players: usize) -> (BingoGame, Vec<Uuid>) {
+    fn game(players: usize) -> (BingoGame, Vec<Uuid>) {
         let ids = (0..players).map(|_| Uuid::new_v4()).collect::<Vec<_>>();
-        (
-            BingoGame::new(difficulty, ids.iter().copied(), &mut rng()),
-            ids,
-        )
+        (BingoGame::new(ids.iter().copied(), &mut rng()), ids)
     }
 
     /// start a round with a fixed category
@@ -837,65 +733,56 @@ mod tests {
         b.best_cell(&b.players[player]).unwrap()
     }
 
-    /// cross out the entire first row except for the given category
-    fn prepare_row(b: &mut BingoGame, player: usize, except: BingoCategory) -> usize {
-        let mut free = 0;
-        for i in 0..CARD_SIZE {
-            if b.players[player].cells[i].category == except {
-                free = i;
-            } else {
-                b.players[player].cells[i].marked = true;
-            }
+    /// cross out the entire first row except for one box, which gets the given category
+    fn prepare_row(b: &mut BingoGame, player: usize, free: BingoCategory) -> usize {
+        let cells = &mut b.players[player].cells;
+        let idx = cells.iter().position(|c| c.category == free).unwrap();
+        cells.swap(0, idx);
+
+        for cell in cells.iter_mut().take(CARD_SIZE).skip(1) {
+            cell.marked = true;
         }
-        free
+        0
     }
 
     #[test]
     fn cards_are_balanced() {
-        for difficulty in [BingoDifficulty::Beginner, BingoDifficulty::Expert] {
-            let card = create_card(difficulty, &mut rng());
-            assert_eq!(card.len(), 25);
-            // rows and columns are the first ten lines
-            for line in lines().take(10) {
-                for c in difficulty.categories() {
-                    assert_eq!(line.iter().filter(|i| card[**i].category == c).count(), 1);
-                }
-            }
+        let card = create_card(&mut rng());
+        assert_eq!(card.len(), CARD_SIZE * CARD_SIZE);
+        for c in BingoCategory::ALL {
+            assert_eq!(card.iter().filter(|b| b.category == c).count(), CARD_SIZE);
         }
         assert_eq!(lines().count(), 12);
     }
 
     #[test]
+    fn every_player_gets_a_different_card() {
+        let (b, _) = game(4);
+        for (i, p) in b.players.iter().enumerate() {
+            assert!(b.players[i + 1..].iter().all(|o| o.cells != p.cells));
+        }
+    }
+
+    #[test]
     fn checks_years() {
         let h = hit("Queen", "Under Pressure", 1981);
-        let check = |c, a| check_answer(c, a, &h, None);
+        let check = |c, a| check_answer(c, a, &h);
 
-        assert_eq!(check(BingoCategory::Within4Years, "1985"), Some(true));
-        assert_eq!(check(BingoCategory::Within4Years, "1986"), Some(false));
-        assert_eq!(check(BingoCategory::Within3Years, "1978"), Some(true));
-        assert_eq!(check(BingoCategory::Within3Years, "1977"), Some(false));
-        assert_eq!(check(BingoCategory::Within2Years, "1983"), Some(true));
-        assert_eq!(check(BingoCategory::Within2Years, "1984"), Some(false));
-        assert_eq!(check(BingoCategory::ExactYear, "1981"), Some(true));
-        assert_eq!(check(BingoCategory::ExactYear, "1982"), Some(false));
-        assert_eq!(check(BingoCategory::ExactYear, "abc"), Some(false));
-        assert_eq!(check(BingoCategory::Decade, "1980"), Some(true));
-        assert_eq!(check(BingoCategory::Decade, "1990"), Some(false));
-        assert_eq!(check(BingoCategory::Before2000, "yes"), Some(true));
-
-        let h = hit("", "", 2000);
-        assert_eq!(
-            check_answer(BingoCategory::Before2000, "no", &h, None),
-            Some(true)
-        );
+        assert!(check(BingoCategory::Within3Years, "1978"));
+        assert!(check(BingoCategory::Within3Years, "1984"));
+        assert!(!check(BingoCategory::Within3Years, "1977"));
+        assert!(!check(BingoCategory::Within3Years, "1985"));
+        assert!(check(BingoCategory::ExactYear, "1981"));
+        assert!(!check(BingoCategory::ExactYear, "1982"));
+        assert!(!check(BingoCategory::ExactYear, "abc"));
+        assert!(check(BingoCategory::Decade, "1980"));
+        assert!(!check(BingoCategory::Decade, "1990"));
     }
 
     #[test]
     fn checks_texts() {
-        let title =
-            |a, t| check_answer(BingoCategory::Title, a, &hit("", t, 0), None) == Some(true);
-        let artist =
-            |a, t| check_answer(BingoCategory::Artist, a, &hit(t, "", 0), None) == Some(true);
+        let title = |a, t| check_answer(BingoCategory::Title, a, &hit("", t, 0));
+        let artist = |a, t| check_answer(BingoCategory::Artist, a, &hit(t, "", 0));
 
         assert!(title("dont stop me now", "Don't Stop Me Now"));
         assert!(title(
@@ -914,7 +801,7 @@ mod tests {
 
     #[test]
     fn answers_stay_secret_until_revealed() {
-        let (mut b, ids) = game(BingoDifficulty::Beginner, 2);
+        let (mut b, ids) = game(2);
         let h = hit("a", "b", 1990);
 
         start(&mut b, BingoCategory::Decade);
@@ -937,7 +824,7 @@ mod tests {
 
     #[test]
     fn marks_only_matching_boxes() {
-        let (mut b, ids) = game(BingoDifficulty::Beginner, 2);
+        let (mut b, ids) = game(2);
         let h = hit("a", "b", 1990);
 
         start(&mut b, BingoCategory::Decade);
@@ -959,7 +846,7 @@ mod tests {
 
     #[test]
     fn completing_a_line_wins() {
-        let (mut b, ids) = game(BingoDifficulty::Beginner, 2);
+        let (mut b, ids) = game(2);
         let h = hit("a", "b", 1990);
         let cell = prepare_row(&mut b, 0, BingoCategory::Decade);
 
@@ -973,7 +860,7 @@ mod tests {
 
     #[test]
     fn places_forgotten_crosses() {
-        let (mut b, ids) = game(BingoDifficulty::Beginner, 2);
+        let (mut b, ids) = game(2);
         let h = hit("a", "b", 1990);
         prepare_row(&mut b, 0, BingoCategory::Decade);
 
@@ -985,7 +872,7 @@ mod tests {
 
     #[test]
     fn resolves_ties() {
-        let (mut b, ids) = game(BingoDifficulty::Beginner, 3);
+        let (mut b, ids) = game(3);
         let h = hit("a", "b", 1990);
         prepare_row(&mut b, 0, BingoCategory::Decade);
         prepare_row(&mut b, 1, BingoCategory::Decade);
@@ -1019,11 +906,11 @@ mod tests {
 
     #[test]
     fn exact_years_erase_crosses() {
-        let (mut b, ids) = game(BingoDifficulty::Beginner, 2);
+        let (mut b, ids) = game(2);
         let h = hit("a", "b", 1990);
         b.players[1].cells[7].marked = true;
 
-        start(&mut b, BingoCategory::Within4Years);
+        start(&mut b, BingoCategory::Within3Years);
         b.answer(ids[0], Some("1990".into()), &h).unwrap();
         b.answer(ids[1], Some("1991".into()), &h).unwrap();
         assert!(b.players[0].can_erase);
@@ -1036,37 +923,8 @@ mod tests {
     }
 
     #[test]
-    fn group_needs_a_decision() {
-        let (mut b, ids) = game(BingoDifficulty::Beginner, 2);
-
-        start(&mut b, BingoCategory::SoloOrGroup);
-        let h = hit("ABBA", "b", 1990);
-        b.answer(ids[0], Some("group".into()), &h).unwrap();
-        b.answer(ids[1], Some("solo".into()), &h).unwrap();
-        assert!(b.needs_decision());
-        assert!(b.finish_round().is_err());
-
-        b.decide_group(false).unwrap();
-        let cell = free_cell(&b, 1);
-        b.mark(ids[1], cell).unwrap();
-
-        // changing the decision reverts the cross
-        b.decide_group(true).unwrap();
-        assert!(!b.players[1].cells[cell].marked);
-        assert!(b.players[0].can_mark);
-        assert_eq!(b.finish_round(), Ok(None));
-
-        start(&mut b, BingoCategory::SoloOrGroup);
-        let h = hit("Queen & David Bowie", "b", 1990);
-        b.answer(ids[0], Some("group".into()), &h).unwrap();
-        b.answer(ids[1], None, &h).unwrap();
-        assert!(!b.needs_decision());
-        assert_eq!(b.players[0].correct, Some(true));
-    }
-
-    #[test]
     fn judging_overrules_the_server() {
-        let (mut b, ids) = game(BingoDifficulty::Expert, 2);
+        let (mut b, ids) = game(2);
         let h = hit("a", "Smells Like Teen Spirit", 1991);
 
         start(&mut b, BingoCategory::Title);
@@ -1080,7 +938,7 @@ mod tests {
 
     #[test]
     fn leaving_players_dont_block_the_round() {
-        let (mut b, ids) = game(BingoDifficulty::Beginner, 3);
+        let (mut b, ids) = game(3);
         let h = hit("a", "b", 1990);
 
         start(&mut b, BingoCategory::Decade);

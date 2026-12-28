@@ -4,12 +4,10 @@ import {
     BsCalendarCheck,
     BsMicFill,
     BsMusicNoteBeamed,
-    BsPeopleFill,
 } from "react-icons/bs"
 import {
     Bingo,
     BingoCategory,
-    BingoDifficulty,
     BingoPhase,
     BingoPlayer,
 } from "../../../entities"
@@ -26,33 +24,21 @@ export interface CategoryStyle {
 }
 
 export const CATEGORY_STYLES: Record<BingoCategory, CategoryStyle> = {
-    [BingoCategory.SoloOrGroup]: { color: 1, symbol: BsPeopleFill },
-    [BingoCategory.Before2000]: { color: 2, symbol: "2000" },
-    [BingoCategory.Within4Years]: { color: 3, symbol: "±4" },
-    [BingoCategory.Decade]: { color: 4, symbol: BsCalendar3 },
-    [BingoCategory.Within2Years]: { color: 5, symbol: "±2" },
     [BingoCategory.Title]: { color: 1, symbol: BsMusicNoteBeamed },
     [BingoCategory.ExactYear]: { color: 2, symbol: BsCalendarCheck },
     [BingoCategory.Artist]: { color: 3, symbol: BsMicFill },
+    [BingoCategory.Decade]: { color: 4, symbol: BsCalendar3 },
     [BingoCategory.Within3Years]: { color: 5, symbol: "±3" },
 }
 
-export const CATEGORIES: Record<BingoDifficulty, BingoCategory[]> = {
-    [BingoDifficulty.Beginner]: [
-        BingoCategory.SoloOrGroup,
-        BingoCategory.Before2000,
-        BingoCategory.Within4Years,
-        BingoCategory.Decade,
-        BingoCategory.Within2Years,
-    ],
-    [BingoDifficulty.Expert]: [
-        BingoCategory.Title,
-        BingoCategory.ExactYear,
-        BingoCategory.Artist,
-        BingoCategory.Decade,
-        BingoCategory.Within3Years,
-    ],
-}
+/** in the order of their colors, which is also the order on the disco ball */
+export const CATEGORIES: BingoCategory[] = [
+    BingoCategory.Title,
+    BingoCategory.ExactYear,
+    BingoCategory.Artist,
+    BingoCategory.Decade,
+    BingoCategory.Within3Years,
+]
 
 const LINES: number[][] = [
     ...Array.from({ length: CARD_SIZE }, (_, row) =>

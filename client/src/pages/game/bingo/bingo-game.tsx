@@ -36,8 +36,7 @@ function useNow(active: boolean): number {
 
 function DiscoBall({ game, spinning }: { game: Game; spinning: boolean }) {
     const bingo = game.bingo!
-    const categories = CATEGORIES[game.bingo_difficulty]
-    const idx = bingo.category ? categories.indexOf(bingo.category) : -1
+    const idx = bingo.category ? CATEGORIES.indexOf(bingo.category) : -1
     // always turn into the same direction, no matter which category gets selected
     const angle =
         idx >= 0
@@ -53,7 +52,7 @@ function DiscoBall({ game, spinning }: { game: Game; spinning: boolean }) {
                 className="bingo-wheel-disc"
                 style={{ transform: `rotate(${angle}deg)` }}
             >
-                {categories.map((c, i) => (
+                {CATEGORIES.map((c, i) => (
                     <span
                         key={c}
                         className="bingo-wheel-symbol"
@@ -198,12 +197,6 @@ export default function BingoGame({
     const formatAnswer = (p: BingoPlayer) => {
         if (p.answer === null) return t("bingoNoAnswer")
         switch (bingo.category) {
-            case BingoCategory.SoloOrGroup:
-                return p.answer === "group" ? t("bingoGroup") : t("bingoSolo")
-            case BingoCategory.Before2000:
-                return p.answer === "yes"
-                    ? t("bingoBefore2000Yes")
-                    : t("bingoBefore2000No")
             case BingoCategory.Decade:
                 return t("bingoDecade", { decade: p.answer })
             default:
@@ -356,43 +349,6 @@ export default function BingoGame({
                             </span>
                         </div>
 
-                        {bingo.category === BingoCategory.SoloOrGroup &&
-                        me?.creator ? (
-                            <div>
-                                <p className="mb-2">{t("bingoDecideGroup")}</p>
-                                <div className="bingo-choices">
-                                    {[false, true].map((group) => (
-                                        <Button
-                                            key={group.toString()}
-                                            variant={
-                                                bingo.group === group
-                                                    ? "primary"
-                                                    : "outline-primary"
-                                            }
-                                            aria-pressed={bingo.group === group}
-                                            disabled={busy}
-                                            onClick={() =>
-                                                run(() =>
-                                                    gameService.bingoJudge(
-                                                        game.id,
-                                                        { group },
-                                                    ),
-                                                )
-                                            }
-                                        >
-                                            {group
-                                                ? t("bingoGroup")
-                                                : t("bingoSolo")}
-                                        </Button>
-                                    ))}
-                                </div>
-                            </div>
-                        ) : bingo.needs_decision ? (
-                            <p className="mb-0" role="status">
-                                {t("bingoWaitForDecision")}
-                            </p>
-                        ) : null}
-
                         <ul className="bingo-answers">
                             {bingo.players
                                 .filter(
@@ -402,11 +358,7 @@ export default function BingoGame({
                                 )
                                 .map((p) => (
                                     <li key={p.id}>
-                                        {p.correct === null ? (
-                                            <BsHourglassSplit
-                                                title={t("bingoUndecided")}
-                                            />
-                                        ) : p.correct ? (
+                                        {p.correct ? (
                                             <BsCheckLg
                                                 className="text-success"
                                                 title={t("bingoCorrect")}
@@ -439,11 +391,9 @@ export default function BingoGame({
                                                         gameService.bingoJudge(
                                                             game.id,
                                                             {
-                                                                answer: {
-                                                                    player: p.id,
-                                                                    correct:
-                                                                        !p.correct,
-                                                                },
+                                                                player: p.id,
+                                                                correct:
+                                                                    !p.correct,
                                                             },
                                                         ),
                                                     )
@@ -532,7 +482,7 @@ export default function BingoGame({
                                     ? "outline-primary"
                                     : "primary"
                             }
-                            disabled={busy || bingo.needs_decision}
+                            disabled={busy}
                             onClick={() =>
                                 run(() => gameService.bingoNext(game.id))
                             }
@@ -575,7 +525,7 @@ export default function BingoGame({
                         }
                     />
                     <ul className="bingo-legend">
-                        {CATEGORIES[game.bingo_difficulty].map((c) => (
+                        {CATEGORIES.map((c) => (
                             <li key={c}>
                                 <span
                                     className={`bingo-legend-color bingo-color-${CATEGORY_STYLES[c].color}`}

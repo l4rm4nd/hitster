@@ -226,9 +226,7 @@ export default class GameService {
 
     async bingoJudge(
         game_id: string,
-        decision:
-            | { answer: { player: string; correct: boolean } }
-            | { group: boolean },
+        decision: { player: string; correct: boolean },
     ) {
         await this.bingo(game_id, "judge", decision)
     }

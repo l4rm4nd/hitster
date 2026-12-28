@@ -24,19 +24,20 @@ import {
 import FA from "../focus-anchor"
 import { useModalShown } from "../hooks"
 import GameService from "../services/games.service"
+import { getSavedName, MAX_NAME_LENGTH, saveName } from "../utils"
 
 const VARIANTS = [
-    {
-        value: GameVariant.Classic,
-        icon: BsMusicNoteList,
-        title: "variantClassic",
-        text: "variantClassicDescription",
-    },
     {
         value: GameVariant.Bingo,
         icon: BsGrid3X3GapFill,
         title: "variantBingo",
         text: "variantBingoDescription",
+    },
+    {
+        value: GameVariant.Classic,
+        icon: BsMusicNoteList,
+        title: "variantClassic",
+        text: "variantClassicDescription",
     },
 ]
 
@@ -64,7 +65,8 @@ const MODES = [
 export default function Lobby() {
     const gameService = useMemo(() => new GameService(), [])
     const { user, showError } = useContext()
-    const [variant, setVariant] = useState(GameVariant.Classic)
+    const [variant, setVariant] = useState(GameVariant.Bingo)
+    const [name, setName] = useState(getSavedName)
     const [gameId, setGameId] = useState("")
     const loadedGames = useLoaderData() as Game[]
     const navigate = useNavigate()
@@ -75,13 +77,17 @@ export default function Lobby() {
 
     const createGame = useCallback(
         async (mode: GameMode) => {
-            const game = await gameService.create(mode, { variant })
+            saveName(name)
+            const game = await gameService.create(mode, {
+                variant,
+                creator_name: name.trim() || undefined,
+            })
             EventManager.publish(Events.joinedGame, {
                 player: null,
             } satisfies JoinedGameData)
             navigate("/game/" + game.id)
         },
-        [gameService, navigate, variant],
+        [gameService, name, navigate, variant],
     )
 
     const createEventSource = useCallback(
@@ -123,8 +129,13 @@ export default function Lobby() {
                 const data = GameEvent.parse(JSON.parse(e.data))
                 setGames((g) => {
                     const ggg = g?.find((gg) => gg.id === id)
-                    if (ggg !== undefined && data.settings?.variant)
+                    if (ggg === undefined) return
+                    if (data.settings?.variant)
                         ggg.variant = data.settings.variant
+
+                    const creator = ggg.players.find((p) => p.creator)
+                    if (creator && data.settings?.creator_name)
+                        creator.name = data.settings.creator_name
                 })
             })
             return es
@@ -243,6 +254,17 @@ export default function Lobby() {
                         </div>
                     ))}
                 </fieldset>
+                <Form.Group className="mb-3" controlId="lobby-name">
+                    <Form.Label>{t("yourName")}</Form.Label>
+                    <Form.Control
+                        type="text"
+                        placeholder={user?.name}
+                        autoComplete="nickname"
+                        maxLength={MAX_NAME_LENGTH}
+                        value={name}
+                        onChange={(e) => setName(e.currentTarget.value)}
+                    />
+                </Form.Group>
                 <div className="mode-list">
                     {MODES.map(({ value, title, text, shortcut }) => (
                         <Button

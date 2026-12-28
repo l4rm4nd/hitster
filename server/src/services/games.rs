@@ -29,6 +29,29 @@ const MIN_BINGO_HITS: usize = 10;
 const DEFAULT_HIT_DURATION: u8 = 20;
 /// that's the time the disco ball gives to the players in the original game
 const DEFAULT_BINGO_HIT_DURATION: u8 = 25;
+/// the maximum amount of characters the name of a player can have
+const MAX_NAME_LENGTH: usize = 30;
+
+fn default_hit_duration(variant: GameVariant) -> u8 {
+    match variant {
+        GameVariant::Classic => DEFAULT_HIT_DURATION,
+        GameVariant::Bingo => DEFAULT_BINGO_HIT_DURATION,
+    }
+}
+
+/// remove everything that doesn't belong into a name. Returns nothing if there is nothing left.
+fn clean_name(name: &str) -> Option<String> {
+    let name = name
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+        .chars()
+        .filter(|c| !c.is_control())
+        .take(MAX_NAME_LENGTH)
+        .collect::<String>();
+
+    Some(name.trim().to_string()).filter(|n| !n.is_empty())
+}
 
 fn bingo_error(http_status_code: u16, message: &str) -> BingoError {
     BingoError {
@@ -85,7 +108,7 @@ impl GameService {
             players: vec![player],
             state: GameState::Open,
             hits_remaining: hs.copy_hits().into_iter().collect::<VecDeque<_>>(),
-            hit_duration: DEFAULT_HIT_DURATION,
+            hit_duration: default_hit_duration(GameVariant::default()),
             start_tokens: 2,
             goal: 10,
             hit: None,
@@ -93,8 +116,7 @@ impl GameService {
             mode,
             remembered_hits: vec![],
             last_scored: None,
-            variant: GameVariant::Classic,
-            bingo_difficulty: Default::default(),
+            variant: GameVariant::default(),
             bingo: None,
         };
 
@@ -368,11 +390,7 @@ impl GameService {
 
                 if game.variant == GameVariant::Bingo {
                     game.hit = None;
-                    game.bingo = Some(BingoGame::new(
-                        game.bingo_difficulty,
-                        game.players.iter().map(|p| p.id),
-                        &mut rng,
-                    ));
+                    game.bingo = Some(BingoGame::new(game.players.iter().map(|p| p.id), &mut rng));
 
                     if game.hits_remaining.is_empty() {
                         Self::recycle_hits(game);
@@ -999,6 +1017,23 @@ impl GameService {
                 });
             }
 
+            if let Some(name) = settings.creator_name.as_deref().and_then(clean_name) {
+                if game
+                    .players
+                    .iter()
+                    .any(|p| p.id != user.id && p.name.to_lowercase() == name.to_lowercase())
+                {
+                    return Err(UpdateGameError {
+                        message: "another player already uses this name".into(),
+                        http_status_code: 409,
+                    });
+                }
+
+                if let Some(player) = game.players.iter_mut().find(|p| p.id == user.id) {
+                    player.name = name;
+                }
+            }
+
             game.packs = if let Some(packs) = &settings.packs {
                 if packs.is_empty() {
                     self.hit_service
@@ -1021,13 +1056,9 @@ impl GameService {
                 && variant != game.variant
             {
                 game.variant = variant;
-                game.hit_duration = match variant {
-                    GameVariant::Classic => DEFAULT_HIT_DURATION,
-                    GameVariant::Bingo => DEFAULT_BINGO_HIT_DURATION,
-                };
+                game.hit_duration = default_hit_duration(variant);
             }
 
-            game.bingo_difficulty = settings.bingo_difficulty.unwrap_or(game.bingo_difficulty);
             game.hit_duration = settings.hit_duration.unwrap_or(game.hit_duration).max(1);
 
             Ok(game.clone())
@@ -1255,11 +1286,9 @@ impl GameService {
                 ));
             }
 
-            match decision {
-                BingoJudgePayload::Answer { player, correct } => bingo.judge(*player, *correct),
-                BingoJudgePayload::Group(group) => bingo.decide_group(*group),
-            }
-            .map_err(|e| bingo_error(409, e))
+            bingo
+                .judge(decision.player, decision.correct)
+                .map_err(|e| bingo_error(409, e))
         })
         .map(|(game, _)| game)
     }
@@ -1300,5 +1329,64 @@ impl GameService {
             .iter()
             .find(|p| p.hits.len() >= game.goal as usize)
             .cloned()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use hitster_core::{HitsterData, Permissions};
+
+    fn user(name: &str) -> User {
+        User {
+            id: Uuid::new_v4(),
+            name: name.into(),
+            r#virtual: true,
+            tokens: vec![],
+            password: "".into(),
+            permissions: Permissions::default(),
+        }
+    }
+
+    fn rename(name: &str) -> GameSettingsPayload {
+        serde_json::from_value(serde_json::json!({ "creator_name": name })).unwrap()
+    }
+
+    fn service() -> GameService {
+        GameService::new(ServiceHandle::new(HitService::new(HitsterData::new(
+            vec![],
+            vec![],
+        ))))
+    }
+
+    #[test]
+    fn games_are_bingo_games_by_default() {
+        let game = service().add(&user("host"), GameMode::Public);
+
+        assert_eq!(game.variant, GameVariant::Bingo);
+        assert_eq!(game.hit_duration, DEFAULT_BINGO_HIT_DURATION);
+    }
+
+    #[test]
+    fn only_the_creator_can_change_their_name() {
+        let games = service();
+        let (host, guest) = (user("random-host-name"), user("guest"));
+        let id = games.add(&host, GameMode::Public).id;
+        games.join(&id, &guest, None).unwrap();
+
+        let game = games
+            .update(&id, &host, &rename("  DJ \n Müller "))
+            .unwrap();
+        assert_eq!(game.players[0].name, "DJ Müller");
+        assert_eq!(game.players[1].name, "guest");
+
+        // empty names are ignored, long ones are shortened
+        let game = games.update(&id, &host, &rename("  ")).unwrap();
+        assert_eq!(game.players[0].name, "DJ Müller");
+        let game = games.update(&id, &host, &rename(&"ü".repeat(99))).unwrap();
+        assert_eq!(game.players[0].name.chars().count(), MAX_NAME_LENGTH);
+
+        assert!(games.update(&id, &host, &rename("GUEST")).is_err());
+        assert!(games.update(&id, &guest, &rename("someone")).is_err());
     }
 }

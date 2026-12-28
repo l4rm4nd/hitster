@@ -123,11 +123,6 @@ export enum GameVariant {
     Bingo = "Bingo",
 }
 
-export enum BingoDifficulty {
-    Beginner = "Beginner",
-    Expert = "Expert",
-}
-
 export enum BingoPhase {
     Spinning = "Spinning",
     Answering = "Answering",
@@ -135,10 +130,6 @@ export enum BingoPhase {
 }
 
 export enum BingoCategory {
-    SoloOrGroup = "SoloOrGroup",
-    Before2000 = "Before2000",
-    Within4Years = "Within4Years",
-    Within2Years = "Within2Years",
     Within3Years = "Within3Years",
     Decade = "Decade",
     Title = "Title",
@@ -171,8 +162,6 @@ export const Bingo = z.object({
     time_left: z.nullable(z.number()),
     players: z.array(BingoPlayer),
     tied: z.array(z.uuid()),
-    needs_decision: z.boolean(),
-    group: z.nullable(z.boolean()),
 })
 
 export type Bingo = z.infer<typeof Bingo>
@@ -189,7 +178,6 @@ export const Game = z.object({
     mode: z.nativeEnum(GameMode),
     last_scored: z.nullable(Player),
     variant: z.nativeEnum(GameVariant),
-    bingo_difficulty: z.nativeEnum(BingoDifficulty),
     bingo: z.nullable(Bingo),
 })
 
@@ -207,7 +195,7 @@ export const GameSettings = z.object({
     goal: z.optional(z.number()),
     packs: z.optional(z.array(z.string())),
     variant: z.optional(z.nativeEnum(GameVariant)),
-    bingo_difficulty: z.optional(z.nativeEnum(BingoDifficulty)),
+    creator_name: z.optional(z.string()),
 })
 
 export type GameSettings = z.infer<typeof GameSettings>

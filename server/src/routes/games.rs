@@ -812,6 +812,12 @@ pub fn update_game(
                 // changing the variant affects other settings as well
                 settings: Some(GameSettingsPayload {
                     hit_duration: Some(game.hit_duration),
+                    // the name might have been cleaned up
+                    creator_name: game
+                        .players
+                        .iter()
+                        .find(|p| p.creator)
+                        .map(|p| p.name.clone()),
                     ..settings.into()
                 }),
                 ..Default::default()
@@ -977,7 +983,7 @@ pub fn bingo_mark(
 
 /// # Remove a cross from the card of an opponent
 ///
-/// Players who guess the exact year within the Within4Years and Within2Years categories can remove one cross from the card of an opponent.
+/// Players who guess the exact year in the Within3Years category can remove one cross from the card of an opponent.
 /// When in a local game, the creator can do this for any virtual player by specifying the player id.
 
 #[openapi(tag = "Bingo")]
@@ -1011,7 +1017,7 @@ pub fn bingo_erase(
 
 /// # Overrule an answer
 ///
-/// The creator of the game can overrule the decision of the server for titles and artists, and needs to decide whether a hit is performed by a group.
+/// The creator of the game can overrule the decision of the server for titles and artists.
 
 #[openapi(tag = "Bingo")]
 #[post("/games/<game_id>/bingo/judge", format = "json", data = "<decision>")]

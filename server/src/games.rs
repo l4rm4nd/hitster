@@ -1,5 +1,5 @@
 use crate::{
-    bingo::{BingoDifficulty, BingoGame, BingoPayload},
+    bingo::{BingoGame, BingoPayload},
     hits::HitPayload,
 };
 use hitster_core::{Hit, User};
@@ -36,9 +36,9 @@ pub struct GameSettingsPayload {
     /// the rules to play by
     #[serde(skip_serializing_if = "Option::is_none")]
     pub variant: Option<GameVariant>,
-    /// the difficulty of a bingo game
+    /// the name of the creator within this game, the name of the user account doesn't change
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub bingo_difficulty: Option<BingoDifficulty>,
+    pub creator_name: Option<String>,
 }
 
 /// options when creating a game
@@ -61,7 +61,7 @@ impl From<Json<GameSettingsPayload>> for GameSettingsPayload {
             start_tokens: src.start_tokens,
             packs: src.packs.clone(),
             variant: src.variant,
-            bingo_difficulty: src.bingo_difficulty,
+            creator_name: src.creator_name.clone(),
         }
     }
 }
@@ -99,12 +99,11 @@ pub struct BingoErasePayloadTarget {
 /// a payload to correct the decision made by the server
 
 #[derive(Deserialize, Serialize, JsonSchema)]
-#[serde(rename_all = "snake_case")]
-pub enum BingoJudgePayload {
-    /// decide whether the answer of a player is correct
-    Answer { player: Uuid, correct: bool },
-    /// decide whether the hit is performed by a group
-    Group(bool),
+pub struct BingoJudgePayload {
+    /// the player who submitted the answer
+    pub player: Uuid,
+    /// whether the answer is correct
+    pub correct: bool,
 }
 
 /// confirmation
@@ -135,9 +134,9 @@ pub enum GameState {
 #[derive(Deserialize, Serialize, JsonSchema, Clone, Eq, PartialEq, Debug, Copy, Default)]
 pub enum GameVariant {
     /// collect hits in a timeline
-    #[default]
     Classic,
     /// answer questions to complete a line on a bingo card
+    #[default]
     Bingo,
 }
 
@@ -169,7 +168,6 @@ pub struct Game {
     pub remembered_hits: Vec<Hit>,
     pub last_scored: Option<Player>,
     pub variant: GameVariant,
-    pub bingo_difficulty: BingoDifficulty,
     pub bingo: Option<BingoGame>,
 }
 
@@ -199,8 +197,6 @@ pub struct GamePayload {
     pub last_scored: Option<PlayerPayload>,
     /// the rules this game is played by
     pub variant: GameVariant,
-    /// the difficulty if this is a bingo game
-    pub bingo_difficulty: BingoDifficulty,
     /// all information about the current bingo round, only available while a bingo game is running
     pub bingo: Option<BingoPayload>,
 }
@@ -219,7 +215,6 @@ impl From<&Game> for GamePayload {
             mode: game.mode,
             last_scored: game.last_scored.as_ref().map(|p| p.into()),
             variant: game.variant,
-            bingo_difficulty: game.bingo_difficulty,
             bingo: game.bingo.as_ref().map(|b| b.into()),
         }
     }

@@ -375,8 +375,10 @@ export default function Game() {
                     g.goal = ge.settings.goal ?? g.goal
                     g.packs = ge.settings.packs ?? g.packs
                     g.variant = ge.settings.variant ?? g.variant
-                    g.bingo_difficulty =
-                        ge.settings.bingo_difficulty ?? g.bingo_difficulty
+
+                    const creator = g.players.find((p) => p.creator)
+                    if (creator && ge.settings.creator_name)
+                        creator.name = ge.settings.creator_name
                 }
             })
         })
