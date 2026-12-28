@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     -   when hits are played in games, automatically run a background check wether the hit is still available or not, and generate issues if the hit isn't available anymore
 -   added Hitster Bingo as a new game type: everyone submits their answer on their own device at the same time, and correct answers allow to cross out boxes on a bingo card
 -   games can be joined by entering their ID, and the link to a game can be shared from the game screen
+-   every player can choose their own name when joining a game, and change it at any time
 -   added the environment variables DOWNLOAD_CONCURRENCY, PROCESSING_CONCURRENCY and HIT_MAX_LENGTH to configure the download of hits
 
 ### Changed
@@ -42,6 +43,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 -   the game lobby no longer hides all other games whenever a game gets removed
 -   audio files can be requested in parts, which is required to play them on iOS
 -   games no longer get stuck after a phone was locked or lost its connection
+-   players no longer get told that the game ended whenever somebody leaves a game that is not running
 -   hits are no longer marked as downloaded if processing them failed
 
 ## [2025.12.16-1] - 2025-12-16

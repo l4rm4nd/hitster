@@ -12,8 +12,14 @@ import Button from "react-bootstrap/Button"
 import ButtonGroup from "react-bootstrap/ButtonGroup"
 import Dropdown from "react-bootstrap/Dropdown"
 import DropdownButton from "react-bootstrap/DropdownButton"
+import Form from "react-bootstrap/Form"
 import { Trans, useTranslation } from "react-i18next"
-import { BsGearFill, BsPersonPlusFill, BsShareFill } from "react-icons/bs"
+import {
+    BsGearFill,
+    BsPencilFill,
+    BsPersonPlusFill,
+    BsShareFill,
+} from "react-icons/bs"
 import { Link, useLoaderData, useNavigate } from "react-router"
 import { titleCase } from "title-case"
 import { useImmer } from "use-immer"
@@ -46,6 +52,12 @@ import FA from "../focus-anchor"
 import { useModalShown } from "../hooks"
 import ReportHitIssueModal from "../modals/report-hit-issue"
 import GameService from "../services/games.service"
+import {
+    getErrorMessage,
+    getSavedName,
+    MAX_NAME_LENGTH,
+    saveName,
+} from "../utils"
 import AddLocalPlayerScreen from "./game/add-local-player"
 import BingoGame from "./game/bingo/bingo-game"
 import { getRoundTiming } from "./game/bingo/utils"
@@ -53,6 +65,7 @@ import GameEndScreen from "./game/end-screen"
 import { HitPlayer } from "./game/hit-player"
 import HitsView from "./game/hits-view"
 import LeaveGameQuestion from "./game/leave-game-question"
+import RenamePlayerScreen from "./game/rename-player"
 import GameSettings from "./game/settings"
 import SlotSelector from "./game/slot-selector"
 
@@ -82,6 +95,8 @@ export default function Game() {
     )
     const [showSettings, setShowSettings] = useImmer<boolean>(false)
     const [showAddPlayer, setShowAddPlayer] = useImmer(false)
+    const [showRename, setShowRename] = useState(false)
+    const [name, setName] = useState(getSavedName)
     const [showReportIssueModal, setShowReportIssueModal] = useImmer(false)
     const navigate = useNavigate()
     const { t } = useTranslation()
@@ -96,13 +111,23 @@ export default function Game() {
         if (game.players.some((p) => p.id === user?.id))
             if (game.state === "Open") await gameService.leave(game.id)
             else setShowLeaveGameQuestion(true)
-        else await gameService.join(game.id)
+        else if (game.state === "Open" && game.mode !== GameMode.Local) {
+            try {
+                await gameService.join(game.id, name)
+                saveName(name)
+            } catch (e) {
+                showError(getErrorMessage(e))
+            }
+        }
     }, [
         game.id,
+        game.mode,
         game.players,
         game.state,
         gameService,
+        name,
         setShowLeaveGameQuestion,
+        showError,
         user,
     ])
 
@@ -253,10 +278,12 @@ export default function Game() {
                                 (p) => p.id === ge.winner?.id,
                             ) as number
                         ] = ge.winner
-                    EventManager.publish(Events.gameEnded, {
-                        game: deepcopy(g),
-                        winner: ge.winner ?? null,
-                    } satisfies GameEndedData)
+                    // also sent if somebody leaves a game that is not running
+                    if (g.state !== GameState.Open)
+                        EventManager.publish(Events.gameEnded, {
+                            game: deepcopy(g),
+                            winner: ge.winner ?? null,
+                        } satisfies GameEndedData)
                 } else if (ge.state === GameState.Guessing) {
                     if (g.state === GameState.Open) {
                         EventManager.publish(Events.gameStarted, {
@@ -298,6 +325,14 @@ export default function Game() {
             } satisfies JoinedGameData)
             setGame((g) => {
                 g.players.push((ge.players as Player[])[0])
+            })
+        })
+
+        eventSource.addEventListener("rename", (e) => {
+            const renamed = GameEvent.parse(JSON.parse(e.data)).players?.[0]
+            setGame((g) => {
+                const player = g.players.find((p) => p.id === renamed?.id)
+                if (player && renamed) player.name = renamed.name
             })
         })
 
@@ -509,14 +544,40 @@ export default function Game() {
                 aria-label={t("gameActions")}
             >
                 {me === undefined ? (
-                    <Button
-                        size="lg"
-                        disabled={isRunning || game.mode === GameMode.Local}
-                        onClick={joinOrLeaveGame}
-                        aria-keyshortcuts={t("joinGameShortcut")}
+                    <Form
+                        className="join-form"
+                        onSubmit={(e) => {
+                            e.preventDefault()
+                            joinOrLeaveGame()
+                        }}
                     >
-                        {isRunning ? t("gameAlreadyRunning") : t("joinGame")}
-                    </Button>
+                        {!isRunning && game.mode !== GameMode.Local ? (
+                            <Form.Group controlId="join-name">
+                                <Form.Label>{t("yourName")}</Form.Label>
+                                <Form.Control
+                                    type="text"
+                                    size="lg"
+                                    placeholder={user?.name}
+                                    autoComplete="nickname"
+                                    maxLength={MAX_NAME_LENGTH}
+                                    value={name}
+                                    onChange={(e) =>
+                                        setName(e.currentTarget.value)
+                                    }
+                                />
+                            </Form.Group>
+                        ) : null}
+                        <Button
+                            type="submit"
+                            size="lg"
+                            disabled={isRunning || game.mode === GameMode.Local}
+                            aria-keyshortcuts={t("joinGameShortcut")}
+                        >
+                            {isRunning
+                                ? t("gameAlreadyRunning")
+                                : t("joinGame")}
+                        </Button>
+                    </Form>
                 ) : null}
                 {me?.creator && !isRunning ? (
                     <Button
@@ -603,6 +664,17 @@ export default function Game() {
                 editable={!isRunning && me?.creator === true}
                 onHide={() => setShowSettings(false)}
             />
+            {showRename && me !== undefined ? (
+                <RenamePlayerScreen
+                    gameId={game.id}
+                    currentName={me.name}
+                    onHide={(newName) => {
+                        // used again if the player leaves and joins
+                        if (newName !== undefined) setName(newName)
+                        setShowRename(false)
+                    }}
+                />
+            ) : null}
             {showAddPlayer ? (
                 <AddLocalPlayerScreen
                     show={showAddPlayer}
@@ -766,6 +838,19 @@ export default function Game() {
                                     </span>
                                 ) : null}
                             </span>
+                            {me?.id === p.id ? (
+                                <Button
+                                    size="sm"
+                                    variant="outline-secondary"
+                                    onClick={() => setShowRename(true)}
+                                >
+                                    <BsPencilFill
+                                        aria-hidden={true}
+                                        className="me-2"
+                                    />
+                                    {t("changeName")}
+                                </Button>
+                            ) : null}
                             {!isBingo && isRunning ? (
                                 <>
                                     <span className="player-tokens">

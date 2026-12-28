@@ -159,6 +159,7 @@ fn rocket_from_config(figment: Figment) -> Rocket<Build> {
                 games_routes::hit,
                 games_routes::join_game,
                 games_routes::leave_game,
+                games_routes::rename_player,
                 games_routes::skip_hit,
                 games_routes::start_game,
                 games_routes::stop_game,

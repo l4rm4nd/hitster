@@ -4,7 +4,7 @@ use crate::{
     games::{
         BingoAnswerPayload, BingoErasePayload, BingoJudgePayload, BingoMarkPayload,
         ConfirmationPayload, CreateGamePayload, Game, GameEvent, GameMode, GamePayload,
-        GameSettingsPayload, GameState, SlotPayload,
+        GameSettingsPayload, GameState, PlayerNamePayload, SlotPayload,
     },
     responses::{
         BingoError, ClaimHitError, ConfirmSlotError, GamesResponse, GetGameError, GuessSlotError,
@@ -121,12 +121,14 @@ pub fn get_all_games(
 /// Local games will usually be joined automatically and cannot be joined by users other than the creator. The player parameter however can be used to create virtual players who join the local game instead.
 /// Private games can be joined if the id is known, e.g. by sharing the game link.
 /// Public games can be joined by everyone.
+/// Optionally, a name to use within this game can be provided. The name of the user is used otherwise.
 
 #[openapi(tag = "Games")]
-#[patch("/games/<game_id>/join/<player..>")]
+#[patch("/games/<game_id>/join/<player..>", data = "<name>")]
 pub async fn join_game(
     game_id: &str,
     player: PathBuf,
+    name: Option<Json<PlayerNamePayload>>,
     user: UserAuthenticator,
     serv: &State<ServiceStore>,
     queue: &State<Sender<GameEvent>>,
@@ -141,6 +143,7 @@ pub async fn join_game(
             player
                 .to_str()
                 .and_then(|p| if !p.is_empty() { Some(p) } else { None }),
+            name.as_ref().map(|n| n.name.as_str()),
         )
         .map(|p| {
             let _ = queue.send(GameEvent {
@@ -154,6 +157,37 @@ pub async fn join_game(
                 r#type: "success".into(),
             })
         })
+}
+
+/// # Change your name within a game
+///
+/// Every player can change their own name at any time. The name of the user account doesn't change.
+
+#[openapi(tag = "Games")]
+#[patch("/games/<game_id>/name", format = "json", data = "<name>")]
+pub fn rename_player(
+    game_id: &str,
+    name: Json<PlayerNamePayload>,
+    user: UserAuthenticator,
+    serv: &State<ServiceStore>,
+    queue: &State<Sender<GameEvent>>,
+) -> Result<Json<MessageResponse>, UpdateGameError> {
+    let game_svc = serv.game_service();
+    let games = game_svc.lock();
+
+    games.rename(game_id, &user.0, &name.name).map(|p| {
+        let _ = queue.send(GameEvent {
+            game_id: game_id.into(),
+            event: "rename".into(),
+            players: Some(vec![(&p).into()]),
+            ..Default::default()
+        });
+
+        Json(MessageResponse {
+            message: "changed the name successfully".into(),
+            r#type: "success".into(),
+        })
+    })
 }
 
 /// # (forcefully) leave a game
@@ -379,6 +413,11 @@ pub fn get_game(
 ///       <td>leave</td>
 ///       <td>players</td>
 ///       <td>Array of player objects who left the game</td>
+///     </tr>
+///     <tr>
+///       <td>rename</td>
+///       <td>players</td>
+///       <td>Array of player objects who changed their name</td>
 ///     </tr>
 ///     <tr>
 ///       <th rowSpan="3">skip</th>

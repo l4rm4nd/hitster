@@ -69,6 +69,7 @@ cannotSubmitGuess: You cannot submit a guess right now
 changelog: Changelog
 claimHit: Claim a hit by paying 3 tokens
 claimHitNoToken: You need to pay 3 tokens to claim a hit
+changeName: Change name
 close: Close
 colorScheme: Color scheme
 confirmHeading: >-

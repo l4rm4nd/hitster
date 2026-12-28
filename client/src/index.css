@@ -225,6 +225,19 @@ button.nav-link {
     margin-bottom: 0.75rem;
 }
 
+.join-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.5rem;
+    flex: 1 1 100%;
+}
+
+.join-form > * {
+    flex: 1 1 12rem;
+    max-width: 24rem;
+}
+
 .game-actions {
     display: flex;
     flex-wrap: wrap;

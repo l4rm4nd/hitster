@@ -53,6 +53,30 @@ fn clean_name(name: &str) -> Option<String> {
     Some(name.trim().to_string()).filter(|n| !n.is_empty())
 }
 
+/// change the name of a player within a game, unless somebody else already uses it.
+/// Names without any visible characters are ignored.
+fn rename_player(game: &mut Game, player_id: Uuid, name: &str) -> Result<(), String> {
+    let Some(name) = clean_name(name) else {
+        return Ok(());
+    };
+
+    if name_taken(game, player_id, &name) {
+        return Err("another player already uses this name".into());
+    }
+
+    if let Some(player) = game.players.iter_mut().find(|p| p.id == player_id) {
+        player.name = name;
+    }
+
+    Ok(())
+}
+
+fn name_taken(game: &Game, player_id: Uuid, name: &str) -> bool {
+    game.players
+        .iter()
+        .any(|p| p.id != player_id && p.name.to_lowercase() == name.to_lowercase())
+}
+
 fn bingo_error(http_status_code: u16, message: &str) -> BingoError {
     BingoError {
         http_status_code,
@@ -168,6 +192,7 @@ impl GameService {
         game_id: &str,
         user: &User,
         player: Option<&str>,
+        name: Option<&str>,
     ) -> Result<Player, JoinGameError> {
         let mut data = self.data.lock().unwrap();
 
@@ -201,7 +226,7 @@ impl GameService {
                     http_status_code: 409,
                 })
             } else {
-                let plr: Player;
+                let mut plr: Player;
 
                 if let Some(player) = player {
                     plr = Player {
@@ -211,6 +236,17 @@ impl GameService {
                     };
                 } else {
                     plr = user.into();
+
+                    if let Some(name) = name.and_then(clean_name) {
+                        if name_taken(game, user.id, &name) {
+                            return Err(JoinGameError {
+                                message: "another player already uses this name".into(),
+                                http_status_code: 409,
+                            });
+                        }
+
+                        plr.name = name;
+                    }
                 }
 
                 game.players.push(plr.clone());
@@ -985,6 +1021,42 @@ impl GameService {
         }
     }
 
+    /// every player can change their own name at any time, the name of the user account stays the same
+    pub fn rename(
+        &self,
+        game_id: &str,
+        user: &User,
+        name: &str,
+    ) -> Result<Player, UpdateGameError> {
+        let mut data = self.data.lock().unwrap();
+
+        let Some(game) = data.games.get_mut(game_id) else {
+            return Err(UpdateGameError {
+                message: "game not found".into(),
+                http_status_code: 404,
+            });
+        };
+
+        if !game.players.iter().any(|p| p.id == user.id) {
+            return Err(UpdateGameError {
+                message: "user is not part of this game".into(),
+                http_status_code: 409,
+            });
+        }
+
+        rename_player(game, user.id, name).map_err(|message| UpdateGameError {
+            message,
+            http_status_code: 409,
+        })?;
+
+        Ok(game
+            .players
+            .iter()
+            .find(|p| p.id == user.id)
+            .cloned()
+            .unwrap())
+    }
+
     pub fn update(
         &self,
         game_id: &str,
@@ -1017,21 +1089,11 @@ impl GameService {
                 });
             }
 
-            if let Some(name) = settings.creator_name.as_deref().and_then(clean_name) {
-                if game
-                    .players
-                    .iter()
-                    .any(|p| p.id != user.id && p.name.to_lowercase() == name.to_lowercase())
-                {
-                    return Err(UpdateGameError {
-                        message: "another player already uses this name".into(),
-                        http_status_code: 409,
-                    });
-                }
-
-                if let Some(player) = game.players.iter_mut().find(|p| p.id == user.id) {
-                    player.name = name;
-                }
+            if let Some(name) = settings.creator_name.as_deref() {
+                rename_player(game, user.id, name).map_err(|message| UpdateGameError {
+                    message,
+                    http_status_code: 409,
+                })?;
             }
 
             game.packs = if let Some(packs) = &settings.packs {
@@ -1372,7 +1434,7 @@ mod tests {
         let games = service();
         let (host, guest) = (user("random-host-name"), user("guest"));
         let id = games.add(&host, GameMode::Public).id;
-        games.join(&id, &guest, None).unwrap();
+        games.join(&id, &guest, None, None).unwrap();
 
         let game = games
             .update(&id, &host, &rename("  DJ \n Müller "))
@@ -1388,5 +1450,36 @@ mod tests {
 
         assert!(games.update(&id, &host, &rename("GUEST")).is_err());
         assert!(games.update(&id, &guest, &rename("someone")).is_err());
+    }
+
+    #[test]
+    fn guests_can_choose_their_name() {
+        let games = service();
+        let (host, guest, other) = (user("host"), user("random-name"), user("other-random-name"));
+        let id = games.add(&host, GameMode::Public).id;
+
+        // while joining
+        assert!(games.join(&id, &guest, None, Some("HOST")).is_err());
+        let player = games.join(&id, &guest, None, Some(" Jörg ")).unwrap();
+        assert_eq!(player.name, "Jörg");
+        // without a name, the one of the user is used
+        assert!(games.rename(&id, &other, "Mia").is_err());
+        let player = games.join(&id, &other, None, Some(" ")).unwrap();
+        assert_eq!(player.name, "other-random-name");
+
+        // afterwards
+        assert_eq!(games.rename(&id, &other, "Mia").unwrap().name, "Mia");
+        assert_eq!(games.rename(&id, &other, "mia").unwrap().name, "mia");
+        assert!(games.rename(&id, &other, "jörg").is_err());
+        assert!(games.rename("unknown", &other, "Mia").is_err());
+
+        let names = games
+            .get(&id, None)
+            .unwrap()
+            .players
+            .into_iter()
+            .map(|p| p.name)
+            .collect::<Vec<_>>();
+        assert_eq!(names, ["host", "Jörg", "mia"]);
     }
 }

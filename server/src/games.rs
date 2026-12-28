@@ -66,6 +66,14 @@ impl From<Json<GameSettingsPayload>> for GameSettingsPayload {
     }
 }
 
+/// a payload with the name a player wants to use within a game
+
+#[derive(Deserialize, Serialize, JsonSchema)]
+pub struct PlayerNamePayload {
+    /// the new name, the name of the user account doesn't change
+    pub name: String,
+}
+
 /// a payload to submit an answer in a bingo game
 
 #[derive(Deserialize, Serialize, JsonSchema)]

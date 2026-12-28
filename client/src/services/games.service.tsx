@@ -35,8 +35,26 @@ export default class GameService {
         throw { message: (await res.json()).message, status: res.status }
     }
 
-    async join(game_id: string) {
+    async join(game_id: string, name = "") {
         const res = await fetchAuth(`/api/games/${game_id}/join`, {
+            body: JSON.stringify({ name }),
+            headers: {
+                "Content-Type": "application/json",
+            },
+            method: "PATCH",
+            credentials: "include",
+        })
+
+        if (res.status == 200) return
+        throw { message: (await res.json()).message, status: res.status }
+    }
+
+    async rename(game_id: string, name: string) {
+        const res = await fetchAuth(`/api/games/${game_id}/name`, {
+            body: JSON.stringify({ name }),
+            headers: {
+                "Content-Type": "application/json",
+            },
             method: "PATCH",
             credentials: "include",
         })

@@ -125,6 +125,16 @@ export default function Lobby() {
                 })
             })
 
+            es.addEventListener("rename", (e) => {
+                const data = GameEvent.parse(JSON.parse(e.data))
+                setGames((g) => {
+                    const player = g
+                        ?.find((gg) => gg.id === id)
+                        ?.players.find((p) => p.id === data.players![0].id)
+                    if (player) player.name = data.players![0].name
+                })
+            })
+
             es.addEventListener("update", (e) => {
                 const data = GameEvent.parse(JSON.parse(e.data))
                 setGames((g) => {
