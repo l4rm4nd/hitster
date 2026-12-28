@@ -298,6 +298,16 @@ export const HitSearchQuery = z.object({
     amount: z.optional(z.number()),
     parts: z.optional(z.array(z.nativeEnum(HitQueryPart))),
     filters: z.optional(z.array(z.nativeEnum(HitSearchFilter))),
+    title: z.optional(z.string()),
+    artist: z.optional(z.string()),
+    belongs_to: z.optional(z.string()),
+    year_from: z.optional(z.string()),
+    year_to: z.optional(z.string()),
 })
 
 export type HitSearchQuery = z.infer<typeof HitSearchQuery>
+
+export type HitColumnFilters = Pick<
+    HitSearchQuery,
+    "title" | "artist" | "belongs_to" | "year_from" | "year_to"
+>

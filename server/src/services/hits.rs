@@ -2,12 +2,9 @@ use crate::{
     hits::{HitSearchFilter, HitSearchPack, HitSearchQuery, SortBy, SortDirection},
     responses::PaginatedResponse,
 };
-use hitster_core::{Hit, HitId, HitsterData, Pack};
+use hitster_core::{Hit, HitId, HitsterData, Pack, normalize_text};
 use rocket::tokio::sync::broadcast::Sender;
-use std::{
-    cmp::Ordering,
-    collections::{HashMap, HashSet},
-};
+use std::{cmp::Ordering, collections::HashSet};
 use uuid::Uuid;
 
 fn includes_filter(filters: &Option<Vec<HitSearchFilter>>, filter: HitSearchFilter) -> bool {
@@ -154,19 +151,7 @@ impl HitService {
             if packs.is_empty() {
                 hits.retain(|hit| hit.packs.is_empty());
             } else {
-                hits = packs
-                    .iter()
-                    .fold(
-                        hits.into_iter()
-                            .map(|h| (HitId::Id(h.id), h))
-                            .collect::<HashMap<HitId, &Hit>>(),
-                        |mut hits, p| {
-                            hits.retain(|_, hit| hit.packs.contains(p));
-                            hits
-                        },
-                    )
-                    .into_values()
-                    .collect::<Vec<_>>();
+                hits.retain(|hit| packs.iter().any(|pack| hit.packs.contains(pack)));
             }
         }
 
@@ -174,6 +159,20 @@ impl HitService {
             && let Some(hits_with_issues) = hits_with_issues
         {
             hits.retain(|hit| hits_with_issues.contains(&hit.id));
+        }
+
+        retain_containing(&mut hits, query.title.as_deref(), |hit| &hit.title);
+        retain_containing(&mut hits, query.artist.as_deref(), |hit| &hit.artist);
+        retain_containing(&mut hits, query.belongs_to.as_deref(), |hit| {
+            &hit.belongs_to
+        });
+
+        if let Some(year) = query.year_from {
+            hits.retain(|hit| hit.year >= year);
+        }
+
+        if let Some(year) = query.year_to {
+            hits.retain(|hit| hit.year <= year);
         }
 
         let total = hits.len();
@@ -230,5 +229,76 @@ impl HitService {
 impl Default for HitService {
     fn default() -> Self {
         HitService::new(HitsterData::new(vec![], vec![]))
+    }
+}
+
+/// only keep hits whose field contains the text, ignoring case and accents
+fn retain_containing(hits: &mut Vec<&Hit>, text: Option<&str>, field: impl Fn(&Hit) -> &str) {
+    let text = normalize_text(text.unwrap_or_default().trim());
+
+    if !text.is_empty() {
+        hits.retain(|hit| normalize_text(field(hit)).contains(&text));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::hits::get_hitster_data;
+
+    fn search(query: HitSearchQuery) -> PaginatedResponse<Hit> {
+        HitService::new(get_hitster_data().clone()).search_hits(
+            &HitSearchQuery {
+                amount: Some(usize::MAX),
+                ..query
+            },
+            None,
+        )
+    }
+
+    #[test]
+    fn filters_columns_ignoring_case_and_accents() {
+        let res = search(HitSearchQuery {
+            artist: Some(" beyonce ".into()),
+            packs: None,
+            ..Default::default()
+        });
+
+        assert!(!res.results.is_empty());
+        assert!(res.results.iter().all(|h| h.artist.contains("Beyoncé")));
+    }
+
+    #[test]
+    fn combines_column_filters() {
+        let res = search(HitSearchQuery {
+            title: Some("love".into()),
+            year_from: Some(1980),
+            year_to: Some(1989),
+            packs: None,
+            ..Default::default()
+        });
+
+        assert!(!res.results.is_empty());
+        assert_eq!(res.total, res.results.len());
+        assert!(res.results.iter().all(|h| {
+            (1980..=1989).contains(&h.year) && h.title.to_lowercase().contains("love")
+        }));
+    }
+
+    #[test]
+    fn finds_hits_in_any_of_the_selected_packs() {
+        let data = get_hitster_data();
+        let packs = data
+            .get_packs()
+            .iter()
+            .take(2)
+            .map(|p| p.id)
+            .collect::<Vec<_>>();
+        let res = search(HitSearchQuery {
+            packs: Some(packs.iter().copied().map(HitSearchPack::Pack).collect()),
+            ..Default::default()
+        });
+
+        assert_eq!(res.total, data.get_hits_for_packs(&packs).len());
     }
 }

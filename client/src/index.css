@@ -658,3 +658,151 @@ button.bingo-cell:focus-visible {
         pointer-events: none;
     }
 }
+
+/* ---- login and registration ---- */
+
+.auth-form {
+    max-width: 26rem;
+    margin: 1rem auto;
+}
+
+@media (min-width: 576px) {
+    .auth-form {
+        margin-top: 2rem;
+        padding: 2rem;
+    }
+}
+
+.auth-form .input-group > .btn {
+    min-width: 3rem;
+}
+
+.auth-switch {
+    margin: 1.25rem 0 0;
+    text-align: center;
+}
+
+.auth-switch a {
+    display: inline-block;
+    padding: 0.5rem;
+}
+
+altcha-widget {
+    --altcha-max-width: 100%;
+    --altcha-border-radius: var(--bs-border-radius);
+    --altcha-color-base: var(--panel-bg);
+    --altcha-color-text: var(--bs-body-color);
+    --altcha-color-border: var(--bs-border-color);
+}
+
+/* ---- hits browser ---- */
+
+.hit-toolbar {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.hit-toolbar > .btn {
+    flex-shrink: 0;
+}
+
+.hit-toolbar > .form-select {
+    min-width: 0;
+}
+
+.hit-filters:not([hidden]) {
+    display: grid;
+    gap: 0.75rem;
+}
+
+.year-filter {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.hit-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    min-height: 2.75rem;
+    margin-bottom: 0.5rem;
+    /* keep some distance to the navigation when changing the page */
+    scroll-margin-top: 5rem;
+}
+
+.hit-status-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-left: auto;
+}
+
+@media (max-width: 767.98px) {
+    .hit-status-actions {
+        flex-basis: 100%;
+    }
+
+    .hit-status-actions > .btn {
+        flex: 1 1 auto;
+    }
+}
+
+.hit-table {
+    vertical-align: middle;
+}
+
+.hit-table .hit-column-year {
+    min-width: 11rem;
+}
+
+.hit-table thead .btn {
+    white-space: nowrap;
+}
+
+.sort-button {
+    background: none;
+    border: 0;
+    padding: 0.25rem 0;
+    color: inherit;
+    font-weight: inherit;
+    white-space: nowrap;
+}
+
+.sort-button:hover {
+    color: var(--accent);
+}
+
+.hit-list {
+    list-style: none;
+    margin: 0 0 1rem;
+    padding: 0;
+}
+
+.hit-list li {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.625rem 0;
+    border-top: 1px solid var(--bs-border-color-translucent);
+}
+
+.hit-list li > div {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.hit-list a {
+    font-weight: 600;
+}
+
+.hit-list small {
+    color: var(--bs-secondary-color);
+}
+
+.hit-list .btn {
+    flex-shrink: 0;
+}

@@ -1,34 +1,15 @@
-import {
-    closestCenter,
-    DndContext,
-    DragEndEvent,
-    KeyboardSensor,
-    PointerSensor,
-    useSensor,
-    useSensors,
-} from "@dnd-kit/core"
-import {
-    arrayMove,
-    SortableContext,
-    sortableKeyboardCoordinates,
-    useSortable,
-    verticalListSortingStrategy,
-} from "@dnd-kit/sortable"
-import { CSS } from "@dnd-kit/utilities"
 import { Helmet } from "@dr.pogodin/react-helmet"
 import EventManager from "@lomray/event-manager"
 import { toCamelCase, toPascalCase } from "js-convert-case"
-import { ReactNode, useCallback, useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import Button from "react-bootstrap/Button"
-import Col from "react-bootstrap/Col"
 import Form from "react-bootstrap/Form"
 import Pagination from "react-bootstrap/Pagination"
-import Row from "react-bootstrap/Row"
 import Spinner from "react-bootstrap/Spinner"
 import Table from "react-bootstrap/Table"
 import { useTranslation } from "react-i18next"
+import { BsArrowDown, BsArrowUp, BsFunnelFill } from "react-icons/bs"
 import { Link, useLoaderData, useSearchParams } from "react-router"
-import { useImmer } from "use-immer"
 import { useContext } from "../context"
 import {
     HitQueryPart,
@@ -46,7 +27,7 @@ import {
     NotificationData,
 } from "../events"
 import FA from "../focus-anchor"
-import { useRevalidate } from "../hooks"
+import { useMediaQuery } from "../hooks"
 import HitService from "../services/hits.service"
 import PacksModal from "./browser/packs"
 
@@ -54,37 +35,47 @@ const PAGE_RANGE = 4
 const PAGE_SIZE = 50
 const PAGE_SKIPS = [10, 50, 100, 500, 1000]
 const SEARCH_DELAY = 500
-const SORT_BY_INDEX: SortBy[] = [
+const COLUMNS: SortBy[] = [
+    SortBy.Title,
+    SortBy.Artist,
+    SortBy.Year,
+    SortBy.BelongsTo,
+]
+const DEFAULT_SORT_BY: SortBy[] = [
     SortBy.Title,
     SortBy.Artist,
     SortBy.BelongsTo,
     SortBy.Year,
 ]
+/** filters that are typed in, named like their URL parameters */
+const TEXT_FILTERS = [
+    "q",
+    "title",
+    "artist",
+    "belongs_to",
+    "year_from",
+    "year_to",
+] as const
 
-export function SortableItem(props: { id: number; children: ReactNode }) {
-    const { t } = useTranslation()
-    const { attributes, listeners, setNodeRef, transform, transition } =
-        useSortable({ id: props.id })
+type TextFilter = (typeof TEXT_FILTERS)[number]
+type TextFilters = Record<TextFilter, string>
 
-    const style = {
-        transform: CSS.Transform.toString(transform),
-        transition,
-    }
-    const sortableAttributes = {
-        ...attributes,
-        "aria-roledescription": t("sortable"),
-    }
+const EMPTY_TEXT_FILTERS: TextFilters = {
+    q: "",
+    title: "",
+    artist: "",
+    belongs_to: "",
+    year_from: "",
+    year_to: "",
+}
 
-    return (
-        <div
-            ref={setNodeRef}
-            style={style}
-            {...sortableAttributes}
-            {...listeners}
-        >
-            {props.children}
-        </div>
-    )
+function sameTextFilters(a: TextFilters, b: TextFilters) {
+    return TEXT_FILTERS.every((filter) => a[filter] === b[filter])
+}
+
+/** a year that is still being typed must not hide all the hits */
+function isComplete(filter: TextFilter, value: string) {
+    return !filter.startsWith("year_") || value === "" || value.length === 4
 }
 
 export default function Browser() {
@@ -92,22 +83,18 @@ export default function Browser() {
     const hitService = useMemo(() => new HitService(), [])
     const { t } = useTranslation()
     const [searching, setSearching] = useState(true)
-    const [draftQuery, setDraftQuery] = useState("")
     const [hitResults, setHitResults] = useState<PaginatedHitsResponse>({
         results: [],
         start: 0,
         end: 0,
         total: 0,
     } satisfies PaginatedHitsResponse)
-    const sensors = useSensors(
-        useSensor(PointerSensor),
-        useSensor(KeyboardSensor, {
-            coordinateGetter: sortableKeyboardCoordinates,
-        }),
-    )
-    const [showPacksModal, setShowPacksModal] = useImmer<boolean[]>([])
+    const isWide = useMediaQuery("(min-width: 768px)")
+    const [showFilters, setShowFilters] = useState(false)
     const [showPackFilter, setShowPackFilter] = useState(false)
-    const revalidate = useRevalidate()
+    const [hitWithPacks, setHitWithPacks] = useState<string>()
+    const resultsRef = useRef<HTMLDivElement | null>(null)
+    const latestSearch = useRef(0)
     const { user } = useContext()
     const canReadIssues = useMemo(
         () => user?.permissions.read_issues === true,
@@ -148,16 +135,20 @@ export default function Browser() {
         packs,
         packsQuery,
         page,
-        query,
+        textFilters,
         sortBy,
-        sortByItems,
         sortDirection,
     } = useMemo(() => {
         const currentPage = Math.max(
             parseInt(searchParams.get("p") ?? "1", 10) || 1,
             1,
         )
-        const currentQuery = searchParams.get("q") ?? ""
+        const currentTextFilters = { ...EMPTY_TEXT_FILTERS }
+
+        TEXT_FILTERS.forEach((filter) => {
+            currentTextFilters[filter] = searchParams.get(filter) ?? ""
+        })
+
         const packParams = searchParams.getAll("packs")
         const unpackedOnly =
             packParams.length > 0 && packParams.every((pack) => pack === "")
@@ -191,7 +182,7 @@ export default function Browser() {
 
         let sortCriteria = searchParams.getAll("sort_by")
 
-        if (sortCriteria.length === 0) sortCriteria = SORT_BY_INDEX
+        if (sortCriteria.length === 0) sortCriteria = DEFAULT_SORT_BY
         else
             sortCriteria = sortCriteria.reduce((acc, sortKey) => {
                 const criteria =
@@ -206,11 +197,8 @@ export default function Browser() {
             packs: selectedPacks,
             packsQuery: unpackedOnly ? [] : getPacksQuery(selectedPacks),
             page: currentPage,
-            query: currentQuery,
+            textFilters: currentTextFilters,
             sortBy: sortCriteria as SortBy[],
-            sortByItems: (sortCriteria as SortBy[]).map(
-                (criteria) => SORT_BY_INDEX.indexOf(criteria)!,
-            ),
             sortDirection: currentSortDirection,
         }
     }, [
@@ -221,81 +209,83 @@ export default function Browser() {
         getPacksQuery,
     ])
 
+    const [drafts, setDrafts] = useState(textFilters)
+    const writtenFilters = useRef(textFilters)
+    const packsOfHit = useMemo(() => {
+        const hit = hitResults.results.find((hit) => hit.id === hitWithPacks)
+        return availablePacks.filter((pack) => hit?.packs.includes(pack.id))
+    }, [availablePacks, hitResults.results, hitWithPacks])
+    const pageCount = Math.max(Math.ceil(hitResults.total / PAGE_SIZE), 1)
+    const columnFilterCount =
+        TEXT_FILTERS.filter(
+            (filter) => filter !== "q" && textFilters[filter] !== "",
+        ).length +
+        filters.length +
+        (packsQuery === undefined ? 0 : 1)
+
     const search = useCallback(
         async (query: HitSearchQuery) => {
+            const id = ++latestSearch.current
+
             setSearching(true)
-            const results = await hitService.searchHits({
-                ...query,
-                parts: issueParts,
-            })
-            EventManager.publish(Events.notification, {
-                toast: false,
-                interruptTts: true,
-                text: t("showResults", {
-                    start: results.start,
-                    end: results.end,
-                    total: results.total,
-                }),
-            } satisfies NotificationData)
-            setHitResults(results)
-            setSearching(false)
-            setShowPacksModal(
-                Array.from({ length: results.results.length }, () => false),
-            )
-        },
-        [
-            hitService,
-            setSearching,
-            setHitResults,
-            setShowPacksModal,
-            t,
-            issueParts,
-        ],
-    )
-
-    const getPageCount = useCallback(
-        () =>
-            Math.floor(hitResults.total / PAGE_SIZE) +
-            (hitResults.total % PAGE_SIZE > 0 ? 1 : 0),
-        [hitResults.total],
-    )
-
-    const mapSortByIndexToElement = useCallback(
-        (i: number) => (
-            <SortableItem id={i} key={`sort-by-${i}`}>
-                <li key={"sort-by-" + SORT_BY_INDEX[i]}>
-                    {t(toCamelCase(SORT_BY_INDEX[i]))}
-                </li>
-            </SortableItem>
-        ),
-        [t],
-    )
-
-    const handleDragEnd = useCallback(
-        (event: DragEndEvent) => {
-            const { active, over } = event
-
-            if (over === null) return
-
-            if (active.id !== over.id) {
-                const oldIndex = sortByItems.indexOf(active.id as number)
-                const newIndex = sortByItems.indexOf(over.id as number)
-
-                const sortBy = arrayMove(sortByItems, oldIndex, newIndex)
-
-                updateSearchParams((params) => {
-                    params.delete("sort_by")
-                    sortBy
-                        .map((i) => SORT_BY_INDEX[i])
-                        .forEach((criteria) =>
-                            params.append("sort_by", criteria),
-                        )
-                    params.set("p", "1")
+            try {
+                const results = await hitService.searchHits({
+                    ...query,
+                    parts: issueParts,
                 })
+
+                // a newer search is already running
+                if (id !== latestSearch.current) return
+
+                EventManager.publish(Events.notification, {
+                    toast: false,
+                    interruptTts: true,
+                    text:
+                        results.total === 0
+                            ? t("noHitsFound")
+                            : t("showResults", {
+                                  start: results.start,
+                                  end: results.end,
+                                  total: results.total,
+                              }),
+                } satisfies NotificationData)
+                setHitResults(results)
+                setHitWithPacks(undefined)
+            } finally {
+                if (id === latestSearch.current) setSearching(false)
             }
         },
-        [sortByItems, updateSearchParams],
+        [hitService, t, issueParts],
     )
+
+    const goToPage = useCallback(
+        (page: number) => {
+            updateSearchParams((params) => params.set("p", `${page}`))
+            // smooth scrolling would be interrupted by the new results
+            resultsRef.current?.scrollIntoView({ behavior: "instant" })
+        },
+        [updateSearchParams],
+    )
+
+    const setSorting = useCallback(
+        (criteria: SortBy, direction: SortDirection) => {
+            updateSearchParams((params) => {
+                params.delete("sort_by")
+                // keep the previous order for hits that are equal
+                ;[criteria, ...sortBy.filter((c) => c !== criteria)].forEach(
+                    (c) => params.append("sort_by", c),
+                )
+                params.set("sort_direction", direction)
+                params.set("p", "1")
+            })
+        },
+        [sortBy, updateSearchParams],
+    )
+
+    const oppositeDirection =
+        sortDirection === SortDirection.Ascending
+            ? SortDirection.Descending
+            : SortDirection.Ascending
 
     useEffect(() => {
         void search({
@@ -303,23 +293,43 @@ export default function Browser() {
             amount: PAGE_SIZE,
             sort_by: sortBy,
             sort_direction: sortDirection,
-            query,
+            query: textFilters.q,
             packs: packsQuery,
             filters,
+            title: textFilters.title,
+            artist: textFilters.artist,
+            belongs_to: textFilters.belongs_to,
+            year_from: textFilters.year_from,
+            year_to: textFilters.year_to,
         } satisfies HitSearchQuery)
-    }, [filters, page, packsQuery, query, search, sortBy, sortDirection])
+    }, [filters, page, packsQuery, search, sortBy, sortDirection, textFilters])
+
+    // follow the URL, e.g. when going back, but don't overwrite what is being typed
+    useEffect(() => {
+        if (sameTextFilters(textFilters, writtenFilters.current)) return
+
+        writtenFilters.current = textFilters
+        setDrafts(textFilters)
+    }, [textFilters])
 
     useEffect(() => {
-        setDraftQuery(query)
-    }, [query])
+        const next = { ...drafts }
 
-    useEffect(() => {
-        if (draftQuery === query) return
+        TEXT_FILTERS.forEach((filter) => {
+            if (!isComplete(filter, next[filter]))
+                next[filter] = textFilters[filter]
+        })
+
+        if (sameTextFilters(next, textFilters)) return
 
         const timer = setTimeout(() => {
+            writtenFilters.current = next
             updateSearchParams(
                 (params) => {
-                    params.set("q", draftQuery)
+                    TEXT_FILTERS.forEach((filter) => {
+                        if (next[filter] === "") params.delete(filter)
+                        else params.set(filter, next[filter])
+                    })
                     params.set("p", "1")
                 },
                 { replace: true },
@@ -329,7 +339,7 @@ export default function Browser() {
         return () => {
             clearTimeout(timer)
         }
-    }, [draftQuery, query, updateSearchParams])
+    }, [drafts, textFilters, updateSearchParams])
 
     useEffect(() => {
         if (!canReadIssues) return
@@ -407,6 +417,111 @@ export default function Browser() {
         }
     }, [canReadIssues])
 
+    const renderTextFilter = (filter: TextFilter, label: string) => (
+        <Form.Control
+            type={filter.startsWith("year_") ? "text" : "search"}
+            inputMode={filter.startsWith("year_") ? "numeric" : undefined}
+            maxLength={filter.startsWith("year_") ? 4 : undefined}
+            size={isWide ? "sm" : undefined}
+            aria-label={t("filterBy", { column: label })}
+            placeholder={label}
+            autoComplete="off"
+            value={drafts[filter]}
+            onChange={(e) => {
+                const value = e.currentTarget.value
+
+                setDrafts((drafts) => ({
+                    ...drafts,
+                    [filter]: filter.startsWith("year_")
+                        ? value.replace(/\D/g, "")
+                        : value,
+                }))
+            }}
+        />
+    )
+
+    const renderColumnFilter = (column: SortBy) =>
+        column === SortBy.Year ? (
+            <div className="year-filter">
+                {renderTextFilter("year_from", t("yearFrom"))}
+                <span aria-hidden={true}>–</span>
+                {renderTextFilter("year_to", t("yearTo"))}
+            </div>
+        ) : (
+            renderTextFilter(column, t(toCamelCase(column)))
+        )
+
+    const packFilter = (
+        <Button
+            variant={packsQuery === undefined ? "outline-secondary" : "primary"}
+            size={isWide ? "sm" : undefined}
+            aria-haspopup="dialog"
+            onClick={() => setShowPackFilter(true)}
+        >
+            {`${t("pack", { count: 2 })}: ${packs.length} / ${availablePacks.length}`}
+        </Button>
+    )
+
+    const issueFilter = canReadIssues ? (
+        <Form.Check
+            type="checkbox"
+            id="filter-has-issues"
+            label={t("hasIssues")}
+            checked={filters.includes(HitSearchFilter.HasIssues)}
+            onChange={(e) => {
+                const checked = e.currentTarget.checked
+
+                updateSearchParams((params) => {
+                    params.delete("filter")
+                    if (checked)
+                        params.append("filter", HitSearchFilter.HasIssues)
+                    params.set("p", "1")
+                })
+            }}
+        />
+    ) : null
+
+    const resetFilters =
+        columnFilterCount > 0 || !sameTextFilters(drafts, textFilters) ? (
+            <Button
+                variant="outline-secondary"
+                onClick={() => {
+                    const reset = { ...EMPTY_TEXT_FILTERS, q: drafts.q }
+
+                    writtenFilters.current = reset
+                    setDrafts(reset)
+                    updateSearchParams((params) => {
+                        TEXT_FILTERS.filter((filter) => filter !== "q").forEach(
+                            (filter) => params.delete(filter),
+                        )
+                        params.delete("packs")
+                        params.delete("filter")
+                        params.set("p", "1")
+                    })
+                }}
+            >
+                {t("resetFilters")}
+            </Button>
+        ) : null
+
+    const renderPacksButton = (hit: { id: string; packs: string[] }) => (
+        <Button
+            size="sm"
+            variant="outline-secondary"
+            aria-haspopup="dialog"
+            onClick={() => setHitWithPacks(hit.id)}
+        >
+            {`${t("pack", { count: hit.packs.length })}: ${hit.packs.length}`}
+        </Button>
+    )
+
+    const directionIcon =
+        sortDirection === SortDirection.Ascending ? (
+            <BsArrowUp aria-hidden={true} />
+        ) : (
+            <BsArrowDown aria-hidden={true} />
+        )
+
     return (
         <>
             <Helmet>
@@ -415,499 +530,313 @@ export default function Browser() {
             <FA>
                 <h2>{t("browseHits")}</h2>
             </FA>
-            <Row>
-                <Col>
-                    <search>
-                        <h3>{t("search")}</h3>
-                        <Form onSubmit={(e) => e.preventDefault()}>
-                            <Form.Group className="mb-2">
-                                <Form.Control
-                                    type="search"
-                                    placeholder={t("search")}
-                                    value={draftQuery}
-                                    onChange={(e) => {
-                                        setDraftQuery(e.currentTarget.value)
-                                    }}
-                                />
-                            </Form.Group>
-                            <Form.Group className="mb-2">
-                                <fieldset>
-                                    <legend>{t("sortBy")}</legend>
-                                    <span className="visually-hidden">
-                                        {t("reorderHintARIA")}
-                                    </span>
-                                    <span aria-hidden={true}>
-                                        {t("reorderHintVisual")}
-                                    </span>
-                                    <ul>
-                                        <DndContext
-                                            accessibility={{
-                                                announcements: {
-                                                    onDragStart: ({ active }) =>
-                                                        t("dragStart", {
-                                                            draggable: t(
-                                                                toCamelCase(
-                                                                    SORT_BY_INDEX[
-                                                                        active.id as number
-                                                                    ],
-                                                                ),
-                                                            ),
-                                                        }),
-                                                    onDragOver: ({
-                                                        active,
-                                                        over,
-                                                    }) => {
-                                                        if (over) {
-                                                            return t(
-                                                                "dragOverDroppable",
-                                                                {
-                                                                    draggable:
-                                                                        t(
-                                                                            toCamelCase(
-                                                                                SORT_BY_INDEX[
-                                                                                    active.id as number
-                                                                                ],
-                                                                            ),
-                                                                        ),
-                                                                    droppable:
-                                                                        t(
-                                                                            toCamelCase(
-                                                                                SORT_BY_INDEX[
-                                                                                    over.id as number
-                                                                                ],
-                                                                            ),
-                                                                        ),
-                                                                },
-                                                            )
-                                                        }
-                                                        return t(
-                                                            "dragNotOverDroppable",
-                                                            {
-                                                                draggable: t(
-                                                                    toCamelCase(
-                                                                        SORT_BY_INDEX[
-                                                                            active.id as number
-                                                                        ],
-                                                                    ),
-                                                                ),
-                                                            },
-                                                        )
-                                                    },
-                                                    onDragEnd: ({
-                                                        active,
-                                                        over,
-                                                    }) => {
-                                                        if (over) {
-                                                            return t(
-                                                                "dragEndOverDroppable",
-                                                                {
-                                                                    draggable:
-                                                                        t(
-                                                                            toCamelCase(
-                                                                                SORT_BY_INDEX[
-                                                                                    active.id as number
-                                                                                ],
-                                                                            ),
-                                                                        ),
-                                                                    droppable:
-                                                                        t(
-                                                                            toCamelCase(
-                                                                                SORT_BY_INDEX[
-                                                                                    over.id as number
-                                                                                ],
-                                                                            ),
-                                                                        ),
-                                                                },
-                                                            )
-                                                        }
-
-                                                        return t(
-                                                            "dragEndNotOverDroppable",
-                                                            {
-                                                                draggable: t(
-                                                                    toCamelCase(
-                                                                        SORT_BY_INDEX[
-                                                                            active.id as number
-                                                                        ],
-                                                                    ),
-                                                                ),
-                                                            },
-                                                        )
-                                                    },
-                                                    onDragCancel: ({
-                                                        active,
-                                                    }) =>
-                                                        t("dragCanceled", {
-                                                            draggable: t(
-                                                                toCamelCase(
-                                                                    SORT_BY_INDEX[
-                                                                        active.id as number
-                                                                    ],
-                                                                ),
-                                                            ),
-                                                        }),
-                                                },
-                                                screenReaderInstructions: {
-                                                    draggable: t(
-                                                        "reorderInstructions",
-                                                    ),
-                                                },
-                                            }}
-                                            sensors={sensors}
-                                            collisionDetection={closestCenter}
-                                            onDragEnd={handleDragEnd}
-                                        >
-                                            <SortableContext
-                                                items={sortByItems}
-                                                strategy={
-                                                    verticalListSortingStrategy
-                                                }
-                                            >
-                                                {sortByItems.map((id) =>
-                                                    mapSortByIndexToElement(id),
-                                                )}
-                                            </SortableContext>
-                                        </DndContext>
-                                    </ul>
-                                </fieldset>
-                            </Form.Group>
-                            <Form.Group className="mb-2">
-                                <fieldset>
-                                    <legend>{t("sortDirection")}</legend>
-                                    <div className="form-check">
-                                        <input
-                                            type="radio"
-                                            className="form-check-input"
-                                            id="sort-direction-ascending"
-                                            checked={
-                                                sortDirection ===
-                                                SortDirection.Ascending
-                                            }
-                                            onChange={() => {
-                                                updateSearchParams((params) => {
-                                                    params.set(
-                                                        "sort_direction",
-                                                        SortDirection.Ascending,
-                                                    )
-                                                    params.set("p", "1")
-                                                })
-                                            }}
-                                        />
-                                        <label
-                                            htmlFor="sort-direction-ascending"
-                                            className="form-check-label"
-                                        >
-                                            {t("ascending")}
-                                        </label>
-                                    </div>
-                                    <div className="form-check">
-                                        <input
-                                            type="radio"
-                                            className="form-check-input"
-                                            id="sort-direction-descending"
-                                            checked={
-                                                sortDirection ===
-                                                SortDirection.Descending
-                                            }
-                                            onChange={() => {
-                                                updateSearchParams((params) => {
-                                                    params.set(
-                                                        "sort_direction",
-                                                        SortDirection.Descending,
-                                                    )
-                                                    params.set("p", "1")
-                                                })
-                                            }}
-                                        />
-                                        <label
-                                            htmlFor="sort-direction-descending"
-                                            className="form-check-label"
-                                        >
-                                            {t("descending")}
-                                        </label>
-                                    </div>
-                                </fieldset>
-                            </Form.Group>
-                            {canReadIssues ? (
-                                <Form.Group className="mb-2">
-                                    <div className="form-check">
-                                        <input
-                                            type="checkbox"
-                                            className="form-check-input"
-                                            id="filter-has-issues"
-                                            checked={filters.includes(
-                                                HitSearchFilter.HasIssues,
-                                            )}
-                                            onChange={() => {
-                                                const hasIssuesFilterEnabled =
-                                                    filters.includes(
-                                                        HitSearchFilter.HasIssues,
-                                                    )
-                                                const updatedFilters =
-                                                    hasIssuesFilterEnabled
-                                                        ? filters.filter(
-                                                              (filter) =>
-                                                                  filter !==
-                                                                  HitSearchFilter.HasIssues,
-                                                          )
-                                                        : [
-                                                              ...filters,
-                                                              HitSearchFilter.HasIssues,
-                                                          ]
-
-                                                updateSearchParams((params) => {
-                                                    params.delete("filter")
-                                                    updatedFilters.forEach(
-                                                        (filter) =>
-                                                            params.append(
-                                                                "filter",
-                                                                filter,
-                                                            ),
-                                                    )
-                                                    params.set("p", "1")
-                                                })
-                                            }}
-                                        />
-                                        <label
-                                            htmlFor="filter-has-issues"
-                                            className="form-check-label"
-                                        >
-                                            {t("hasIssues")}
-                                        </label>
-                                    </div>
-                                </Form.Group>
-                            ) : null}
-                            <Form.Group className="mb-2">
-                                <Button
-                                    aria-expanded={false}
-                                    onClick={(e) => {
-                                        e.preventDefault()
-                                        setShowPackFilter(true)
-                                    }}
-                                >
-                                    {t("pack", {
-                                        count: availablePacks.length,
-                                    }) +
-                                        ": " +
-                                        `${packs.length} / ${availablePacks.length}`}
-                                </Button>
-                                <PacksModal
-                                    selected={packs}
-                                    packs={availablePacks}
-                                    show={showPackFilter}
-                                    onHide={(selected) => {
-                                        const nextPacksQuery =
-                                            getPacksQuery(selected)
-
-                                        setShowPackFilter(false)
-                                        revalidate()
-                                        updateSearchParams((params) => {
-                                            params.delete("packs")
-                                            if (
-                                                nextPacksQuery !== undefined &&
-                                                nextPacksQuery.length === 0
-                                            ) {
-                                                params.set("packs", "")
-                                            } else if (
-                                                nextPacksQuery !== undefined
-                                            ) {
-                                                selected.forEach((pack) =>
-                                                    params.append(
-                                                        "packs",
-                                                        pack,
-                                                    ),
-                                                )
-                                            }
-                                            params.set("p", "1")
-                                        })
-                                    }}
-                                />
-                            </Form.Group>
-                        </Form>
-                    </search>
-                </Col>
-            </Row>
-            <Row>
-                <Col>
-                    {searching ? (
-                        <Spinner animation="border" role="status">
-                            <span className="visually-hidden">
-                                {t("loading")}
-                            </span>
-                        </Spinner>
-                    ) : (
-                        ""
-                    )}
-                    {user?.permissions.write_hits ? (
+            <search>
+                <Form onSubmit={(e) => e.preventDefault()}>
+                    <Form.Control
+                        type="search"
+                        className="mb-2"
+                        size="lg"
+                        enterKeyHint="search"
+                        aria-label={t("search")}
+                        placeholder={t("searchHits")}
+                        value={drafts.q}
+                        onChange={(e) => {
+                            const q = e.currentTarget.value
+                            setDrafts((drafts) => ({ ...drafts, q }))
+                        }}
+                    />
+                    {isWide ? null : (
                         <>
-                            <Link to="/hits/create">{t("createHit")}</Link>
-                            <Button
-                                onClick={async () => {
-                                    const yml = await hitService.exportHits(
-                                        query,
-                                        packsQuery,
-                                    )
-                                    const elem = document.createElement("a")
-                                    elem.setAttribute(
-                                        "href",
-                                        `data:application/x-yaml;charset=utf-8,${encodeURIComponent(yml)}`,
-                                    )
-                                    elem.setAttribute("download", "hits.yml")
-                                    elem.click()
-                                    EventManager.publish(Events.downloadStarted)
-                                }}
+                            <div className="hit-toolbar">
+                                <Button
+                                    variant={
+                                        columnFilterCount > 0
+                                            ? "primary"
+                                            : "outline-secondary"
+                                    }
+                                    aria-expanded={showFilters}
+                                    aria-controls="hit-filters"
+                                    onClick={() => setShowFilters((v) => !v)}
+                                >
+                                    <BsFunnelFill aria-hidden={true} />{" "}
+                                    {t("filters")}
+                                    {columnFilterCount > 0
+                                        ? ` (${columnFilterCount})`
+                                        : ""}
+                                </Button>
+                                <Form.Select
+                                    aria-label={t("sortBy")}
+                                    value={sortBy[0]}
+                                    onChange={(e) =>
+                                        setSorting(
+                                            e.currentTarget.value as SortBy,
+                                            sortDirection,
+                                        )
+                                    }
+                                >
+                                    {COLUMNS.map((column) => (
+                                        <option key={column} value={column}>
+                                            {t(toCamelCase(column))}
+                                        </option>
+                                    ))}
+                                </Form.Select>
+                                <Button
+                                    variant="outline-secondary"
+                                    aria-label={t(sortDirection)}
+                                    title={t(sortDirection)}
+                                    onClick={() =>
+                                        setSorting(sortBy[0], oppositeDirection)
+                                    }
+                                >
+                                    {directionIcon}
+                                </Button>
+                            </div>
+                            <div
+                                id="hit-filters"
+                                className="panel hit-filters"
+                                hidden={!showFilters}
                             >
-                                {t("exportHits")}
-                            </Button>
+                                {COLUMNS.map((column) => (
+                                    <div key={column}>
+                                        {renderColumnFilter(column)}
+                                    </div>
+                                ))}
+                                {packFilter}
+                                {issueFilter}
+                                {resetFilters}
+                            </div>
                         </>
-                    ) : (
-                        ""
                     )}
-                    <Table responsive>
-                        <thead>
-                            <tr>
-                                <th>{t("title")}</th>
-                                <th>{t("artist")}</th>
-                                <th>{t("year")}</th>
-                                <th>{t("belongsTo")}</th>
-                                {canReadIssues ? <th>{t("issues")}</th> : null}
-                                <th>{t("pack", { count: 2 })}</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {hitResults.results.map((hit, i) => (
-                                <tr key={hit.id}>
-                                    <td>
-                                        <Link to={"/hits/" + hit.id}>
-                                            {hit.title}
-                                        </Link>
-                                    </td>
-                                    <td>{hit.artist}</td>
-                                    <td>{hit.year}</td>
-                                    <td>{hit.belongs_to}</td>
-                                    {canReadIssues ? (
-                                        <td>{hit.issues?.length ?? 0}</td>
-                                    ) : null}
-                                    <td>
-                                        <Button
-                                            aria-expanded={false}
-                                            onClick={() =>
-                                                setShowPacksModal((v) => {
-                                                    v[i] = true
-                                                })
-                                            }
-                                        >
-                                            {t("pack", {
-                                                count: hit.packs.length,
-                                            }) +
-                                                ": " +
-                                                hit.packs.length}
-                                        </Button>
-                                        <PacksModal
-                                            show={showPacksModal[i]}
-                                            onHide={() =>
-                                                setShowPacksModal((v) => {
-                                                    v[i] = false
-                                                })
-                                            }
-                                            packs={availablePacks.filter((p) =>
-                                                hit.packs.includes(p.id),
-                                            )}
-                                        />
-                                    </td>
-                                </tr>
+                </Form>
+            </search>
+            <div className="hit-status" ref={resultsRef}>
+                <span>
+                    {hitResults.total > 0
+                        ? t("showResults", {
+                              start: hitResults.start,
+                              end: hitResults.end,
+                              total: hitResults.total,
+                          })
+                        : searching
+                          ? ""
+                          : t("noHitsFound")}
+                </span>
+                {searching ? (
+                    <Spinner animation="border" role="status" size="sm">
+                        <span className="visually-hidden">{t("loading")}</span>
+                    </Spinner>
+                ) : null}
+                {isWide ? resetFilters : null}
+                {user?.permissions.write_hits ? (
+                    <div className="hit-status-actions">
+                        <Link
+                            to="/hits/create"
+                            className="btn btn-outline-primary"
+                        >
+                            {t("createHit")}
+                        </Link>
+                        <Button
+                            variant="outline-secondary"
+                            onClick={async () => {
+                                const yml = await hitService.exportHits(
+                                    textFilters.q,
+                                    packsQuery,
+                                    textFilters,
+                                )
+                                const elem = document.createElement("a")
+                                elem.setAttribute(
+                                    "href",
+                                    `data:application/x-yaml;charset=utf-8,${encodeURIComponent(yml)}`,
+                                )
+                                elem.setAttribute("download", "hits.yml")
+                                elem.click()
+                                EventManager.publish(Events.downloadStarted)
+                            }}
+                        >
+                            {t("exportHits")}
+                        </Button>
+                    </div>
+                ) : null}
+            </div>
+            {isWide ? (
+                <Table responsive hover className="hit-table">
+                    <thead>
+                        <tr>
+                            {COLUMNS.map((column) => (
+                                <th
+                                    key={column}
+                                    scope="col"
+                                    className={`hit-column-${column}`}
+                                    aria-sort={
+                                        sortBy[0] === column
+                                            ? sortDirection
+                                            : undefined
+                                    }
+                                >
+                                    <button
+                                        type="button"
+                                        className="sort-button"
+                                        onClick={() =>
+                                            setSorting(
+                                                column,
+                                                sortBy[0] === column
+                                                    ? oppositeDirection
+                                                    : SortDirection.Ascending,
+                                            )
+                                        }
+                                    >
+                                        {t(toCamelCase(column))}{" "}
+                                        {sortBy[0] === column
+                                            ? directionIcon
+                                            : null}
+                                    </button>
+                                </th>
                             ))}
-                        </tbody>
-                    </Table>
-                    <Pagination>
-                        <Pagination.Item
-                            key="page-first"
-                            disabled={page === 1}
-                            onClick={() => {
-                                updateSearchParams((params) => {
-                                    params.set("p", "1")
-                                })
-                            }}
-                        >
-                            {t("first")}
-                        </Pagination.Item>
-                        <Pagination.Item
-                            key="page-previous"
-                            disabled={page === 1}
-                            onClick={() => {
-                                updateSearchParams((params) => {
-                                    params.set("p", `${page - 1}`)
-                                })
-                            }}
-                        >
-                            {t("previous")}
-                        </Pagination.Item>
-                        {Array.from(
-                            { length: getPageCount() },
-                            (_, i) => i,
-                        ).flatMap((i) => {
-                            const pages = []
+                            {canReadIssues ? (
+                                <th scope="col">{t("issues")}</th>
+                            ) : null}
+                            <th scope="col">{t("pack", { count: 2 })}</th>
+                        </tr>
+                        <tr>
+                            {COLUMNS.map((column) => (
+                                <td key={column}>
+                                    {renderColumnFilter(column)}
+                                </td>
+                            ))}
+                            {canReadIssues ? <td>{issueFilter}</td> : null}
+                            <td>{packFilter}</td>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {hitResults.results.map((hit) => (
+                            <tr key={hit.id}>
+                                <td>
+                                    <Link to={"/hits/" + hit.id}>
+                                        {hit.title}
+                                    </Link>
+                                </td>
+                                <td>{hit.artist}</td>
+                                <td>{hit.year}</td>
+                                <td>{hit.belongs_to}</td>
+                                {canReadIssues ? (
+                                    <td>{hit.issues?.length ?? 0}</td>
+                                ) : null}
+                                <td>{renderPacksButton(hit)}</td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </Table>
+            ) : (
+                <ul className="hit-list">
+                    {hitResults.results.map((hit) => (
+                        <li key={hit.id}>
+                            <div>
+                                <Link to={"/hits/" + hit.id}>{hit.title}</Link>
+                                <div>{hit.artist}</div>
+                                <small>
+                                    {hit.year}
+                                    {hit.belongs_to
+                                        ? ` · ${hit.belongs_to}`
+                                        : ""}
+                                    {hit.issues?.length
+                                        ? ` · ${t("issues")}: ${hit.issues.length}`
+                                        : ""}
+                                </small>
+                            </div>
+                            {renderPacksButton(hit)}
+                        </li>
+                    ))}
+                </ul>
+            )}
+            <Pagination>
+                <Pagination.Item
+                    disabled={page === 1}
+                    onClick={() => goToPage(1)}
+                >
+                    {t("first")}
+                </Pagination.Item>
+                <Pagination.Item
+                    disabled={page === 1}
+                    onClick={() => goToPage(page - 1)}
+                >
+                    {t("previous")}
+                </Pagination.Item>
+                {isWide
+                    ? Array.from({ length: pageCount }, (_, i) => i).flatMap(
+                          (i) => {
+                              const pages = []
 
-                            if (
-                                (i < page + PAGE_RANGE &&
-                                    i >= page - PAGE_RANGE - 1) ||
-                                PAGE_SKIPS.includes(Math.abs(i - page + 1))
+                              if (
+                                  (i < page + PAGE_RANGE &&
+                                      i >= page - PAGE_RANGE - 1) ||
+                                  PAGE_SKIPS.includes(Math.abs(i - page + 1))
+                              )
+                                  pages.push(
+                                      <Pagination.Item
+                                          key={`page-${i + 1}`}
+                                          active={i + 1 === page}
+                                          activeLabel={t("current")}
+                                          onClick={() => goToPage(i + 1)}
+                                      >
+                                          {i + 1}
+                                      </Pagination.Item>,
+                                  )
+
+                              if (
+                                  i === page + PAGE_RANGE - 1 ||
+                                  PAGE_SKIPS.includes(Math.abs(i - page + 1))
+                              )
+                                  pages.push(
+                                      <Pagination.Item
+                                          as="div"
+                                          key={`page-div-${i + 1}`}
+                                      >
+                                          ...
+                                      </Pagination.Item>,
+                                  )
+
+                              return pages
+                          },
+                      )
+                    : null}
+                <Pagination.Item
+                    disabled={page >= pageCount}
+                    onClick={() => goToPage(page + 1)}
+                >
+                    {t("next")}
+                </Pagination.Item>
+                <Pagination.Item
+                    disabled={page >= pageCount}
+                    onClick={() => goToPage(pageCount)}
+                >
+                    {t("last")}
+                </Pagination.Item>
+            </Pagination>
+            <PacksModal
+                selected={packs}
+                packs={availablePacks}
+                show={showPackFilter}
+                onHide={(selected) => {
+                    const nextPacksQuery = getPacksQuery(selected)
+
+                    setShowPackFilter(false)
+                    updateSearchParams((params) => {
+                        params.delete("packs")
+                        if (nextPacksQuery?.length === 0)
+                            params.set("packs", "")
+                        else
+                            nextPacksQuery?.forEach((pack) =>
+                                params.append("packs", pack),
                             )
-                                pages.push(
-                                    <Pagination.Item
-                                        key={`page-${i + 1}`}
-                                        active={i + 1 === page}
-                                        activeLabel={t("current")}
-                                        onClick={() => {
-                                            updateSearchParams((params) => {
-                                                params.set("p", `${i + 1}`)
-                                            })
-                                        }}
-                                    >
-                                        {i + 1}
-                                    </Pagination.Item>,
-                                )
-
-                            if (
-                                i === page + PAGE_RANGE - 1 ||
-                                PAGE_SKIPS.includes(Math.abs(i - page + 1))
-                            )
-                                pages.push(
-                                    <Pagination.Item
-                                        as="div"
-                                        key={`page-div-${i + 1}`}
-                                    >
-                                        ...
-                                    </Pagination.Item>,
-                                )
-
-                            return pages
-                        })}
-                        <Pagination.Item
-                            key="page-next"
-                            disabled={page === getPageCount()}
-                            onClick={() => {
-                                updateSearchParams((params) => {
-                                    params.set("p", `${page + 1}`)
-                                })
-                            }}
-                        >
-                            {t("next")}
-                        </Pagination.Item>
-                        <Pagination.Item
-                            key="page-last"
-                            disabled={page === getPageCount()}
-                            onClick={() => {
-                                updateSearchParams((params) => {
-                                    params.set("p", `${getPageCount()}`)
-                                })
-                            }}
-                        >
-                            {t("last")}
-                        </Pagination.Item>
-                    </Pagination>
-                </Col>
-            </Row>
+                        params.set("p", "1")
+                    })
+                }}
+            />
+            <PacksModal
+                show={hitWithPacks !== undefined}
+                onHide={() => setHitWithPacks(undefined)}
+                packs={packsOfHit}
+            />
         </>
     )
 }

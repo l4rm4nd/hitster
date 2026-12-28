@@ -1,5 +1,6 @@
 import {
     FullHit,
+    HitColumnFilters,
     HitIssue,
     HitQueryPart,
     HitSearchQuery,
@@ -46,6 +47,17 @@ function appendPackParam(
     appendArrayParam(params, key, values)
 }
 
+function appendColumnFilters(
+    params: URLSearchParams,
+    filters: HitColumnFilters,
+) {
+    appendParam(params, "title", filters.title || undefined)
+    appendParam(params, "artist", filters.artist || undefined)
+    appendParam(params, "belongs_to", filters.belongs_to || undefined)
+    appendParam(params, "year_from", filters.year_from || undefined)
+    appendParam(params, "year_to", filters.year_to || undefined)
+}
+
 export default class HitService {
     async getAllPacks(): Promise<Pack[]> {
         const res = await fetch("/api/hits/packs", {
@@ -64,6 +76,7 @@ export default class HitService {
         appendParam(params, "amount", query.amount)
         appendArrayParam(params, "parts", query.parts)
         appendArrayParam(params, "filters", query.filters)
+        appendColumnFilters(params, query)
 
         const res = await fetch(buildUrl("/api/hits/search", params), {
             method: "GET",
@@ -165,10 +178,15 @@ export default class HitService {
         throw { message: (await res.json()).message, status: res.status }
     }
 
-    async exportHits(query?: string, packs?: string[]): Promise<string> {
+    async exportHits(
+        query?: string,
+        packs?: string[],
+        columnFilters: HitColumnFilters = {},
+    ): Promise<string> {
         const params = new URLSearchParams()
         appendParam(params, "query", query || undefined)
         appendPackParam(params, "pack", packs)
+        appendColumnFilters(params, columnFilters)
 
         const res = await fetchAuth(buildUrl("/api/hits/export", params), {
             method: "GET",

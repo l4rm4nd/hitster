@@ -1,16 +1,19 @@
 import { Helmet } from "@dr.pogodin/react-helmet"
 import { useState } from "react"
+import Alert from "react-bootstrap/Alert"
 import Button from "react-bootstrap/Button"
 import BsForm from "react-bootstrap/Form"
 import { useTranslation } from "react-i18next"
-import { Form, useActionData } from "react-router"
-import Error from "../error"
+import { Form, Link, useActionData, useNavigation } from "react-router"
+import FA from "../focus-anchor"
+import { getResponseMessage } from "../utils"
+import PasswordInput from "./password-input"
 
 export default function Login() {
-    const response = useActionData() as {
-        success: boolean
-        message: string
-    }
+    const response = useActionData() as
+        | { success: boolean; message: string }
+        | undefined
+    const submitting = useNavigation().state !== "idle"
     const [username, setUsername] = useState("")
     const [password, setPassword] = useState("")
     const { t } = useTranslation()
@@ -20,42 +23,54 @@ export default function Login() {
             <Helmet>
                 <title>{t("login")} - Hitster</title>
             </Helmet>
-            <Error
-                text={
-                    response?.success === false
-                        ? JSON.parse(response.message).message
-                        : undefined
-                }
-            />
-            <Form method="post">
-                <BsForm.Group controlId="basicFormUsername">
-                    <BsForm.Label>{t("username")}</BsForm.Label>
-                    <BsForm.Control
-                        type="input"
-                        name="username"
-                        placeholder={t("username")}
-                        value={username}
-                        onChange={(evt) => setUsername(evt.target.value)}
-                    />
-                </BsForm.Group>
-                <BsForm.Group controlId="formBasicPassword">
-                    <BsForm.Label>{t("password")}</BsForm.Label>
-                    <BsForm.Control
-                        type="password"
+            <div className="panel auth-form">
+                <FA>
+                    <h2>{t("login")}</h2>
+                </FA>
+                <p>{t("accountHint")}</p>
+                {response?.success === false && !submitting ? (
+                    <Alert variant="danger">
+                        {getResponseMessage(response.message)}
+                    </Alert>
+                ) : null}
+                <Form method="post">
+                    <BsForm.Group className="mb-3" controlId="login-username">
+                        <BsForm.Label>{t("username")}</BsForm.Label>
+                        <BsForm.Control
+                            type="text"
+                            name="username"
+                            required
+                            autoComplete="username"
+                            autoCapitalize="none"
+                            autoCorrect="off"
+                            spellCheck={false}
+                            enterKeyHint="next"
+                            value={username}
+                            onChange={(e) => setUsername(e.currentTarget.value)}
+                        />
+                    </BsForm.Group>
+                    <PasswordInput
+                        id="login-password"
                         name="password"
-                        placeholder={t("password")}
+                        label={t("password")}
+                        autoComplete="current-password"
                         value={password}
-                        onChange={(evt) => setPassword(evt.target.value)}
+                        onChange={setPassword}
                     />
-                </BsForm.Group>
-                <Button
-                    variant="primary"
-                    type="submit"
-                    disabled={username.length === 0 || password.length === 0}
-                >
-                    {t("login")}
-                </Button>
-            </Form>
+                    <Button
+                        type="submit"
+                        size="lg"
+                        className="w-100"
+                        disabled={submitting}
+                    >
+                        {t("login")}
+                    </Button>
+                </Form>
+                <p className="auth-switch">
+                    {t("noAccountYet")}{" "}
+                    <Link to="/register">{t("register")}</Link>
+                </p>
+            </div>
         </>
     )
 }

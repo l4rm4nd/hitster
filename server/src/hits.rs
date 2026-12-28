@@ -236,7 +236,7 @@ pub struct HitSearchQuery {
     pub sort_direction: Option<SortDirection>,
     /// a text to search for in title, artist and belongs to fields. fuzzy search is applied so the result might not be 100% accurate on purpose.
     pub query: Option<String>,
-    /// the packs that you want to limit the search to. Use `packs=` to search only hits without any pack.
+    /// the packs that you want to limit the search to, hits need to be in at least one of them. Use `packs=` to search only hits without any pack.
     #[schemars(with = "Option<Vec<String>>")]
     pub packs: Option<Vec<HitSearchPack>>,
     /// the start of the pagination (default 1)
@@ -247,15 +247,35 @@ pub struct HitSearchQuery {
     pub parts: Option<Vec<HitQueryPart>>,
     /// optional filters to apply before pagination
     pub filters: Option<Vec<HitSearchFilter>>,
+    /// only return hits with a title that contains this text, ignoring case and accents
+    pub title: Option<String>,
+    /// only return hits with an artist that contains this text, ignoring case and accents
+    pub artist: Option<String>,
+    /// only return hits with a belongs to field that contains this text, ignoring case and accents
+    pub belongs_to: Option<String>,
+    /// only return hits that were released in this year or later
+    pub year_from: Option<u32>,
+    /// only return hits that were released in this year or earlier
+    pub year_to: Option<u32>,
 }
 
 #[derive(Deserialize, JsonSchema, FromForm)]
 pub struct ExportHitsQuery {
     /// a text to search for in title, artist and belongs to fields. fuzzy search is applied so the result might not be 100% accurate on purpose.
     pub query: Option<String>,
-    /// the packs that you want to limit the export to. Use `pack=` to export only hits without any pack.
+    /// the packs that you want to limit the export to, hits need to be in at least one of them. Use `pack=` to export only hits without any pack.
     #[schemars(with = "Option<Vec<String>>")]
     pub pack: Option<Vec<HitSearchPack>>,
+    /// only return hits with a title that contains this text, ignoring case and accents
+    pub title: Option<String>,
+    /// only return hits with an artist that contains this text, ignoring case and accents
+    pub artist: Option<String>,
+    /// only return hits with a belongs to field that contains this text, ignoring case and accents
+    pub belongs_to: Option<String>,
+    /// only return hits that were released in this year or later
+    pub year_from: Option<u32>,
+    /// only return hits that were released in this year or earlier
+    pub year_to: Option<u32>,
 }
 
 impl Default for HitSearchQuery {
@@ -269,6 +289,11 @@ impl Default for HitSearchQuery {
             amount: Some(50),
             parts: None,
             filters: None,
+            title: None,
+            artist: None,
+            belongs_to: None,
+            year_from: None,
+            year_to: None,
         }
     }
 }

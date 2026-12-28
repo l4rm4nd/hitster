@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react"
 import { useNavigate } from "react-router"
 
 export const useRevalidate = () => {
@@ -46,3 +46,16 @@ export const useModalShown = (): boolean => {
 
     return shown
 }
+
+export const useMediaQuery = (query: string): boolean =>
+    useSyncExternalStore(
+        useCallback(
+            (onChange) => {
+                const media = window.matchMedia(query)
+                media.addEventListener("change", onChange)
+                return () => media.removeEventListener("change", onChange)
+            },
+            [query],
+        ),
+        () => window.matchMedia(query).matches,
+    )

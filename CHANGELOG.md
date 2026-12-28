@@ -24,6 +24,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 -   games can be joined by entering their ID, and the link to a game can be shared from the game screen
 -   every player can choose their own name when joining a game, and change it at any time
 -   Hitster Bingo can be played alone
+-   added the pack "Charts Germany 2026" with songs from the German charts of 2026
+-   the columns of the hits browser can be filtered individually, sorting works by clicking on the column headers, and the hits are shown as a list on phones
 -   the creator of a game can delete it from the game lobby or the game screen, and the lobby shows which games are finished
 -   added the environment variables DOWNLOAD_CONCURRENCY, PROCESSING_CONCURRENCY and HIT_MAX_LENGTH to configure the download of hits
 
@@ -50,6 +52,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 -   the game settings no longer scroll to the top when selecting a pack
 -   the game lobby notices when a bingo game ends
 -   hits are no longer marked as downloaded if processing them failed
+-   selecting several packs in the hits browser shows the hits of all of them, instead of only those that are part of every selected pack
 
 ## [2025.12.16-1] - 2025-12-16
 

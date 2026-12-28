@@ -95,6 +95,7 @@ pub fn get_all_packs(serv: &State<ServiceStore>) -> Json<PacksResponse> {
 /// Supported values are `issues` and `downloaded`.
 /// Use the optional `filters` parameter to narrow down results.
 /// Supported values are `has_issues`.
+/// Use `title`, `artist`, `belongs_to`, `year_from` and `year_to` to filter by individual fields.
 /// Issue data is only returned if the caller has the `READ_ISSUES` permission.
 /// The `has_issues` filter is only applied if the caller has the `READ_ISSUES` permission.
 
@@ -907,6 +908,11 @@ pub async fn export_hits(
         packs: query.pack,
         start: Some(1),
         amount: Some(hsl.get_hits().len()),
+        title: query.title,
+        artist: query.artist,
+        belongs_to: query.belongs_to,
+        year_from: query.year_from,
+        year_to: query.year_to,
         ..Default::default()
     };
 

@@ -16,7 +16,6 @@
         "version": "node -e \"import('@corteks/gitversion').then(({default: _}) => _.default().then((gv) => console.log(!gv.COMMITS_SINCE_TAG ? gv.LAST_TAG_NAME : gv.LAST_TAG_NAME + '+' + gv.COMMITS_SINCE_TAG + '-' + gv.CURRENT_COMMIT_SHORT_ID)))\""
     },
     "dependencies": {
-        "@dnd-kit/sortable": "^10.0.0",
         "@dr.pogodin/react-helmet": "^3.0.1",
         "@lomray/event-manager": "^2.0.2",
         "@rwh/keystrokes": "^1.5.6",

@@ -29,3 +29,12 @@ export function getErrorMessage(error: unknown): string {
 
     return "Unknown error"
 }
+
+/** the message of an API response, or the response itself if it isn't JSON, e.g. when a proxy answers */
+export function getResponseMessage(body: string): string {
+    try {
+        return JSON.parse(body).message ?? body
+    } catch {
+        return body
+    }
+}

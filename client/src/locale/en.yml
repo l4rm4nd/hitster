@@ -1,4 +1,11 @@
+accountHint: "You can play without an account. You only need one to manage songs and packs, or to use the same account on several devices."
+alreadyRegistered: "Already have an account?"
+filterBy: "Filter by: {{column}}"
+filters: "Filters"
 Local: local
+noAccountYet: "No account yet?"
+noHitsFound: "No hits found."
+passwordMismatch: "The passwords don't match."
 Private: private
 Public: public
 action: Aktion
@@ -103,12 +110,6 @@ downloaded_one: "{{hits}} downloaded"
 downloaded_other: "{{hits}} downloaded"
 downloading_one: "{{hits}} downloading"
 downloading_other: "{{hits}} downloading"
-dragCanceled: "{{draggable}} dropped"
-dragEndNotOverDroppable: "{{draggable}} dropped"
-dragEndOverDroppable: "{{draggable}} moved to position of {{droppable}}"
-dragNotOverDroppable: "{{draggable}} no longer over droppable area"
-dragOverDroppable: "{{draggable}} moved over {{droppable}}"
-dragStart: Started dragging {{draggable}}
 edit: Edit
 editPack: Edit pack
 error: Error
@@ -328,20 +329,16 @@ publicGameDescription: "Visible to everyone"
 publicGameShortcut: Alt+Shift+U
 randomPacksLabel: Select random packs
 register: Register
+registrationDisabled: "This server doesn't accept registrations. You can play without an account."
 registrationSuccessful: You've been registered and logged in successfully.
 rememberHits: Remember hits across games?
-reorderHintARIA: Select the items in focus mode to reorder
-reorderHintVisual: Drag and drop to reorder
-reorderInstructions: >-
-    Press space to start reordering the sorting criteria. While dragging, use
-    the up and down arrow keys to move the item up or down respectively. Press
-    space or enter again to drop the item in its new position, or press escape
-    to cancel.
 repeatPassword: Repeat password
 reportIssue: Report issue
+resetFilters: "Reset filters"
 running: Running
 save: Save
 search: Search
+searchHits: "Search title, artist or film"
 section: Abschnitt
 select: Select
 selectAll: Select all
@@ -354,14 +351,13 @@ selectPreviousSlotShortcut: Alt+Shift+Up arrow
 selectSlotFirst: Select a slot first
 settings: Settings
 sfxVolume: SFX Volume
+showPassword: "Show password"
 showResults: Show result {{start}} to {{end}} out of {{total}}
 skipHit: Skip this hit by paying one token
 skipHitNoToken: You need to pay a token to skip a hit
 skipHitNotGuessing: Only the guessing player can skip a hit
 skipHitShortcut: Alt+Shift+I
 sortBy: Sort by
-sortDirection: Sort direction
-sortable: Sortable
 sourceCodeAvailableAt: Source Code available at <0>GitHub</0>
 speakPlayerInfo: Speak important information about player {{player}}
 speakPlayerInfoShortcut: Alt+Shift+{{player}}
@@ -404,6 +400,8 @@ welcomeText: >-
     guess when a certain song was released, but don't worry, its not as hard as
     it sounds. Read on to find out what its all about.
 year: Year
+yearFrom: "Year from"
+yearTo: "Year to"
 "yes": "Yes"
 yesShortcut: Alt+Shift+Y
 youClaimedHit: >-

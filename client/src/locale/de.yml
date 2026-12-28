@@ -1,4 +1,11 @@
+accountHint: "Zum Spielen brauchst du kein Konto. Du benötigst es nur, um Songs und Pakete zu verwalten oder dasselbe Konto auf mehreren Geräten zu nutzen."
+alreadyRegistered: "Du hast schon ein Konto?"
+filterBy: "Filtern nach: {{column}}"
+filters: "Filter"
 Local: lokal
+noAccountYet: "Noch kein Konto?"
+noHitsFound: "Keine Hits gefunden."
+passwordMismatch: "Die Passwörter stimmen nicht überein."
 Private: privat
 Public: öffentlich
 action: Aktion
@@ -103,12 +110,6 @@ downloaded_one: "{{hits}} verfügbar"
 downloaded_other: "{{hits}} verfügbar"
 downloading_one: "{{hits}} wird heruntergeladen"
 downloading_other: "{{hits}} werden heruntergeladen"
-dragCanceled: "{{draggable}} Bewegung beendet"
-dragEndNotOverDroppable: "{{draggable}} Bewegung beendet"
-dragEndOverDroppable: "{{draggable}} wurde an die Position von {{droppable}} bewegt"
-dragNotOverDroppable: "{{draggable}} kann hier nicht hinbewegt werden"
-dragOverDroppable: "{{draggable}} über {{droppable}} bewegt"
-dragStart: Bewege {{draggable}}
 edit: Bearbeiten
 editPack: Pack bearbeiten
 error: Fehler
@@ -332,20 +333,16 @@ publicGameDescription: "Für alle sichtbar"
 publicGameShortcut: Alt+Umschalt+U
 randomPacksLabel: Wähle zufällige Packs aus
 register: Registrieren
+registrationDisabled: "Auf diesem Server ist keine Registrierung möglich. Du kannst ohne Konto spielen."
 registrationSuccessful: Du wurdest erfolgreich registriert und angemeldet.
 rememberHits: Hits zwischen Spielen speichern?
-reorderHintARIA: Wähle die Einträge im Fokusmodus aus, um sie zu sortieren
-reorderHintVisual: Mit der Maus ziehen zum sortieren
-reorderInstructions: >-
-    Verwende die Leertaste oder Enter um einen Eintrag zu bewegen. Verwende
-    anschließend die Pfeiltaste hoch/runter, um den Eintrag hoch oder runter zu
-    bewegen. Drücke die Leertaste oder Enter, um den Eintrag zu platzieren, oder
-    Escape, um abzubrechen.
 repeatPassword: Passwort wiederholen
 reportIssue: Problem melden
+resetFilters: "Filter zurücksetzen"
 running: läuft
 save: Speichern
 search: Suche
+searchHits: "Titel, Interpret oder Film suchen"
 section: Abschnitt
 select: Auswählen
 selectAll: Alles auswählen
@@ -358,14 +355,13 @@ selectPreviousSlotShortcut: Alt+Umschalt+Pfeil nach oben
 selectSlotFirst: Wähle erst eine Möglichkeit
 settings: Einstellungen
 sfxVolume: Lautstärke der Sound Effekte
+showPassword: "Passwort anzeigen"
 showResults: Zeige Ergebnis {{start}} bis {{end}} von {{total}}
 skipHit: Überspringe diesen Hit, indem du einen Chip bezahlst
 skipHitNoToken: Du musst einen Chip bezahlen können, um einen Hit zu überspringen
 skipHitNotGuessing: Nur der Zugspieler kann einen Hit überspringen
 skipHitShortcut: Alt+Umschalt+I
 sortBy: Sortieren nach
-sortDirection: Sortierreihenfolge
-sortable: Sortierbar
 sourceCodeAvailableAt: Quellcode verfügbar auf <0>GitHub</0>
 speakPlayerInfo: Sprich wichtige Informationen zu Spieler {{player}}
 speakPlayerInfoShortcut: Alt+Umschalt+{{player}}
@@ -408,6 +404,8 @@ welcomeText: >-
     raten, wann ein bestimmter Song veröffentlicht wurde, aber keine Angst, es
     ist nicht so schwer wie es sich anhört. Aber lies doch einfach weiter.
 year: Jahr
+yearFrom: "Jahr ab"
+yearTo: "Jahr bis"
 "yes": Ja
 yesShortcut: Alt+Umschalt+Y
 youClaimedHit: >-
