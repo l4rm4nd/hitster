@@ -366,7 +366,7 @@ sourceCodeAvailableAt: Source Code available at <0>GitHub</0>
 speakPlayerInfo: Speak important information about player {{player}}
 speakPlayerInfoShortcut: Alt+Shift+{{player}}
 startGame: Start game
-startGameNotEnoughPlayers: At least two players must be part of a game
+startGameNotEnoughPlayers: At least two players must be part of a classic game
 startGameShortcut: Alt+Shift+S
 startTokens: Start tokens
 state: State

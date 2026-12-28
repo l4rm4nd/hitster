@@ -184,9 +184,10 @@ export default function Game() {
     const canStartOrStopGame = useCallback((): boolean => {
         return (
             game.players.find((p) => p.id === user?.id)?.creator === true &&
-            game.players.length >= 2
+            // bingo can also be played alone
+            game.players.length >= (isBingo ? 1 : 2)
         )
-    }, [game.players, user])
+    }, [game.players, isBingo, user])
 
     const hitDuration = useRef(game.hit_duration)
 

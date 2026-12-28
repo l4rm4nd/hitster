@@ -370,7 +370,7 @@ sourceCodeAvailableAt: Quellcode verfügbar auf <0>GitHub</0>
 speakPlayerInfo: Sprich wichtige Informationen zu Spieler {{player}}
 speakPlayerInfoShortcut: Alt+Umschalt+{{player}}
 startGame: Spiel starten
-startGameNotEnoughPlayers: Ein Spiel benötigt mindestens zwei Mitspieler
+startGameNotEnoughPlayers: Ein klassisches Spiel benötigt mindestens zwei Mitspieler
 startGameShortcut: Alt+Umschalt+S
 startTokens: Start-Chips
 state: Status

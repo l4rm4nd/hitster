@@ -298,7 +298,7 @@ export default function BingoGame({
                 {answering && !spinning ? (
                     active !== undefined && needsAnswer(active) ? (
                         <>
-                            {local ? (
+                            {local && game.players.length > 1 ? (
                                 <p className="alert alert-info py-2 mb-0">
                                     {t("bingoLocalTurn", {
                                         player: getName(active.id),

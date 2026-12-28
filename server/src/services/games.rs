@@ -350,9 +350,10 @@ impl GameService {
         let mut data = self.data.lock().unwrap();
 
         if let Some(game) = data.games.get_mut(game_id) {
-            if game.players.len() < 2 {
+            // bingo cards can also be filled alone, but classic games are about beating each other
+            if game.variant == GameVariant::Classic && game.players.len() < 2 {
                 Err(StartGameError {
-                    message: "you need at least two players to start a game".into(),
+                    message: "you need at least two players to start a classic game".into(),
                     http_status_code: 409,
                 })
             } else if game.state != GameState::Open {
@@ -1473,6 +1474,27 @@ mod tests {
         assert_eq!(games.delete(&id, &host).unwrap().id, id);
         assert!(games.get_all(None).is_empty());
         assert_eq!(games.delete(&id, &host).unwrap_err().http_status_code, 404);
+    }
+
+    #[test]
+    fn only_bingo_can_be_played_alone() {
+        let games = service();
+        let host = user("host");
+        let id = games.add(&host, GameMode::Public).id;
+
+        // there are no hits within this test, but the amount of players is fine
+        let error = games.start(&id, &host).unwrap_err().message;
+        assert!(error.contains("enough hits"), "{error}");
+
+        games
+            .update(
+                &id,
+                &host,
+                &serde_json::from_value(serde_json::json!({ "variant": "Classic" })).unwrap(),
+            )
+            .unwrap();
+        let error = games.start(&id, &host).unwrap_err().message;
+        assert!(error.contains("two players"), "{error}");
     }
 
     #[test]

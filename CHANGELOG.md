@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 -   added Hitster Bingo as a new game type: everyone submits their answer on their own device at the same time, and correct answers allow to cross out boxes on a bingo card
 -   games can be joined by entering their ID, and the link to a game can be shared from the game screen
 -   every player can choose their own name when joining a game, and change it at any time
+-   Hitster Bingo can be played alone
 -   the creator of a game can delete it from the game lobby or the game screen, and the lobby shows which games are finished
 -   added the environment variables DOWNLOAD_CONCURRENCY, PROCESSING_CONCURRENCY and HIT_MAX_LENGTH to configure the download of hits
 

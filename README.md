@@ -140,7 +140,7 @@ See the [changelog](CHANGELOG.md) and the [releases](https://github.com/l4rm4nd/
 <!-- GAME MODES -->
 ## Game Modes
 
-You select the mode when creating a game. The host can still change it in the game settings until the game starts. Every game needs at least two players.
+You select the mode when creating a game. The host can still change it in the game settings until the game starts. Hitster Bingo can also be played alone, the classic mode needs at least two players.
 
 ### Hitster Bingo
 
