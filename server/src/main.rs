@@ -152,6 +152,7 @@ fn rocket_from_config(figment: Figment) -> Rocket<Build> {
                 games_routes::claim_hit,
                 games_routes::confirm_slot,
                 games_routes::create_game,
+                games_routes::delete_game,
                 games_routes::events,
                 games_routes::get_all_games,
                 games_routes::get_game,

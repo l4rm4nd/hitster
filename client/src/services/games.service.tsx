@@ -16,6 +16,18 @@ export default class GameService {
         })
 
         if (res.status == 200) return Game.parse(await res.json())
+        if (res.status !== 404)
+            throw { message: "internal api error", status: res.status }
+    }
+
+    async delete(game_id: string) {
+        const res = await fetchAuth(`/api/games/${game_id}`, {
+            method: "DELETE",
+            credentials: "include",
+        })
+
+        if (res.status == 200) return
+        throw { message: (await res.json()).message, status: res.status }
     }
 
     async create(mode: GameMode, settings?: GameSettings): Promise<Game> {

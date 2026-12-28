@@ -179,6 +179,7 @@ export const Game = z.object({
     last_scored: z.nullable(Player),
     variant: z.nativeEnum(GameVariant),
     bingo: z.nullable(Bingo),
+    finished: z.boolean(),
 })
 
 export type Game = z.infer<typeof Game>

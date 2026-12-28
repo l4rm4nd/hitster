@@ -177,6 +177,7 @@ pub struct Game {
     pub last_scored: Option<Player>,
     pub variant: GameVariant,
     pub bingo: Option<BingoGame>,
+    pub finished: bool,
 }
 
 /// all information related to a game
@@ -207,6 +208,8 @@ pub struct GamePayload {
     pub variant: GameVariant,
     /// all information about the current bingo round, only available while a bingo game is running
     pub bingo: Option<BingoPayload>,
+    /// wether the game was already played and didn't get started again since then
+    pub finished: bool,
 }
 
 impl From<&Game> for GamePayload {
@@ -224,6 +227,7 @@ impl From<&Game> for GamePayload {
             last_scored: game.last_scored.as_ref().map(|p| p.into()),
             variant: game.variant,
             bingo: game.bingo.as_ref().map(|b| b.into()),
+            finished: game.finished,
         }
     }
 }

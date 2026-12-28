@@ -23,10 +23,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 -   added Hitster Bingo as a new game type: everyone submits their answer on their own device at the same time, and correct answers allow to cross out boxes on a bingo card
 -   games can be joined by entering their ID, and the link to a game can be shared from the game screen
 -   every player can choose their own name when joining a game, and change it at any time
+-   the creator of a game can delete it from the game lobby or the game screen, and the lobby shows which games are finished
 -   added the environment variables DOWNLOAD_CONCURRENCY, PROCESSING_CONCURRENCY and HIT_MAX_LENGTH to configure the download of hits
 
 ### Changed
 
+-   hits are played for 35 seconds by default
 -   reworked the user interface, especially for mobile phones
 -   hits are now downloaded and processed in parallel, and downloads are tried again if YouTube rejects them
 -   [added missing labels to controls on hit creation page (#49)](https://github.com/Timtam/hitster/issues/49)
@@ -44,6 +46,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 -   audio files can be requested in parts, which is required to play them on iOS
 -   games no longer get stuck after a phone was locked or lost its connection
 -   players no longer get told that the game ended whenever somebody leaves a game that is not running
+-   the game settings no longer scroll to the top when selecting a pack
+-   the game lobby notices when a bingo game ends
 -   hits are no longer marked as downloaded if processing them failed
 
 ## [2025.12.16-1] - 2025-12-16

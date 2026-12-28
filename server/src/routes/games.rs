@@ -324,6 +324,40 @@ pub async fn stop_game(
         })
 }
 
+/// # Delete a game
+///
+/// Only the creator of a game can delete it, no matter if it is running or not. All players will be removed from the game.
+
+#[openapi(tag = "Games")]
+#[delete("/games/<game_id>")]
+pub fn delete_game(
+    game_id: &str,
+    user: UserAuthenticator,
+    serv: &State<ServiceStore>,
+    game_event_queue: &State<Sender<GameEvent>>,
+    global_event_queue: &State<Sender<GlobalEvent>>,
+) -> Result<Json<MessageResponse>, StopGameError> {
+    serv.game_service()
+        .lock()
+        .delete(game_id, &user.0)
+        .map(|game| {
+            let _ = game_event_queue.send(GameEvent {
+                game_id: game_id.into(),
+                event: "delete".into(),
+                ..Default::default()
+            });
+
+            if game.mode == GameMode::Public {
+                let _ = global_event_queue.send(GlobalEvent::RemoveGame(game_id.into()));
+            }
+
+            Json(MessageResponse {
+                message: "deleted game".into(),
+                r#type: "success".into(),
+            })
+        })
+}
+
 /// # Get all info about a certain game
 ///
 /// Retrieve all known info about a specific game.
@@ -398,6 +432,11 @@ pub fn get_game(
 ///       <td>bingo</td>
 ///       <td></td>
 ///       <td>only sent in bingo games whenever anything changes. Contains the keys bingo, hit, players, state and winner</td>
+///     </tr>
+///     <tr>
+///       <td>delete</td>
+///       <td></td>
+///       <td>sent when the creator deleted the game, doesn't contain any keys</td>
 ///     </tr>
 ///     <tr>
 ///       <td>guess</td>
@@ -848,7 +887,6 @@ pub fn update_game(
             let _ = queue.send(GameEvent {
                 game_id: game_id.into(),
                 event: "update".into(),
-                // changing the variant affects other settings as well
                 settings: Some(GameSettingsPayload {
                     hit_duration: Some(game.hit_duration),
                     // the name might have been cleaned up

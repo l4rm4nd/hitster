@@ -26,18 +26,9 @@ use uuid::Uuid;
 
 /// the amount of hits that need to be available to start a bingo game
 const MIN_BINGO_HITS: usize = 10;
-const DEFAULT_HIT_DURATION: u8 = 20;
-/// that's the time the disco ball gives to the players in the original game
-const DEFAULT_BINGO_HIT_DURATION: u8 = 25;
+const DEFAULT_HIT_DURATION: u8 = 35;
 /// the maximum amount of characters the name of a player can have
 const MAX_NAME_LENGTH: usize = 30;
-
-fn default_hit_duration(variant: GameVariant) -> u8 {
-    match variant {
-        GameVariant::Classic => DEFAULT_HIT_DURATION,
-        GameVariant::Bingo => DEFAULT_BINGO_HIT_DURATION,
-    }
-}
 
 /// remove everything that doesn't belong into a name. Returns nothing if there is nothing left.
 fn clean_name(name: &str) -> Option<String> {
@@ -132,7 +123,7 @@ impl GameService {
             players: vec![player],
             state: GameState::Open,
             hits_remaining: hs.copy_hits().into_iter().collect::<VecDeque<_>>(),
-            hit_duration: default_hit_duration(GameVariant::default()),
+            hit_duration: DEFAULT_HIT_DURATION,
             start_tokens: 2,
             goal: 10,
             hit: None,
@@ -142,6 +133,7 @@ impl GameService {
             last_scored: None,
             variant: GameVariant::default(),
             bingo: None,
+            finished: false,
         };
 
         drop(hs);
@@ -420,6 +412,7 @@ impl GameService {
                 game.remembered_hits = remembered_hits;
 
                 game.state = GameState::Guessing;
+                game.finished = false;
                 game.players.shuffle(&mut rng);
                 game.players.get_mut(0).unwrap().state = PlayerState::Guessing;
                 game.players.get_mut(0).unwrap().turn_player = true;
@@ -460,6 +453,27 @@ impl GameService {
         }
     }
 
+    /// remove a game, no matter if it is running or not
+    pub fn delete(&self, game_id: &str, user: &User) -> Result<Game, StopGameError> {
+        let mut data = self.data.lock().unwrap();
+
+        let Some(game) = data.games.get(game_id) else {
+            return Err(StopGameError {
+                http_status_code: 404,
+                message: "game with that id not found".into(),
+            });
+        };
+
+        if !game.players.iter().any(|p| p.id == user.id && p.creator) {
+            return Err(StopGameError {
+                http_status_code: 403,
+                message: "you are not the creator of this game".into(),
+            });
+        }
+
+        Ok(data.games.remove(game_id).unwrap())
+    }
+
     pub fn stop(&self, game_id: &str, user: Option<&User>) -> Result<Game, StopGameError> {
         let mut data = self.data.lock().unwrap();
 
@@ -486,6 +500,7 @@ impl GameService {
             }
 
             game.state = GameState::Open;
+            game.finished = true;
             game.last_scored = None;
             game.bingo = None;
             game.hits_remaining.clear();
@@ -1114,13 +1129,7 @@ impl GameService {
             game.start_tokens = settings.start_tokens.unwrap_or(game.start_tokens);
             game.goal = settings.goal.unwrap_or(game.goal);
 
-            if let Some(variant) = settings.variant
-                && variant != game.variant
-            {
-                game.variant = variant;
-                game.hit_duration = default_hit_duration(variant);
-            }
-
+            game.variant = settings.variant.unwrap_or(game.variant);
             game.hit_duration = settings.hit_duration.unwrap_or(game.hit_duration).max(1);
 
             Ok(game.clone())
@@ -1426,7 +1435,7 @@ mod tests {
         let game = service().add(&user("host"), GameMode::Public);
 
         assert_eq!(game.variant, GameVariant::Bingo);
-        assert_eq!(game.hit_duration, DEFAULT_BINGO_HIT_DURATION);
+        assert_eq!(game.hit_duration, 35);
     }
 
     #[test]
@@ -1450,6 +1459,31 @@ mod tests {
 
         assert!(games.update(&id, &host, &rename("GUEST")).is_err());
         assert!(games.update(&id, &guest, &rename("someone")).is_err());
+    }
+
+    #[test]
+    fn only_the_creator_can_delete_a_game() {
+        let games = service();
+        let (host, guest) = (user("host"), user("guest"));
+        let id = games.add(&host, GameMode::Public).id;
+        games.join(&id, &guest, None, None).unwrap();
+
+        assert_eq!(games.delete(&id, &guest).unwrap_err().http_status_code, 403);
+        assert_eq!(games.get_all(None).len(), 1);
+        assert_eq!(games.delete(&id, &host).unwrap().id, id);
+        assert!(games.get_all(None).is_empty());
+        assert_eq!(games.delete(&id, &host).unwrap_err().http_status_code, 404);
+    }
+
+    #[test]
+    fn stopped_games_are_finished() {
+        let games = service();
+        let host = user("host");
+        let id = games.add(&host, GameMode::Public).id;
+        assert!(!games.get(&id, None).unwrap().finished);
+
+        games.data.lock().unwrap().games.get_mut(&id).unwrap().state = GameState::Guessing;
+        assert!(games.stop(&id, None).unwrap().finished);
     }
 
     #[test]

@@ -142,16 +142,12 @@ export default function GameSettings({
                                             <Form.Select
                                                 value={variant}
                                                 disabled={!editable}
-                                                onChange={(e) => {
-                                                    const v = e.currentTarget
-                                                        .value as GameVariant
-                                                    setVariant(v)
-                                                    setHitDuration(
-                                                        v === GameVariant.Bingo
-                                                            ? 25
-                                                            : 20,
+                                                onChange={(e) =>
+                                                    setVariant(
+                                                        e.currentTarget
+                                                            .value as GameVariant,
                                                     )
-                                                }}
+                                                }
                                             >
                                                 <option
                                                     value={GameVariant.Bingo}

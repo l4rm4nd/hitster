@@ -10,7 +10,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import Button from "react-bootstrap/Button"
 import Form from "react-bootstrap/Form"
 import { useTranslation } from "react-i18next"
-import { BsGrid3X3GapFill, BsMusicNoteList } from "react-icons/bs"
+import { BsGrid3X3GapFill, BsMusicNoteList, BsTrash3Fill } from "react-icons/bs"
 import { Link, useLoaderData, useNavigate } from "react-router"
 import { useImmer } from "use-immer"
 import { useContext } from "../context"
@@ -23,8 +23,22 @@ import {
 } from "../events"
 import FA from "../focus-anchor"
 import { useModalShown } from "../hooks"
+import DeleteGameModal from "../modals/delete-game"
 import GameService from "../services/games.service"
-import { getSavedName, MAX_NAME_LENGTH, saveName } from "../utils"
+import {
+    getErrorMessage,
+    getSavedName,
+    MAX_NAME_LENGTH,
+    saveName,
+} from "../utils"
+
+/** what to show about the state of a game */
+function getStatus(game: Game) {
+    if (game.state !== GameState.Open)
+        return { label: "running", color: "text-bg-warning" }
+    if (game.finished) return { label: "finished", color: "text-bg-secondary" }
+    return { label: "open", color: "text-bg-success" }
+}
 
 const VARIANTS = [
     {
@@ -73,7 +87,17 @@ export default function Lobby() {
     const { t } = useTranslation()
     const modalShown = useModalShown()
     const [games, setGames] = useImmer<Game[] | undefined>(undefined)
-    const events = useRef<EventSource[]>([])
+    const events = useRef(new Map<string, EventSource>())
+    const [gameToDelete, setGameToDelete] = useState<string | null>(null)
+
+    const removeGame = useCallback(
+        (id: string) => {
+            events.current.get(id)?.close()
+            events.current.delete(id)
+            setGames((g) => g?.filter((gg) => gg.id !== id))
+        },
+        [setGames],
+    )
 
     const createGame = useCallback(
         async (mode: GameMode) => {
@@ -91,7 +115,7 @@ export default function Lobby() {
     )
 
     const createEventSource = useCallback(
-        (id: string): EventSource => {
+        (id: string) => {
             const es = new EventSource(`/api/games/${id}/events`)
 
             es.addEventListener("join", (e) => {
@@ -117,13 +141,21 @@ export default function Lobby() {
                 })
             })
 
-            es.addEventListener("change_state", (e) => {
+            const handleState = (e: MessageEvent<string>) => {
                 const data = GameEvent.parse(JSON.parse(e.data))
                 setGames((g) => {
                     const ggg = g?.find((gg) => gg.id === id)
-                    if (ggg !== undefined) ggg.state = data.state!
+                    if (ggg === undefined || data.state === undefined) return
+                    // also sent if somebody leaves a game that is not running
+                    if (data.state !== GameState.Open) ggg.finished = false
+                    else if (ggg.state !== GameState.Open) ggg.finished = true
+                    ggg.state = data.state
                 })
-            })
+            }
+
+            es.addEventListener("change_state", handleState)
+            es.addEventListener("bingo", handleState)
+            es.addEventListener("delete", () => removeGame(id))
 
             es.addEventListener("rename", (e) => {
                 const data = GameEvent.parse(JSON.parse(e.data))
@@ -148,9 +180,9 @@ export default function Lobby() {
                         creator.name = data.settings.creator_name
                 })
             })
-            return es
+            events.current.set(id, es)
         },
-        [setGames],
+        [removeGame, setGames],
     )
 
     useEffect(() => {
@@ -183,26 +215,20 @@ export default function Lobby() {
 
         if (!games) {
             setGames(loadedGames)
-            events.current = loadedGames.map((g) => createEventSource(g.id))
+            loadedGames.forEach((g) => createEventSource(g.id))
         }
 
         const unsubscribeGameCreated = EventManager.subscribe(
             Events.gameCreated,
             (e: GameCreatedData) => {
                 setGames([...games!, e.game])
-                events.current.push(createEventSource(e.game.id))
+                createEventSource(e.game.id)
             },
         )
 
         const unsubscribeGameRemoved = EventManager.subscribe(
             Events.gameRemoved,
-            (e: GameRemovedData) => {
-                const idx = games!.findIndex((g) => g.id === e.game)
-                if (idx === -1) return
-                setGames(games!.filter((_, i) => i !== idx))
-                events.current[idx].close()
-                events.current.splice(idx, 1)
-            },
+            (e: GameRemovedData) => removeGame(e.game),
         )
 
         return () => {
@@ -220,11 +246,15 @@ export default function Lobby() {
         games,
         events,
         createEventSource,
+        removeGame,
     ])
 
     useEffect(() => {
+        const sources = events.current
+
         return () => {
-            events.current.forEach((es) => es.close())
+            sources.forEach((es) => es.close())
+            sources.clear()
         }
     }, [events])
 
@@ -355,17 +385,23 @@ export default function Lobby() {
                                         </small>
                                     </span>
                                     <span
-                                        className={
-                                            game.state === GameState.Open
-                                                ? "badge text-bg-success"
-                                                : "badge text-bg-secondary"
-                                        }
+                                        className={`badge ${getStatus(game).color}`}
                                     >
-                                        {game.state === GameState.Open
-                                            ? t("open")
-                                            : t("running")}
+                                        {t(getStatus(game).label)}
                                     </span>
                                 </Link>
+                                {game.players.some(
+                                    (p) => p.creator && p.id === user?.id,
+                                ) ? (
+                                    <Button
+                                        variant="outline-danger"
+                                        aria-label={`${t("deleteGame")}: ${game.id}`}
+                                        title={t("deleteGame")}
+                                        onClick={() => setGameToDelete(game.id)}
+                                    >
+                                        <BsTrash3Fill aria-hidden={true} />
+                                    </Button>
+                                ) : null}
                             </li>
                         ))}
                     </ul>
@@ -373,6 +409,20 @@ export default function Lobby() {
                     <p className="text-body-secondary mb-0">{t("noGames")}</p>
                 )}
             </section>
+            {gameToDelete !== null ? (
+                <DeleteGameModal
+                    onHide={async (yes) => {
+                        setGameToDelete(null)
+                        if (!yes) return
+                        try {
+                            await gameService.delete(gameToDelete)
+                            removeGame(gameToDelete)
+                        } catch (e) {
+                            showError(getErrorMessage(e))
+                        }
+                    }}
+                />
+            ) : null}
         </>
     )
 }

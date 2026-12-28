@@ -19,6 +19,7 @@ import {
     BsPencilFill,
     BsPersonPlusFill,
     BsShareFill,
+    BsTrash3Fill,
 } from "react-icons/bs"
 import { Link, useLoaderData, useNavigate } from "react-router"
 import { titleCase } from "title-case"
@@ -50,6 +51,7 @@ import {
 } from "../events"
 import FA from "../focus-anchor"
 import { useModalShown } from "../hooks"
+import DeleteGameModal from "../modals/delete-game"
 import ReportHitIssueModal from "../modals/report-hit-issue"
 import GameService from "../services/games.service"
 import {
@@ -96,6 +98,7 @@ export default function Game() {
     const [showSettings, setShowSettings] = useImmer<boolean>(false)
     const [showAddPlayer, setShowAddPlayer] = useImmer(false)
     const [showRename, setShowRename] = useState(false)
+    const [showDelete, setShowDelete] = useState(false)
     const [name, setName] = useState(getSavedName)
     const [showReportIssueModal, setShowReportIssueModal] = useImmer(false)
     const navigate = useNavigate()
@@ -195,13 +198,24 @@ export default function Game() {
         const eventSource = new EventSource(`/api/games/${game.id}/events`)
         let connected = false
 
+        const handleDeleted = () => {
+            EventManager.publish(Events.notification, {
+                text: t("gameDeleted"),
+            } satisfies NotificationData)
+            navigate("/")
+        }
+
         // Phones suspend pages as soon as the screen turns off, and thus miss events
         const resync = async () => {
-            const current = await gameService
-                .get(game.id)
-                .catch(() => undefined)
+            // null if the server cannot be reached right now
+            const current = await gameService.get(game.id).catch(() => null)
 
-            if (current === undefined) return
+            if (current === null) return
+            if (current === undefined) {
+                // local games are also hidden if the session needs to be refreshed
+                if (game.mode !== GameMode.Local) handleDeleted()
+                return
+            }
 
             setGame(current)
             setTiming((timing) =>
@@ -327,6 +341,8 @@ export default function Game() {
                 g.players.push((ge.players as Player[])[0])
             })
         })
+
+        eventSource.addEventListener("delete", handleDeleted)
 
         eventSource.addEventListener("rename", (e) => {
             const renamed = GameEvent.parse(JSON.parse(e.data)).players?.[0]
@@ -657,6 +673,14 @@ export default function Game() {
                         {t("leaveGame")}
                     </Button>
                 ) : null}
+                {me?.creator && !isRunning ? (
+                    <Button
+                        variant="outline-danger"
+                        onClick={() => setShowDelete(true)}
+                    >
+                        <BsTrash3Fill aria-hidden={true} /> {t("deleteGame")}
+                    </Button>
+                ) : null}
             </div>
             <GameSettings
                 show={showSettings}
@@ -664,6 +688,19 @@ export default function Game() {
                 editable={!isRunning && me?.creator === true}
                 onHide={() => setShowSettings(false)}
             />
+            {showDelete ? (
+                <DeleteGameModal
+                    onHide={async (yes) => {
+                        setShowDelete(false)
+                        if (!yes) return
+                        try {
+                            await gameService.delete(game.id)
+                        } catch (e) {
+                            showError(getErrorMessage(e))
+                        }
+                    }}
+                />
+            ) : null}
             {showRename && me !== undefined ? (
                 <RenamePlayerScreen
                     gameId={game.id}

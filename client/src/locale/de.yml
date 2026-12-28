@@ -88,6 +88,8 @@ custom: Benutzerdefiniert
 dark: Dunkel
 delete: Löschen
 deleteAccount: Benutzerkonto löschen
+deleteGame: Spiel löschen
+deleteGameQuestion: Möchtest du das Spiel wirklich löschen? Alle Spieler werden daraus entfernt.
 deleteHit: Hit löschen
 deleteHitQuestion: Möchtest du den Hit wirklich löschen?
 deleteIssue: Problem löschen
@@ -134,10 +136,12 @@ featuresList: >
     automatisch deinem verwendeten Gerät an</0>
 filtered: Gefiltert
 finalScore: "Hier sind die finalen Ergebnisse:"
+finished: Beendet
 first: Erste
 game: Spiel
 gameActions: "Spielaktionen:"
 gameAlreadyRunning: Das Spiel läuft bereits
+gameDeleted: Das Spiel wurde gelöscht.
 gameEnded: Das Spiel ist vorbei!
 gameId: Spiel ID
 gameLobby: Spielelobby
@@ -234,7 +238,7 @@ manualBasic: >
 
     <ol>
         <li>Zu Beginn des Spiels erhält jeder Spieler einen zufällig ausgewählten Hit, der für alle sichtbar ist. Jeder Hit enthält den Namen des Liedes, die Künstler und das Veröffentlichungsjahr. Zu einigen Hits gibt es auch noch zusätzliche Fakten, wie z. B. einen Film oder eine Serie, mit dem oder der das Lied in Verbindung gebracht wird.</li>
-        <li>Jede Runde beginnt damit, dass ein zufälliger Hit gezogen wird, ohne dass jemand die dazugehörigen Informationen sehen kann. Alle Spieler hören den Song 20 Sekunden lang. Bist du der Spieler, der gerade an der Reihe ist, gilt es zu erraten, ob der gerade gespielte Song vor oder nach deinem ersten Hit veröffentlicht wurde. Liegst du mit deiner Vermutung des Veröffentlichungsjahres richtig, wird dieser Hit am Ende der Runde zu deiner Sammlung hinzugefügt, nachdem dessen Details aufgedeckt wurden. Die Hits in deiner Sammlung sind, wie auf einer Zeitleiste, die aus den Veröffentlichungsjahren der Songs besteht, immer in chronologischer Reihenfolge angeordnet. Je mehr Songs du sammelst, desto kürzer werden die Abstände zwischen den einzelnen Hits, was bedeutet, dass du bei jedem weiteren Rateversuch präziser sein musst als beim letzten Mal.</li>
+        <li>Jede Runde beginnt damit, dass ein zufälliger Hit gezogen wird, ohne dass jemand die dazugehörigen Informationen sehen kann. Alle Spieler hören den Song 35 Sekunden lang. Bist du der Spieler, der gerade an der Reihe ist, gilt es zu erraten, ob der gerade gespielte Song vor oder nach deinem ersten Hit veröffentlicht wurde. Liegst du mit deiner Vermutung des Veröffentlichungsjahres richtig, wird dieser Hit am Ende der Runde zu deiner Sammlung hinzugefügt, nachdem dessen Details aufgedeckt wurden. Die Hits in deiner Sammlung sind, wie auf einer Zeitleiste, die aus den Veröffentlichungsjahren der Songs besteht, immer in chronologischer Reihenfolge angeordnet. Je mehr Songs du sammelst, desto kürzer werden die Abstände zwischen den einzelnen Hits, was bedeutet, dass du bei jedem weiteren Rateversuch präziser sein musst als beim letzten Mal.</li>
         <li>Wenn du an der Reihe bist, kannst du dir einen Chip verdienen, wenn du zwei zusätzliche Fakten zum gerade gespielten Song nennst. Das können zum Beispiel der Titel, die Künstler, eine Serie, ein Film oder etwas anderes sein, wodurch der Song bekannt ist. Du verdienst dir einen Chip, wenn du zwei richtige Fakten genannt hast. Der Mitspieler, der nach dir an der Reihe ist, überprüft die Richtigkeit dieser Details und gibt dir einen Chip, falls beide richtig sind, oder eben nicht, wenn mindestens einer der beiden falsch ist. Die Chips können in den folgenden Runden benutzt werden, um bei Rateversuchen von anderen Spielern eine gegenteilige Meinung zu äußern oder Songs zu überspringen, die du nicht kennst.</li>
         <li>Nachdem du deine Vermutung zum Erscheinungsjahr abgegeben hast, können deine Mitspieler dir entweder zustimmen oder, wenn ein Mitspieler anderer Meinung ist, einen Chip benutzen, um eine andere Vermutung abzugeben. Sei dabei aber schnell, denn der erste Spieler, der seine Vermutung richtig abgibt, gewinnt den Hit.</li>
         <li>Am Ende jeder Runde wird das Geheimnis um den Song gelüftet. Der Spieler, der richtig geraten hat, fügt den Hit zu seiner Zeitleiste hinzu. Der aktuelle Spieler hat dabei immer Vorrang. Kleines Beispiel: Du bist an der Reihe und vermutest, dass der Hit vor 1988 veröffentlicht wurde, ein Mitspieler denkt eher, dass er nach 1988 veröffentlicht wurde. Bei der Auflösung stellt sich heraus, dass der Hit genau 1988 veröffentlicht wurde. Weil du an der Reihe bist, gewinnst du den Hit.</li>
