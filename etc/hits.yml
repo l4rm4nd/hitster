@@ -79,6 +79,16 @@ hits:
   id: d7ff2547-9e5c-4889-ad13-98c7aec9f9a3
   yt_id: XVW5qA7QLmw
   last_modified: '2025-07-24T09:31:10.2064927Z'
+- artist: '01099, Ski Aggu'
+  title: Anders
+  belongs_to: ''
+  year: 2023
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: 'f358b9c5-a5ff-408b-9adb-9960cf2b8a8b'
+  yt_id: '27GVQlEWXA4'
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: '2 Be 3'
   title: Partir un jour
   belongs_to: ''
@@ -380,11 +390,12 @@ hits:
   belongs_to: ''
   year: 2016
   packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
   - '5a074ca6-d370-41bb-8926-893a8fadb9cf'
   playback_offset: 0
   id: c5d6cb40-02f7-41c6-bd14-54eec55a9516
   yt_id: wjXUBG15eZ8
-  last_modified: '2025-07-24T09:31:09.7153976Z'
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: '360 Gradi'
   title: Sandra
   belongs_to: ''
@@ -703,6 +714,16 @@ hits:
   id: '5d7ecd0e-6fc7-411a-a949-c2bfcddc8e30'
   yt_id: _f2dyHGwlfs
   last_modified: '2025-07-24T09:31:10.4252348Z'
+- artist: Ado Kojo, Shirin David
+  title: Du liebst mich nicht
+  belongs_to: ''
+  year: 2015
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '67ebde8d-9f40-4f86-a5bf-33df2c184f4b'
+  yt_id: kSqoTvZtiVw
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: Adéla
   title: Ain't in LA
   belongs_to: ''
@@ -743,26 +764,38 @@ hits:
   id: '4935105a-2fd5-46d6-bc4b-53879a421e5e'
   yt_id: HHNUdLoRGYc
   last_modified: '2026-12-28T19:09:52.844Z'
+- artist: AK Ausserkontrolle, Bonez MC
+  title: In meinem Benz
+  belongs_to: ''
+  year: 2020
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: 'a98ce81c-cb39-40b0-9806-2e1e1b1495a3'
+  yt_id: VSTExzF4I34
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: AK Ausserkontrolle, Pashanim, Selim61
   title: Prada Sport
   belongs_to: ''
   year: 2026
   packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
   - '88cea0ab-31b9-451e-80c8-d95dda151cb5'
   playback_offset: 0
   id: 'a9457fea-44a3-4e29-8fd4-e62795341a29'
   yt_id: jwuB-kgHxo0
-  last_modified: '2026-12-28T19:09:52.844Z'
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: AK Ausserkontrolle, Shirin David
   title: LDNB
   belongs_to: ''
   year: 2026
   packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
   - '88cea0ab-31b9-451e-80c8-d95dda151cb5'
   playback_offset: 0
   id: '943fcd06-a670-49a4-9e3c-f64b1d4c85b0'
   yt_id: eMZ9IHyvwJM
-  last_modified: '2026-12-28T19:09:52.844Z'
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: Alex Warren
   title: Ordinary
   belongs_to: ''
@@ -803,6 +836,16 @@ hits:
   id: fd438d24-1161-43f3-8d2c-ea0d34563b96
   yt_id: w6DukrYK5wQ
   last_modified: '2025-08-23T23:20:17.3414384Z'
+- artist: Amo, Aymen
+  title: Love All Night
+  belongs_to: ''
+  year: 2025
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '3a46621d-6039-469c-b602-fa2d4095d523'
+  yt_id: '6eYhNr53k4o'
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: ANNA
   title: Bando
   belongs_to: ''
@@ -833,6 +876,66 @@ hits:
   id: c67a2a34-1fee-4b04-b4c3-529505cd8755
   yt_id: ZINIBRY4f0c
   last_modified: '2025-07-24T09:31:11.4429692Z'
+- artist: Apache 207
+  title: Wieso tust du dir das an?
+  belongs_to: ''
+  year: 2019
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '949eb11d-89c3-4976-99da-123b4e433a7f'
+  yt_id: vmj2Ab1GknA
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Apache 207
+  title: '200 km/h'
+  belongs_to: ''
+  year: 2019
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: 'c6b4c661-dddc-4960-98e0-51c40690900d'
+  yt_id: '6OYI6yaloNs'
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Apache 207
+  title: Bläulich
+  belongs_to: ''
+  year: 2020
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 10
+  id: 'd4f10c5d-8c4b-4672-8c16-a2c7b3f57069'
+  yt_id: dEraG4YhtFc
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Apache 207
+  title: Fame
+  belongs_to: ''
+  year: 2020
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '8cb7151b-598d-41d9-bcf6-280cd0c270e5'
+  yt_id: ltVQ_b7rYLI
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Apache 207
+  title: Breaking Your Heart
+  belongs_to: ''
+  year: 2023
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 28
+  id: '6e6fecb1-ca1b-4110-8244-09b87ca64df8'
+  yt_id: jkNmgHcWIUU
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Apache 207
+  title: Miami
+  belongs_to: ''
+  year: 2024
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 68
+  id: 'ae4e3929-3100-4371-a4a4-4a2391d981f7'
+  yt_id: luGqVdsCsQk
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: APO Hiking Society
   title: Panalangin
   belongs_to: ''
@@ -4212,11 +4315,12 @@ hits:
   belongs_to: ''
   year: 2019
   packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
   - '5a074ca6-d370-41bb-8926-893a8fadb9cf'
   playback_offset: 0
   id: '62aea3fc-b9d8-431d-89e1-51343bd343bb'
   yt_id: a16qesvG4Ds
-  last_modified: '2025-07-24T09:31:09.7216794Z'
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: Apache Indian
   title: Boom Shack-A-Lak
   belongs_to: ''
@@ -5349,6 +5453,46 @@ hits:
   id: '1fbe7529-339c-4928-ac7f-18492607123d'
   yt_id: tsAOrr254pM
   last_modified: '2026-12-28T19:09:52.844Z'
+- artist: Ayliva, Apache 207
+  title: Wunder
+  belongs_to: ''
+  year: 2024
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 118
+  id: 'e4ddd2ea-4953-48f4-9d0c-d87bbe7d168c'
+  yt_id: Sf6DIUk5fhc
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Ayliva, Mero
+  title: Sie weiß
+  belongs_to: ''
+  year: 2023
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '5ae3dac3-de93-4364-af4b-53f6c58ca16a'
+  yt_id: '69rX_1z-p2g'
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Aymen, Sira
+  title: '30 Mal am Tag'
+  belongs_to: ''
+  year: 2025
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: 'a397bc9e-181b-47bb-9d9d-a606c8d09ef9'
+  yt_id: '901J4V2YWjk'
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Azad, Adel Tawil
+  title: Prison Break Anthem (Ich glaub an dich)
+  belongs_to: ''
+  year: 2007
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '063990d2-2ea4-4cf7-9b4a-4004ae15e69d'
+  yt_id: '77XuhK6a_po'
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: Azahriah, DESH
   title: Mind1
   belongs_to: ''
@@ -5483,6 +5627,26 @@ hits:
   id: '46e9b717-83da-4eb7-ae53-aa57d04b3f6f'
   yt_id: LySEJG2u_bM
   last_modified: '2025-07-24T09:31:10.9942906Z'
+- artist: Bausa
+  title: Mary
+  belongs_to: ''
+  year: 2019
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: 'd42b7a7f-998a-46fb-a2b2-2688acd59dac'
+  yt_id: Q-zerCEmdkA
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Bausa, Apache 207
+  title: Madonna
+  belongs_to: ''
+  year: 2021
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: 'c86d3512-fd8e-4035-a7f3-68a147598eb3'
+  yt_id: FdmE8XN7hhI
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: BBE
   title: '7 Days and 1 Week'
   belongs_to: ''
@@ -5513,6 +5677,16 @@ hits:
   id: 'f70591a8-a426-4942-8679-a29e2d997364'
   yt_id: FLDaac4_hMc
   last_modified: '2026-12-28T19:09:52.844Z'
+- artist: Beginner, Gzuz, Gentleman
+  title: Ahnma
+  belongs_to: ''
+  year: 2016
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '34e76d60-4e3d-4f47-8b75-ee8bbafac5a5'
+  yt_id: tI828DaW7dQ
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: BESS
   title: Ram pam pam
   belongs_to: ''
@@ -5636,6 +5810,26 @@ hits:
   id: '9d9aa9f2-ff23-457f-8df4-d5c4fabfe7fd'
   yt_id: jLLrKSnbwj4
   last_modified: '2025-07-24T09:31:10.3752934Z'
+- artist: Bonez MC
+  title: Roadrunner
+  belongs_to: ''
+  year: 2020
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '3e57c348-ddcc-4e67-9a44-ed7fcf29ae1d'
+  yt_id: p6p1iwJ7q7Q
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Bonez MC, Frauenarzt
+  title: Extasy
+  belongs_to: ''
+  year: 2021
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '8f93a933-b1ec-4042-84b0-d2342e707985'
+  yt_id: nmsJslOpDGE
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: Bonez MC, Gzuz
   title: Sprite
   belongs_to: ''
@@ -5646,6 +5840,66 @@ hits:
   id: '55bef1a9-c573-4e4b-bf3a-6bf10475675b'
   yt_id: UNa7YhMQSwk
   last_modified: '2026-12-28T19:09:52.844Z'
+- artist: Bonez MC, Gzuz
+  title: Millionär
+  belongs_to: ''
+  year: 2017
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: 'd3a0836b-1b41-4515-9eeb-32e56f96bb74'
+  yt_id: kcnbbH6Bn3I
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Bonez MC, RAF Camora
+  title: Palmen aus Plastik
+  belongs_to: ''
+  year: 2016
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '0f3b193d-5346-4278-9841-007fca24774a'
+  yt_id: MQzoUbEbDZA
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Bonez MC, RAF Camora
+  title: Palmen aus Gold
+  belongs_to: ''
+  year: 2016
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 24
+  id: '630c8729-236b-4079-8f2d-3f04e9188a5e'
+  yt_id: f3BD5Zm3cp0
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Bonez MC, RAF Camora
+  title: '500 PS'
+  belongs_to: ''
+  year: 2018
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 27
+  id: 'a74b09df-608c-4096-9a52-d993569a23fc'
+  yt_id: hLWGlq_2qbk
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Bonez MC, RAF Camora, Gzuz
+  title: Kokain
+  belongs_to: ''
+  year: 2018
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '5f400f19-a35b-4b33-8272-841a20aee127'
+  yt_id: Vl_CZEBXLWs
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Bonez MC, RAF Camora, Maxwell
+  title: Ohne mein Team
+  belongs_to: ''
+  year: 2016
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 17
+  id: '82c2d856-bd1a-495a-9037-aff9c9b2484a'
+  yt_id: '82NBsCOQoi4'
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: BRADIO
   title: Flyers
   belongs_to: Death Parade
@@ -5656,6 +5910,16 @@ hits:
   id: c64e6ee0-21be-4141-89ec-29a825d2c3dc
   yt_id: '9wh8FgsEtNQ'
   last_modified: '2025-07-24T09:31:09.6880349Z'
+- artist: Brothers Keepers
+  title: Adriano (Letzte Warnung)
+  belongs_to: ''
+  year: 2001
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: 'dbe63593-ae46-4a98-856b-5a28a7eab7c9'
+  yt_id: S87yJLr7SeQ
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: Bruno Mars
   title: I Just Might
   belongs_to: ''
@@ -5728,6 +5992,76 @@ hits:
   id: '900dd449-a3dd-4a78-a4b0-b5fcd893ecfc'
   yt_id: ljRky5jyOuk
   last_modified: '2025-07-24T09:31:09.6882091Z'
+- artist: Bushido
+  title: Alles verloren
+  belongs_to: ''
+  year: 2007
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: 'e2482288-ea7d-49da-bba6-c12d1ed636c9'
+  yt_id: kU_x44EhOSw
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Bushido
+  title: Ching Ching
+  belongs_to: ''
+  year: 2008
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: 'e27e9506-ac44-4028-b23c-80220445bd00'
+  yt_id: qrDSRx0iyms
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Bushido
+  title: Zeiten ändern dich
+  belongs_to: ''
+  year: 2010
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 20
+  id: '13b0c5eb-6226-4c86-8f7b-0e3111751c6d'
+  yt_id: GeHIhJFSHds
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Bushido
+  title: Alles wird gut
+  belongs_to: ''
+  year: 2010
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: 'e5e44c4f-e1b6-4ab0-81c6-b767bfa573a9'
+  yt_id: Sa5fqBVISmU
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Bushido, Karel Gott
+  title: Für immer jung
+  belongs_to: ''
+  year: 2008
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '12c00f25-2188-4274-955b-1ae47f000865'
+  yt_id: ueEW7c0veAc
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Bushido, Kay One
+  title: Fackeln im Wind
+  belongs_to: ''
+  year: 2010
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '9ac48de3-5ff8-45b4-bf78-d6723f6aebfb'
+  yt_id: J6rHeHsWsso
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Bushido, Samra, Capital Bra
+  title: Für euch alle
+  belongs_to: ''
+  year: 2018
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 41
+  id: 'bb1186ce-4d30-4ea8-b3cd-9795be297a62'
+  yt_id: jn0ZbGtQ7EA
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: BZN
   title: This Is Christmas Night
   belongs_to: ''
@@ -6533,11 +6867,12 @@ hits:
   belongs_to: ''
   year: 2017
   packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
   - a8dcd937-8118-48af-94e1-f55a1e7557a2
   playback_offset: 5
   id: b76d68b6-2e50-4cf7-8e9e-764074ac8766
   yt_id: K5IULVTz2Mo
-  last_modified: '2025-07-24T09:31:10.5685806Z'
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: Baustelle
   title: Amanda Lear
   belongs_to: ''
@@ -10892,6 +11227,76 @@ hits:
   id: '0df3037a-75f3-44e3-ae41-45d59eb0c9c6'
   yt_id: FbFhtaBJkhM
   last_modified: '2025-07-24T09:31:10.1059029Z'
+- artist: Capital Bra
+  title: '5 Songs in einer Nacht'
+  belongs_to: ''
+  year: 2018
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 9
+  id: '5d53edd6-0a41-482c-9802-3247928d8296'
+  yt_id: mtgPRDRBGdk
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Capital Bra
+  title: Berlin lebt
+  belongs_to: ''
+  year: 2018
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: 'c0d472e1-ca51-4507-8df3-b225140056d7'
+  yt_id: '3hHWQMVkFck'
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Capital Bra
+  title: Benzema
+  belongs_to: ''
+  year: 2018
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '43ce33e1-fb18-40cc-bec9-69587a5cddbc'
+  yt_id: yKbOTx4WVMs
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Capital Bra
+  title: Cherry Lady
+  belongs_to: ''
+  year: 2019
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: 'b4517dac-64f2-4f21-b185-3c50896c8e4d'
+  yt_id: V9Y-BM-I_x0
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Capital Bra
+  title: Prinzessa
+  belongs_to: ''
+  year: 2019
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 52
+  id: '182d02ea-e21a-4060-a940-bfaa4ee2a4ea'
+  yt_id: dGAvsR31wQw
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Capital Bra, Clueso, KC Rebell
+  title: Andere Welt
+  belongs_to: ''
+  year: 2020
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '4e0f7693-fd53-4354-98c9-98eb295ba738'
+  yt_id: nWq0Uz05fc8
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Capital Bra, Juju
+  title: Melodien
+  belongs_to: ''
+  year: 2018
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '70846d02-9d3d-4fe4-acc5-7aa1a365912c'
+  yt_id: ZMcRBw1REWM
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: Capital Bra, Samra
   title: Ghetto Superstars
   belongs_to: ''
@@ -10902,6 +11307,46 @@ hits:
   id: '21292cc7-cef4-4183-a97b-8fcb3b21377f'
   yt_id: f1V2bqM4sY4
   last_modified: '2026-12-28T19:09:52.844Z'
+- artist: Capital Bra, Samra
+  title: Tilidin
+  belongs_to: ''
+  year: 2019
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 9
+  id: 'd31431ed-bcf6-450d-b267-9b22d19f5bce'
+  yt_id: bY6059rr7BU
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Capital Bra, Samra
+  title: Wieder Lila
+  belongs_to: ''
+  year: 2019
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '9d648840-47d1-4a01-abe8-7637a5a25c19'
+  yt_id: dn9g1v4Sht0
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Capital Bra, Samra, Lea
+  title: '110'
+  belongs_to: ''
+  year: 2019
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '52913f33-23d1-4118-b3d8-552298952c99'
+  yt_id: NBng4LzNMwg
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Capital Bra, Ufo361
+  title: Neymar
+  belongs_to: ''
+  year: 2018
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: 'c2323b7b-6b11-420e-8958-dc5b2f9d840e'
+  yt_id: csA3Ie-VIbs
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: CC Cowboys
   title: Nå kommer jeg og tar deg
   belongs_to: ''
@@ -11061,11 +11506,82 @@ hits:
   belongs_to: ''
   year: 2013
   packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
   - a8dcd937-8118-48af-94e1-f55a1e7557a2
   playback_offset: 0
   id: '9c5781fe-6dbd-4b05-bae6-cbe056846cdc'
   yt_id: dyJcxMVJ0go
-  last_modified: '2025-07-24T09:31:10.5742826Z'
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Cro
+  title: Easy
+  belongs_to: ''
+  year: 2012
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '669c898b-ffec-4afd-b388-179983e6d0eb'
+  yt_id: '4wOoLLDXbDY'
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Cro
+  title: Du
+  belongs_to: ''
+  year: 2012
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: 'a25421af-2ba5-4057-b2e8-d22eba2523db'
+  yt_id: ZV4fONSDFUQ
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Cro
+  title: Traum
+  belongs_to: ''
+  year: 2014
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 20
+  id: '17988eb4-ca8d-4378-99dc-e97c0c6fd7b3'
+  yt_id: '8WQMBv2deYQ'
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Cro
+  title: Bad Chick
+  belongs_to: ''
+  year: 2014
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: 'ca1d094f-7cd9-4576-99e3-b0fcf3c036d2'
+  yt_id: PySC3RGhZJU
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Cro
+  title: Bye Bye
+  belongs_to: ''
+  year: 2015
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '257f5f65-f09e-4eac-a4ce-d572ab30315c'
+  yt_id: n8B8aDFehzw
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Culcha Candela
+  title: Ey DJ
+  belongs_to: ''
+  year: 2007
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: 'e2f76ed5-f1db-463b-949d-5e2e3b01ee3c'
+  yt_id: S-Cs8mSD4xA
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Curse, Silbermond
+  title: Bis zum Schluss
+  belongs_to: ''
+  year: 2008
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '9fb1ae1e-bf19-4b9a-b427-daada34d9fdb'
+  yt_id: dU4LbD1nQws
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: CYRIL
   title: Stumblin' In
   belongs_to: ''
@@ -11398,21 +11914,23 @@ hits:
   belongs_to: ''
   year: 2020
   packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
   - a8dcd937-8118-48af-94e1-f55a1e7557a2
   playback_offset: 10
   id: f64d1d92-3c0d-4efa-99b7-f58baba905f8
   yt_id: '-aq2xZisfVY'
-  last_modified: '2025-07-24T09:31:10.5723252Z'
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: Capital Bra
   title: One Night Stand
   belongs_to: ''
   year: 2018
   packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
   - a8dcd937-8118-48af-94e1-f55a1e7557a2
   playback_offset: 16
   id: c550bcfa-cede-49b1-aa5a-0453354f2cea
   yt_id: P-_iVRTAFQ8
-  last_modified: '2025-07-24T09:31:10.5721445Z'
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: Capital Cities
   title: Safe And Sound
   belongs_to: ''
@@ -12069,11 +12587,12 @@ hits:
   belongs_to: ''
   year: 2013
   packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
   - '5a074ca6-d370-41bb-8926-893a8fadb9cf'
   playback_offset: 110
   id: '383de324-f22d-45bc-aa7b-af05590f29be'
   yt_id: '9kBSIQv43js'
-  last_modified: '2025-07-24T09:31:09.7379585Z'
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: Cass Elliot
   title: Make Your Own Kind Of Music
   belongs_to: ''
@@ -14921,11 +15440,12 @@ hits:
   belongs_to: ''
   year: 2012
   packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
   - '77188b9b-bce1-4e80-9b43-07565a205700'
   playback_offset: 0
   id: bb8e6369-4b6d-42af-8157-4b6375e23cb0
   yt_id: vG8-WbaguMI
-  last_modified: '2025-07-24T09:31:10.2980831Z'
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: Crowded House
   title: Don't Dream It's Over
   belongs_to: ''
@@ -15045,21 +15565,23 @@ hits:
   belongs_to: ''
   year: 2007
   packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
   - a8dcd937-8118-48af-94e1-f55a1e7557a2
   playback_offset: 12
   id: '99dc8d67-3fc0-46bd-94e4-3b6512663380'
   yt_id: CX01x81SmWQ
-  last_modified: '2025-07-24T09:31:10.5746351Z'
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: Culcha Candela
   title: Monsta
   belongs_to: ''
   year: 2009
   packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
   - '5a074ca6-d370-41bb-8926-893a8fadb9cf'
   playback_offset: 14
   id: '5ee319aa-9e92-41a0-a199-849625eda4a2'
   yt_id: IykE0YyVR34
-  last_modified: '2025-07-24T09:31:09.7402815Z'
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: Culture Beat
   title: Anything
   belongs_to: ''
@@ -15494,11 +16016,12 @@ hits:
   belongs_to: ''
   year: 2026
   packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
   - '88cea0ab-31b9-451e-80c8-d95dda151cb5'
   playback_offset: 0
   id: '57621b3d-a3a6-4024-b1af-6c671e94d329'
   yt_id: _LOY7_kSwQM
-  last_modified: '2026-12-28T19:09:52.844Z'
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: Dave, Tems
   title: Raindance
   belongs_to: ''
@@ -15509,6 +16032,56 @@ hits:
   id: '6e309d3e-b5ca-4fce-83c1-4e23d698a6b3'
   yt_id: SOJpE1KMUbo
   last_modified: '2026-12-28T19:09:52.844Z'
+- artist: Die 3. Generation
+  title: Leb!
+  belongs_to: ''
+  year: 2000
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '5a6bc6de-fb7f-4585-bd64-f2e6559cccf8'
+  yt_id: '79OQv5Gqv-o'
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Die Fantastischen Vier
+  title: Troy
+  belongs_to: ''
+  year: 2004
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: 'a595cb52-a027-4834-b573-a364da00b763'
+  yt_id: vNbT1Es6JrQ
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Die Fantastischen Vier
+  title: Gebt uns ruhig die Schuld (den Rest könnt ihr behalten)
+  belongs_to: ''
+  year: 2010
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '23b83348-5cec-4f2b-bd43-1fd4e179da05'
+  yt_id: Sbdf7fbvlGE
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Die Fantastischen Vier, Clueso
+  title: Zusammen
+  belongs_to: ''
+  year: 2018
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '03351cfb-6429-46f0-8ca9-9c247cdfa7b6'
+  yt_id: GIcwaE-ODfE
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Die Firma
+  title: Die Eine 2005
+  belongs_to: ''
+  year: 2005
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: 'a1b93f3a-3379-475f-a989-146d5f1e8f75'
+  yt_id: HR00F3VnlcE
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: Die Toten Hosen
   title: Was ist mit uns los
   belongs_to: ''
@@ -15809,6 +16382,36 @@ hits:
   id: '411ca0a8-68e1-497e-be34-76636ea41488'
   yt_id: Ur7NFNZ6iu4
   last_modified: '2025-07-24T09:31:11.2808887Z'
+- artist: DJ Tomekk, Fler, G-Hot
+  title: Jump, Jump (DJ Tomekk kommt)
+  belongs_to: ''
+  year: 2005
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: 'cdbee8d6-ac3c-4c1a-acd8-6e6c7254d1f5'
+  yt_id: fMINkuabBcI
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: DJ Tomekk, Kurupt, Tatwaffe, G-Style
+  title: Ganxtaville Pt. III
+  belongs_to: ''
+  year: 2003
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '4818cc55-9bbc-49d3-aa4e-cd788ae9ca10'
+  yt_id: '9mZ_-OJZAzw'
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: DJ Tomekk, Lil' Kim, Trooper Da Don
+  title: Kimnotyze
+  belongs_to: ''
+  year: 2002
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: 'ef49dfbf-57c1-4801-b19f-6ff0644273e3'
+  yt_id: C4ZSeKTQR_E
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: DJ Zipfelmann
   title: Schlittenfahren in Tirol (Der Schlittensong)
   belongs_to: ''
@@ -15915,6 +16518,16 @@ hits:
   id: '18b83e40-fcef-499a-b0c3-7811e80eb5e1'
   yt_id: nb8CnIo_-_A
   last_modified: '2026-12-28T19:09:52.844Z'
+- artist: Domiziana
+  title: Ohne Benzin
+  belongs_to: ''
+  year: 2022
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '6eb311dc-ade6-4092-becd-f5b28bb4ba1c'
+  yt_id: eCIaMsjg31k
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: DR BRS, Berkes Olivér
   title: Évszakok
   belongs_to: ''
@@ -16712,11 +17325,12 @@ hits:
   belongs_to: ''
   year: 2020
   packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
   - '7c557823-64fc-4f3a-a651-d972d664824c'
   playback_offset: 10
   id: '5d877f84-36bb-422b-a095-2181fcd189be'
   yt_id: MFke_P7GMPw
-  last_modified: '2025-07-24T09:31:11.2796283Z'
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: Dargen D'Amico
   title: Dove Si Balla
   belongs_to: ''
@@ -16875,11 +17489,12 @@ hits:
   belongs_to: ''
   year: 2000
   packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
   - a8dcd937-8118-48af-94e1-f55a1e7557a2
   playback_offset: 10
   id: '83b3d1af-d3e6-44a2-8bcb-0504698f417f'
   yt_id: iEjiMf7QIyM
-  last_modified: '2025-07-24T09:31:10.5757075Z'
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: Das Lumpenpack
   title: Guacamole
   belongs_to: ''
@@ -17704,11 +18319,12 @@ hits:
   belongs_to: ''
   year: 2012
   packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
   - '5a074ca6-d370-41bb-8926-893a8fadb9cf'
   playback_offset: 0
   id: '7a7f848c-0ddf-4da0-8717-22d1c6adb25e'
   yt_id: iDatKz-s5A8
-  last_modified: '2025-07-24T09:31:09.7443971Z'
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: Del Shannon
   title: Runaway
   belongs_to: ''
@@ -18348,21 +18964,23 @@ hits:
   belongs_to: ''
   year: 2009
   packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
   - fbd95ece-80b3-4de1-b706-af079f47f00c
   playback_offset: 14
   id: '4c8b11bb-49fc-4342-ba86-25127752f7cc'
   yt_id: dkc14WdXFNI
-  last_modified: '2025-07-24T09:31:10.5162678Z'
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: Die Atzen
   title: Disco Pogo
   belongs_to: ''
   year: 2010
   packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
   - d7f1035f-bc45-4968-aede-7c5da3db3d64
   playback_offset: 3
   id: '9934f68e-1cfc-4f4b-8f4c-a219699b3c88'
   yt_id: FWsQQgbKkjc
-  last_modified: '2025-09-17T18:14:33.3601861Z'
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: Die B-migos
   title: In meiner Hose wohnt ein Iltis
   belongs_to: ''
@@ -20594,6 +21212,16 @@ hits:
   id: d9ccb430-244f-4929-aeb5-a9390281602a
   yt_id: XhcQup4bd0w
   last_modified: '2025-10-28T16:57:13.049933Z'
+- artist: Eko Fresh, G-Style
+  title: Ich bin jung und brauche das Geld
+  belongs_to: ''
+  year: 2003
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: 'c3ed2780-d9b4-4a82-b9a5-f54393ee5a80'
+  yt_id: '9nDMcDQi4A0'
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: EMEL, AL, Ta'tanga
   title: Sunshine
   belongs_to: ''
@@ -20634,6 +21262,16 @@ hits:
   id: ebe83604-1637-4d9d-8ac9-1bf6e9b046e9
   yt_id: '-IPjC7ogMm8'
   last_modified: '2025-07-24T09:31:11.4470292Z'
+- artist: Eno
+  title: Mercedes
+  belongs_to: ''
+  year: 2018
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '13b27160-77ef-4056-8fe5-ed65d1d00500'
+  yt_id: vBvOWMfDCZw
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: EVERGLOW
   title: DUN DUN
   belongs_to: ''
@@ -23256,6 +23894,46 @@ hits:
   id: '7bf4fa76-7ffd-4351-af68-41c9accb84eb'
   yt_id: oZaDX7cgJEo
   last_modified: '2025-07-24T09:31:10.3854618Z'
+- artist: Ferris MC
+  title: Zur Erinnerung
+  belongs_to: ''
+  year: 2003
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: 'e7257607-23ab-4cf5-969d-8b187c2bc2f2'
+  yt_id: EhGigQBTiM0
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Fettes Brot
+  title: Schwule Mädchen
+  belongs_to: ''
+  year: 2001
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 34
+  id: '7827e1c0-f449-48a6-b44e-ad89082edc13'
+  yt_id: q6m-0IjONkM
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Fettes Brot, Modeselektor
+  title: Bettina, zieh dir bitte etwas an
+  belongs_to: ''
+  year: 2008
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 20
+  id: '476adbbe-8cc3-4337-b2be-163ff1bf271e'
+  yt_id: nDlC8k1SOAs
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Fettes Brot, Pascal Finkenauer
+  title: An Tagen wie diesen
+  belongs_to: ''
+  year: 2005
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '81888e96-5bf3-4717-87cf-85895893130a'
+  yt_id: fbChSuSQIo4
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: FIFTY FIFTY
   title: Cupid (Twin Version)
   belongs_to: ''
@@ -23266,6 +23944,16 @@ hits:
   id: '570cff3b-4b8a-4116-a3fa-cea2cd988899'
   yt_id: '5Q1a9oQhkyU'
   last_modified: '2025-07-24T09:31:11.4482741Z'
+- artist: Fler
+  title: NDW 2005
+  belongs_to: ''
+  year: 2005
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: 'f608fb04-8424-4853-9d6e-a677f8f381a6'
+  yt_id: oj9dgGDmCUo
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: FLOW
   title: COLORS
   belongs_to: Code Geass
@@ -23296,6 +23984,16 @@ hits:
   id: a399f6e0-739a-494e-a1e6-2380012d9d32
   yt_id: qpi9YXaChHI
   last_modified: '2025-07-24T09:31:09.6896858Z'
+- artist: Fourty, Bausa
+  title: Vempa
+  belongs_to: ''
+  year: 2024
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '2eb77e57-48a6-43bb-ae56-a51e3a4b65d0'
+  yt_id: hX33meIvPEw
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: FUNKIST
   title: Snow Fairy
   belongs_to: Fairy Tail
@@ -24027,11 +24725,12 @@ hits:
   belongs_to: ''
   year: 2005
   packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
   - '77188b9b-bce1-4e80-9b43-07565a205700'
   playback_offset: 0
   id: b9b5b5a4-2113-4e4b-94d1-94542f02980b
   yt_id: qURXrPdx9WQ
-  last_modified: '2025-07-24T09:31:10.3059813Z'
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: Fettes Brot
   title: Jein
   belongs_to: ''
@@ -28861,6 +29560,16 @@ hits:
   id: '450cf239-05aa-434b-b354-6fe6d632fb4e'
   yt_id: KyDov-QJFGE
   last_modified: '2025-07-24T09:31:10.1238509Z'
+- artist: Gzuz
+  title: Späti
+  belongs_to: ''
+  year: 2021
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '83071ed6-9f23-4737-bd95-d5dadd645cf5'
+  yt_id: '18KfSl-z8ok'
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: Gérard Blanc
   title: Du soleil dans la nuit
   belongs_to: ''
@@ -28932,6 +29641,16 @@ hits:
   id: '1430c5c0-8788-4b8a-9628-23a5e514c0c5'
   yt_id: W1k8M1Cq_pE
   last_modified: '2025-07-24T09:31:09.6769271Z'
+- artist: Haftbefehl, Bazzazian
+  title: '069'
+  belongs_to: ''
+  year: 2015
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: 'dae381ac-1d85-456b-8d4f-86fbce6b6626'
+  yt_id: P3fM1J2-CrY
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: Harry Styles
   title: American Girls
   belongs_to: ''
@@ -29104,11 +29823,12 @@ hits:
   belongs_to: ''
   year: 2013
   packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
   - '5a074ca6-d370-41bb-8926-893a8fadb9cf'
   playback_offset: 25
   id: '2893dd0e-fc4e-411c-b5ab-2b2fe6ae8d5d'
   yt_id: wLC0D41eVgo
-  last_modified: '2025-07-24T09:31:09.7717474Z'
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: Haim Saban, Shuki Levy
   title: Cities of Gold
   belongs_to: The Mysterious Cities Of Gold
@@ -30924,6 +31644,16 @@ hits:
   id: '90412947-c357-42e3-bfba-72441ced13a2'
   yt_id: XfM7ekcelpE
   last_modified: '2025-07-24T09:31:10.455Z'
+- artist: Ion Miles, SiraOne, BHZ
+  title: Powerade
+  belongs_to: ''
+  year: 2022
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '5e22a18d-7999-4598-9404-7c0dc9b578e4'
+  yt_id: qGa55hcM5kY
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: ISAAK
   title: Always on the run
   belongs_to: ''
@@ -32157,6 +32887,16 @@ hits:
   id: '67ee86e8-65cc-4248-ae24-e29b403a01fe'
   yt_id: G_FNGJeAWlk
   last_modified: '2026-12-28T19:09:52.844Z'
+- artist: Jan Delay
+  title: St. Pauli
+  belongs_to: ''
+  year: 2014
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '2ebd7fd2-a289-437a-a8f0-9fed7d49738f'
+  yt_id: pl_kzW2k3ds
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: JAY-Z, Linkin Park
   title: Numb / Encore
   belongs_to: ''
@@ -32204,21 +32944,33 @@ hits:
   belongs_to: ''
   year: 2025
   packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
   - '88cea0ab-31b9-451e-80c8-d95dda151cb5'
   playback_offset: 0
   id: 'd4c110bf-c3e2-4cea-9798-091d5bc65416'
   yt_id: eZlFOSbgDlo
-  last_modified: '2026-12-28T19:09:52.844Z'
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: Jazeek, Reezy
   title: Miami
   belongs_to: ''
   year: 2026
   packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
   - '88cea0ab-31b9-451e-80c8-d95dda151cb5'
   playback_offset: 0
   id: 'd997fbf6-7486-4f9f-a54b-22f00f5928fc'
   yt_id: EQh8riqYggU
-  last_modified: '2026-12-28T19:09:52.844Z'
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Jazeek, Shindy
+  title: Parfum
+  belongs_to: ''
+  year: 2025
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 4
+  id: 'a9dc63be-a4ce-4852-8607-8d94c1f2fb34'
+  yt_id: uxcoEj-MyZQ
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: JJ
   title: Wasted Love
   belongs_to: ''
@@ -32249,6 +33001,26 @@ hits:
   id: 'f91379a1-73b7-4209-a31b-316bdaec7928'
   yt_id: _gaQCTfD8LM
   last_modified: '2026-12-28T19:09:52.844Z'
+- artist: Juju, Henning May
+  title: Vermissen
+  belongs_to: ''
+  year: 2019
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '880100f7-d354-4f83-b3e8-73aafb9ae68b'
+  yt_id: YHbYAUs9JCo
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Juju, Loredana
+  title: Kein Wort
+  belongs_to: ''
+  year: 2020
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: 'ed2a914c-ff7d-4da7-96dc-01684708c577'
+  yt_id: fm_hC0bjJ5M
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: Justice, Tame Impala, SZA, King Gizzard & the Lizard Wizard
   title: Flower in a Hurricane
   belongs_to: ''
@@ -32816,11 +33588,12 @@ hits:
   belongs_to: ''
   year: 2009
   packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
   - d7f1035f-bc45-4968-aede-7c5da3db3d64
   playback_offset: 0
   id: b38987f9-875a-44e8-9a02-afe196cf9346
   yt_id: D3DNXhIreUc
-  last_modified: '2025-07-24T09:31:09.7783695Z'
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: Jan Hammer
   title: Crockett's Theme
   belongs_to: ''
@@ -36623,6 +37396,16 @@ hits:
   id: '724d4aec-01ec-4936-99b3-6695dac62705'
   yt_id: QCZZwZQ4qNs
   last_modified: '2025-08-02T11:34:04.2741077Z'
+- artist: Kasimir1441, Badmómzjay, Wildbwoys
+  title: Ohne dich
+  belongs_to: ''
+  year: 2021
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '0181c5ed-a47e-4ead-92f4-294314ff32f9'
+  yt_id: R6EGib7ST6s
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: Katseye
   title: Animal
   belongs_to: ''
@@ -36633,6 +37416,26 @@ hits:
   id: '68cdf4ae-5b1f-40bd-9ca8-8e9a2ffe7791'
   yt_id: crCEdhMxA2M
   last_modified: '2026-12-28T19:09:52.844Z'
+- artist: Kay One, Pietro Lombardi
+  title: Señorita
+  belongs_to: ''
+  year: 2017
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: 'a8dd24d8-1e41-4c21-8d23-4b9e679d3c07'
+  yt_id: lc-cnCRhE7c
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Kay One, The Product G&B
+  title: V.I.P.
+  belongs_to: ''
+  year: 2013
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 7
+  id: '1b2fe197-f0a8-40a7-835d-b114a4e114d9'
+  yt_id: lWyVhdffO-M
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: KC & The Sunshine Band
   title: (Shake, Shake, Shake) Shake Your Booty
   belongs_to: ''
@@ -36701,6 +37504,16 @@ hits:
   id: d509d255-c2ea-4f0c-9fba-6ac05f3ec4fc
   yt_id: q3svW8PM_jc
   last_modified: '2025-10-23T13:26:36.61596524Z'
+- artist: KC Rebell, Summer Cem, Capital Bra
+  title: DNA
+  belongs_to: ''
+  year: 2019
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 6
+  id: '6f255c3d-58fc-4eef-bb52-f062ac0f8a4b'
+  yt_id: Npy7409RzGo
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: KDrew
   title: Bullseye
   belongs_to: ''
@@ -36786,11 +37599,32 @@ hits:
   belongs_to: ''
   year: 2026
   packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
   - '88cea0ab-31b9-451e-80c8-d95dda151cb5'
   playback_offset: 0
   id: 'd9820e0d-ded8-45fc-99c7-f3ac15c5459e'
   yt_id: '0GnA8VYOfko'
-  last_modified: '2026-12-28T19:09:52.844Z'
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: KitschKrieg, Jamule
+  title: Unterwegs
+  belongs_to: ''
+  year: 2020
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '72c467ee-9e96-4e74-a9f8-70a82f91186e'
+  yt_id: DjjxZaQ6I6I
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: KitschKrieg, Trettmann, Gringo, Ufo361, Gzuz
+  title: Standard
+  belongs_to: ''
+  year: 2018
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '9d9b7baa-2735-42e2-9ac8-f88391a11490'
+  yt_id: UXI-sRvuRT8
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: KLUBBB3
   title: Du schaffst das schon
   belongs_to: ''
@@ -36801,6 +37635,26 @@ hits:
   id: '71332ff7-4f9e-44d5-8abc-de0d14ef121b'
   yt_id: wCDsm_dt1cI
   last_modified: '2025-07-24T09:31:10.5349055Z'
+- artist: Kollegah
+  title: King
+  belongs_to: ''
+  year: 2014
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: 'ebdcbdf4-78ed-4a06-ac25-a5707297163e'
+  yt_id: HbtGDZf9Ts8
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Kollegah, Farid Bang
+  title: Sturmmaske auf (Intro)
+  belongs_to: ''
+  year: 2017
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '3f8857b9-7c7a-4e39-aad1-fe0f4936543a'
+  yt_id: i9Pj0kJy644
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: KONGOS
   title: Come with Me Now
   belongs_to: ''
@@ -36811,6 +37665,36 @@ hits:
   id: '32e40019-d313-4fe3-a046-4ce72f4b78b5'
   yt_id: '5tDjYuqJRJQ'
   last_modified: '2025-07-24T09:31:10.0685201Z'
+- artist: Kontra K, Santos
+  title: Die Sonne
+  belongs_to: ''
+  year: 2023
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: 'c5cdf4b2-00d9-43a4-86df-f6a6591cc1f3'
+  yt_id: oPZousA10ec
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Kontra K, Sido, Leony
+  title: Follow
+  belongs_to: ''
+  year: 2022
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '6c31cc35-819f-44d9-bb4e-bc83796a1b4f'
+  yt_id: RdSdg6o05-M
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Kool Savas, Azad
+  title: All 4 One
+  belongs_to: ''
+  year: 2005
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: 'a2f63f4d-9749-4fd5-a634-99189b9b7f55'
+  yt_id: BK3JN1jtqzs
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: KRS-One
   title: Sound of da Police
   belongs_to: ''
@@ -39136,6 +40020,16 @@ hits:
   id: '75c43d03-0e95-42c8-94bb-e7c6631f965f'
   yt_id: JR47bjJLY2I
   last_modified: '2025-07-24T09:31:11.017887Z'
+- artist: Kummer, Fred Rabe
+  title: Der letzte Song (Alles wird gut)
+  belongs_to: ''
+  year: 2021
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '77584e25-f88d-4e44-9454-e72688db0c7b'
+  yt_id: WkhPU2P4Fwk
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: Kungs, Cookin' On 3 Burners
   title: This Girl
   belongs_to: ''
@@ -39388,11 +40282,12 @@ hits:
   belongs_to: ''
   year: 2026
   packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
   - '88cea0ab-31b9-451e-80c8-d95dda151cb5'
   playback_offset: 0
   id: '0f95dce2-251d-48c8-a8e8-9f7aa67e3f3d'
   yt_id: lf3_DTv1Iy8
-  last_modified: '2026-12-28T19:09:52.844Z'
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: LEA
   title: Leiser
   belongs_to: ''
@@ -39463,6 +40358,16 @@ hits:
   id: '6e752e34-3ce8-4efb-9fa9-34de070b3d7c'
   yt_id: p4S4kwrBvks
   last_modified: '2025-07-24T09:31:11.4539681Z'
+- artist: Liaze
+  title: Paradise (mit dir)
+  belongs_to: ''
+  year: 2022
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: 'b992ef31-35c6-4465-b205-be6cb3884ffc'
+  yt_id: BNQJl-bTzrg
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: LIBERATO
   title: ME STAJE APPENNENN' AMÒ
   belongs_to: ''
@@ -42354,16 +43259,27 @@ hits:
   id: '1a239438-9298-4f70-acfe-9da866e462f3'
   yt_id: pA37SCiNdMY
   last_modified: '2025-07-24T09:31:09.8615891Z'
+- artist: Loredana
+  title: Jetzt rufst du an
+  belongs_to: ''
+  year: 2019
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 6
+  id: '5dbc8131-a2ec-41b1-837f-8a175577ad27'
+  yt_id: '1OF1ZWOP-Jo'
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: Loredana, Mozzik
   title: Bonnie & clyde
   belongs_to: ''
   year: 2018
   packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
   - '7c557823-64fc-4f3a-a651-d972d664824c'
   playback_offset: 32
   id: '56f3c4da-f673-4c36-8b91-16baa6c460e9'
   yt_id: K_VSYdbgZIY
-  last_modified: '2025-07-24T09:31:11.2970307Z'
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: Loredana Bertè
   title: Non sono una signora
   belongs_to: ''
@@ -42384,6 +43300,16 @@ hits:
   id: '7c3a0231-f553-41b8-bda0-fb6f55c98fd5'
   yt_id: O96IzoPUiFg
   last_modified: '2025-07-24T09:31:10.6490686Z'
+- artist: Loredana, Mozzik
+  title: Eiskalt
+  belongs_to: ''
+  year: 2019
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 9
+  id: '8b3e9d9f-4605-40c0-b203-35e95c4b1876'
+  yt_id: '0mkhdIo2DGw'
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: Loreen
   title: Euphoria
   belongs_to: ''
@@ -43190,6 +44116,36 @@ hits:
   id: d053f104-5410-437f-bc4a-f440af62e444
   yt_id: YBDKI4Byb5M
   last_modified: '2025-07-24T09:31:10.0191455Z'
+- artist: Luciano
+  title: Meer
+  belongs_to: ''
+  year: 2018
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '07530b8f-7828-43a3-b7b4-759d0f1e5b4d'
+  yt_id: HI73-SNZkn0
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Luciano
+  title: Beautiful Girl
+  belongs_to: ''
+  year: 2022
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: 'f26f4d12-c90a-4b3d-b7d7-419dfc330747'
+  yt_id: BWUR1e6fMtw
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Luciano, Aitch, Bia
+  title: Bamba
+  belongs_to: ''
+  year: 2022
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '13802eb9-e1f7-4de3-b031-6a9d33307af6'
+  yt_id: UB_BJ3yE27A
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: Luciano, Jazeek
   title: Thug Life
   belongs_to: ''
@@ -43200,6 +44156,16 @@ hits:
   id: '7098935e-3f69-4261-9420-1f3de8160af5'
   yt_id: SO4LJb9wN9s
   last_modified: '2026-12-28T19:09:52.844Z'
+- artist: Luciano, Jazeek
+  title: Starboy
+  belongs_to: ''
+  year: 2024
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '307297fe-beba-46f6-b177-2f5d398f069d'
+  yt_id: GpkVlvkx0YQ
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: Lucilectric
   title: Weil ich ein Mädchen bin
   belongs_to: ''
@@ -43752,6 +44718,16 @@ hits:
   id: b1ea2453-69ec-4f8e-a86b-509680a59952
   yt_id: NoEMIVx4J78
   last_modified: '2025-10-23T13:48:49.33290252Z'
+- artist: Makko, Miksu/Macloud
+  title: Nachts wach
+  belongs_to: ''
+  year: 2022
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 8
+  id: '439c5b94-062e-4b96-9946-26c12320513d'
+  yt_id: hqznO-babNE
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: MAMAMOO
   title: HIP
   belongs_to: ''
@@ -43762,6 +44738,36 @@ hits:
   id: '3e0c3205-a9f5-469a-b91f-5d612f637242'
   yt_id: NTZO2BksLhg
   last_modified: '2025-07-24T09:31:11.454388Z'
+- artist: Marteria
+  title: Kids (2 Finger an den Kopf)
+  belongs_to: ''
+  year: 2013
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: 'd10ccdb3-5649-43bb-9a60-7b815edb72ef'
+  yt_id: '2KsNH7qaetw'
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Marteria
+  title: OMG!
+  belongs_to: ''
+  year: 2014
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 17
+  id: '677f321e-5e5b-4420-ba07-f8c7cb6916c3'
+  yt_id: XXoRoLdXnvU
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Max Herre, Philipp Poisel
+  title: Wolke 7
+  belongs_to: ''
+  year: 2012
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: 'f4b072fd-0498-4050-bb47-898acb0eb222'
+  yt_id: took1g1Z8XY
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: MAYBEBOP
   title: Festung
   belongs_to: ''
@@ -43818,6 +44824,26 @@ hits:
   id: e97c15d6-6702-45d2-850c-490e978d9cb0
   yt_id: OvVuLFugI1I
   last_modified: '2025-07-24T09:31:10.2085312Z'
+- artist: Mero
+  title: Baller los
+  belongs_to: ''
+  year: 2018
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: 'f3e817c2-0a61-4f4c-a153-e97830a140ab'
+  yt_id: '9Ew461CAlmQ'
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Mero
+  title: Wolke 10
+  belongs_to: ''
+  year: 2019
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: 'c398b0e2-7812-4f21-8508-4115aab1329e'
+  yt_id: fM6JWeQFnNk
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: MGMT
   title: Kids
   belongs_to: ''
@@ -43831,6 +44857,16 @@ hits:
   id: '0d55a495-17ee-485c-901d-fc56d8d5f262'
   yt_id: rdKfuwy6LUM
   last_modified: '2025-07-24T09:31:10.0741929Z'
+- artist: Miami Yacine
+  title: Bon Voyage
+  belongs_to: ''
+  year: 2017
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '1cdb7ddd-6212-4e69-8dae-efdbdb32a8a1'
+  yt_id: wOXkHoLFYz4
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: MIKA
   title: Big Girl (You Are Beautiful)
   belongs_to: ''
@@ -43907,16 +44943,37 @@ hits:
   id: da49d59a-d019-43bd-9a69-b9f18a10b169
   yt_id: wQFXuG-tXHg
   last_modified: '2025-07-24T09:31:09.8630058Z'
+- artist: Miksu/Macloud, Luciano, Summer Cem, Jamule
+  title: XXL
+  belongs_to: ''
+  year: 2020
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 43
+  id: '44c26d0f-01ab-4050-a21b-a4501086912d'
+  yt_id: zUfFKul_Hj0
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Miksu/Macloud, T-Low
+  title: Sehnsucht
+  belongs_to: ''
+  year: 2022
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: 'de9b9e89-a78a-4263-bc49-e5da96ebe319'
+  yt_id: MWhQwxNCDQE
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: MilleniumKid, JBS
   title: Vielleicht Vielleicht
   belongs_to: ''
   year: 2023
   packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
   - '88cea0ab-31b9-451e-80c8-d95dda151cb5'
   playback_offset: 0
   id: '92530195-56d2-408f-b836-5ee0e96056af'
   yt_id: EuCTazVaCAw
-  last_modified: '2026-12-28T19:09:52.844Z'
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: MISS A
   title: BAD GIRL, GOOD GIRL
   belongs_to: ''
@@ -45606,11 +46663,12 @@ hits:
   belongs_to: ''
   year: 2014
   packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
   - a8dcd937-8118-48af-94e1-f55a1e7557a2
   playback_offset: 7
   id: '131348fe-e8f2-4729-b48d-f1ed98c2e0a6'
   yt_id: UmpSR1PUJ6I
-  last_modified: '2025-07-24T09:31:10.5973256Z'
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: Mark Forster
   title: Jingle Bells, Schlittenfahrt im Schnee
   belongs_to: ''
@@ -46039,11 +47097,12 @@ hits:
   belongs_to: ''
   year: 2012
   packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
   - a8dcd937-8118-48af-94e1-f55a1e7557a2
   playback_offset: 19
   id: '2e50a269-3339-4335-a41a-880a150e2c6d'
   yt_id: CrYYg_atdtk
-  last_modified: '2025-07-24T09:31:10.5982093Z'
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: Martha Reeves & The Vandellas
   title: (Love Is Like A) Heat Wave
   belongs_to: ''
@@ -46501,11 +47560,12 @@ hits:
   belongs_to: ''
   year: 2002
   packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
   - a8dcd937-8118-48af-94e1-f55a1e7557a2
   playback_offset: 9
   id: '17ec68b4-80f6-4618-9891-a5978b170dee'
   yt_id: eNznz1VOo7k
-  last_modified: '2025-07-24T09:31:10.5983925Z'
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: Master Blaster
   title: Dial my Number
   belongs_to: ''
@@ -49300,6 +50360,16 @@ hits:
   id: '803230fd-3352-43d6-b492-66d2e6928bf5'
   yt_id: mTY31zVUqfs
   last_modified: '2025-07-24T09:31:09.9626636Z'
+- artist: Montez
+  title: Auf & ab
+  belongs_to: ''
+  year: 2021
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 94
+  id: '3588076a-3cfc-4ada-8e97-84aac9e0c247'
+  yt_id: '3lrzc6RFw3o'
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: Monty Python
   title: Always Look On The Bright Side Of Life
   belongs_to: Monty Python's Life of Brian
@@ -49453,6 +50523,16 @@ hits:
   id: b42ffbfb-1d0a-4bc5-ae23-c84c832763f0
   yt_id: '2-2-mUD2-Ug'
   last_modified: '2025-07-24T09:31:09.8683722Z'
+- artist: MoTrip, Lary
+  title: So wie du bist
+  belongs_to: ''
+  year: 2015
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 20
+  id: '8af201bc-3b13-4ad8-8fff-1481dc38c10b'
+  yt_id: tC76tIp0kBk
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: Motta
   title: La Fine Dei Vent'anni
   belongs_to: ''
@@ -50187,6 +51267,46 @@ hits:
   id: d29c26ed-7b02-4825-b459-fdbff82354a6
   yt_id: W67FdQsH7KE
   last_modified: '2025-07-24T09:31:09.8056897Z'
+- artist: Nimo
+  title: Heute mit mir
+  belongs_to: ''
+  year: 2017
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '983a4b40-a7d5-432b-8290-4d3120a4a090'
+  yt_id: p-AWcCCbBHw
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Nimo, Hava
+  title: Kein Schlaf
+  belongs_to: ''
+  year: 2019
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: 'bd5b6259-2098-49d3-b592-5f90b27b4d36'
+  yt_id: pppyly09oQA
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Nina Chuba
+  title: Mangos mit Chili
+  belongs_to: ''
+  year: 2023
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '9060f4b9-bb06-4b1e-a29d-3a4253ae3756'
+  yt_id: '49Klrq66XGs'
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Nina Chuba, Tokio Hotel
+  title: Fata Morgana
+  belongs_to: ''
+  year: 2024
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: 'af5c3436-f3e9-410a-b348-be4a720f4cb0'
+  yt_id: '2kyR1XSOwus'
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: NMIXX
   title: DASH
   belongs_to: ''
@@ -52027,11 +53147,12 @@ hits:
   belongs_to: ''
   year: 2022
   packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
   - '5a074ca6-d370-41bb-8926-893a8fadb9cf'
   playback_offset: 2
   id: ac81322a-1745-4289-afcd-7765edc746a2
   yt_id: '3J9sIoCll3E'
-  last_modified: '2025-07-24T09:31:09.8074678Z'
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: Nina Chuba
   title: '80qm'
   belongs_to: ''
@@ -52057,11 +53178,12 @@ hits:
   belongs_to: ''
   year: 2022
   packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
   - d7f1035f-bc45-4968-aede-7c5da3db3d64
   playback_offset: 0
   id: aa4f7819-d414-4d2a-a335-3781ed5d1255
   yt_id: YScncKo0yRY
-  last_modified: '2025-07-24T09:31:09.8072827Z'
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: Nina Ernst
   title: Mama Mirabelles Tierkino Theme
   belongs_to: Mama Mirabelles Tierkino
@@ -52779,6 +53901,16 @@ hits:
   id: '3609fdef-37fc-490d-976b-d8cbf28a13eb'
   yt_id: A_KcnNhM0Fg
   last_modified: '2025-12-11T13:59:53.88033256Z'
+- artist: Olexesh, Edin
+  title: Magisch
+  belongs_to: ''
+  year: 2018
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: 'd63bdb47-b5e6-4db0-a6ea-0de662eff367'
+  yt_id: '38lrK74voaI'
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: Olivia Dean
   title: Man I Need
   belongs_to: ''
@@ -53906,6 +55038,76 @@ hits:
   id: '684bac45-a34c-47b8-ad56-abae024927ff'
   yt_id: VripwdqvXB0
   last_modified: '2026-12-28T19:09:52.844Z'
+- artist: Pashanim
+  title: Airwaves
+  belongs_to: ''
+  year: 2020
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: 'caf77793-356d-4ead-9d8e-2b4379d3f7c6'
+  yt_id: i5wsXLmWhCM
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Pashanim
+  title: Sommergewitter
+  belongs_to: ''
+  year: 2021
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 3
+  id: '9c8ef260-987e-4d0a-b90e-997c6a62815a'
+  yt_id: YOWEsoigyPg
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Pashanim
+  title: Ms. Jackson
+  belongs_to: ''
+  year: 2023
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '454291ae-fe2e-486d-a78c-8c506a075a33'
+  yt_id: J5-rJsiKJng
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Pashanim
+  title: Mittelmeer
+  belongs_to: ''
+  year: 2024
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: 'f47b80a5-85be-43a0-9436-31721c1f70cc'
+  yt_id: '5d8pEoiJmKo'
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Pashanim, Ceren
+  title: Shabab(e)s im VIP
+  belongs_to: ''
+  year: 2025
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: 'ae1bd8d5-9913-4e7e-bf67-cc79356bbec4'
+  yt_id: ncK6qqQlmz0
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Peter Fox
+  title: Schwarz zu blau
+  belongs_to: ''
+  year: 2009
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 18
+  id: '6e990450-444d-4c53-914c-b28a662b940f'
+  yt_id: yphwzD1XaBY
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Peter Fox, Inéz
+  title: Zukunft Pink
+  belongs_to: ''
+  year: 2022
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: 'cc8766a9-f0a7-42c6-88a5-798f53782828'
+  yt_id: kNT87WiK1dg
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: PinkPantheress, Zara Larsson
   title: Stateside
   belongs_to: ''
@@ -55433,21 +56635,23 @@ hits:
   belongs_to: ''
   year: 2008
   packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
   - a8dcd937-8118-48af-94e1-f55a1e7557a2
   playback_offset: 8
   id: '9bae357f-c45f-492b-aeb0-e5cdeb3827a6'
   yt_id: qdtLCfEcPL4
-  last_modified: '2025-07-24T09:31:10.6053519Z'
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: Peter Fox
   title: Haus am See
   belongs_to: ''
   year: 2008
   packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
   - '77188b9b-bce1-4e80-9b43-07565a205700'
   playback_offset: 15
   id: '22d3975f-63a3-4f33-94c7-dce35984f607'
   yt_id: j-XKgB5guDQ
-  last_modified: '2025-07-24T09:31:10.3249238Z'
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: Peter Fox
   title: Schüttel deinen Speck
   belongs_to: ''
@@ -57511,6 +58715,56 @@ hits:
   id: f5476454-0731-42a2-af0a-5eb144399f28
   yt_id: MtLHwqbE1eI
   last_modified: '2025-07-24T09:31:09.6962997Z'
+- artist: RAF Camora
+  title: Primo
+  belongs_to: ''
+  year: 2017
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 8
+  id: '7e9f873d-c19e-4cee-b764-015a7d007f9c'
+  yt_id: rsrDYTEicq8
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: RAF Camora, Bonez MC
+  title: Blaues Licht
+  belongs_to: ''
+  year: 2021
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 43
+  id: '197c39f4-40de-4af2-9f5c-a814c71f8520'
+  yt_id: '0NL8H1IAHVc'
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: RAF Camora, Luciano
+  title: '2CB'
+  belongs_to: ''
+  year: 2021
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: 'ae3af81f-e385-420f-a01d-54ef33185b13'
+  yt_id: jEy-vwKCu6c
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: RAF Camora, Luciano
+  title: All Night
+  belongs_to: ''
+  year: 2023
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: 'e8c348bd-d4b7-46c0-909f-bdc035d3dc0b'
+  yt_id: __jYIR6elFs
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: RAF Camora, Ski Aggu
+  title: Liebe Grüße
+  belongs_to: ''
+  year: 2023
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 3
+  id: 'ddac4f40-4a41-4b0e-b2d7-c79f232c1fe6'
+  yt_id: ylp60-gkC-E
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: Raye
   title: Where Is My Husband!
   belongs_to: ''
@@ -57521,6 +58775,16 @@ hits:
   id: 'e13644d0-6c97-49c9-9da3-0fc46d72b0f7'
   yt_id: rK5TyISxZ_M
   last_modified: '2026-12-28T19:09:52.844Z'
+- artist: Reezy
+  title: Sabía que no
+  belongs_to: ''
+  year: 2025
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: 'bdaa852c-71db-479c-8a27-075f5aeb5c87'
+  yt_id: vmJTJ75u_GQ
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: REO Speedwagon
   title: Keep on Loving You
   belongs_to: ''
@@ -57531,6 +58795,16 @@ hits:
   id: '1767f430-687c-427e-8d3b-fd107474e7c6'
   yt_id: FgT_mJXbvCQ
   last_modified: '2025-07-24T09:31:10.3608024Z'
+- artist: RIN, Bausa
+  title: Keine Liebe
+  belongs_to: ''
+  year: 2019
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: 'b93e82ac-f588-414b-8ca8-914d64535073'
+  yt_id: NQXXor_yGnI
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: RMB
   title: Break the silence
   belongs_to: ''
@@ -61418,6 +62692,26 @@ hits:
   id: '0c984fb2-2bcf-4dfd-86bc-cb15c681e0ae'
   yt_id: gSaLxYGPs-Y
   last_modified: '2025-07-24T09:31:09.822044Z'
+- artist: Sampagne, Badchieff, Cro
+  title: Tempo
+  belongs_to: ''
+  year: 2024
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '5bf01c40-e480-46e2-8afd-10741c725b97'
+  yt_id: ldNhRZKiqRc
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Samra
+  title: Cataleya
+  belongs_to: ''
+  year: 2018
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 18
+  id: '2e53d4cc-2c5e-4ad5-bfca-4c3afee545be'
+  yt_id: '4BKdemw_96Y'
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: Sarah Engels
   title: Fire
   belongs_to: ''
@@ -61501,6 +62795,36 @@ hits:
   id: '16128cfd-0952-488f-809d-01d7d07335a5'
   yt_id: _6Q09KJ0HBM
   last_modified: '2025-07-24T09:31:10.3304841Z'
+- artist: SDP, Sido, Esther Graf
+  title: Mama hat gesagt
+  belongs_to: ''
+  year: 2024
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '4d02c6ed-996b-4e06-805a-fdfc417721df'
+  yt_id: '31rzVpAXQC0'
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Seeed
+  title: Aufstehn!
+  belongs_to: ''
+  year: 2005
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '6082abbb-dd03-4fd9-a9bf-bb44abc8aa9f'
+  yt_id: luTZ2nkTKHI
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Seeed
+  title: Augenbling
+  belongs_to: ''
+  year: 2012
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '4d43a3e0-d34e-4c86-a998-cb8db5e7c050'
+  yt_id: '5YIIqRFYX5w'
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: SEVENTEEN
   title: Don't Wanna Cry
   belongs_to: ''
@@ -61551,6 +62875,66 @@ hits:
   id: 'd29e1091-bc85-46db-b259-4c580e10b340'
   yt_id: X9CsK_nuqdE
   last_modified: '2026-12-28T19:09:52.844Z'
+- artist: Shindy
+  title: Dodi
+  belongs_to: ''
+  year: 2019
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '7b46e33a-9bc7-449c-9150-b6c1d7290692'
+  yt_id: DDhEC9irkCM
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Shindy, Shirin David
+  title: Affalterbach
+  belongs_to: ''
+  year: 2019
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 9
+  id: 'ddf726d6-9690-407d-8877-acff9a384179'
+  yt_id: XINBvGAaowI
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Shirin David
+  title: Gib ihm
+  belongs_to: ''
+  year: 2019
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '78de548a-ae01-49d2-8703-9e59d655300f'
+  yt_id: XM8iKElUkXg
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Shirin David
+  title: '90-60-111'
+  belongs_to: ''
+  year: 2020
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: 'd968824e-5dc1-42a0-80e4-8c5154692430'
+  yt_id: rAvrWIjBpqw
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Shirin David
+  title: Ich darf das
+  belongs_to: ''
+  year: 2021
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: 'e41a65dd-b513-4e5e-aab5-974f2af80e05'
+  yt_id: J9BUDY78pNg
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Shirin David
+  title: Lieben wir
+  belongs_to: ''
+  year: 2021
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '89d0de41-8aa4-4191-aa00-84b99865b835'
+  yt_id: zuyN8KshIf4
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: SICK PUPPIES
   title: You're Going Down
   belongs_to: ''
@@ -61576,11 +62960,92 @@ hits:
   belongs_to: ''
   year: 2026
   packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
   - '88cea0ab-31b9-451e-80c8-d95dda151cb5'
   playback_offset: 0
   id: 'bb1732e1-9163-4ab7-aa95-335a2276a507'
   yt_id: NBZ30B8VYqo
-  last_modified: '2026-12-28T19:09:52.844Z'
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Sido
+  title: Augen auf
+  belongs_to: ''
+  year: 2008
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '44a031c2-8a36-463b-ad22-b35243d15936'
+  yt_id: YDcMPybU-HY
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Sido
+  title: Hey du!
+  belongs_to: ''
+  year: 2009
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '64dd46cd-3243-4e28-a90f-1546e320bd80'
+  yt_id: R_D8tztx7ZY
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Sido
+  title: Bilder im Kopf
+  belongs_to: ''
+  year: 2012
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '1c4d3f2c-0a93-4007-b7d3-0bbc6af9c3ed'
+  yt_id: VRyBiZBnQpk
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Sido
+  title: Tausend Tattoos
+  belongs_to: ''
+  year: 2018
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '5d455fd5-23db-4eb2-bb43-f30f52bba854'
+  yt_id: O-aUMnnbIX0
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Sido
+  title: Mit dir
+  belongs_to: ''
+  year: 2021
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: 'a431475b-c7dc-46af-b067-6b88b0dcee67'
+  yt_id: '9VAFU492-Dk'
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Sido, Adel Tawil
+  title: Der Himmel soll warten
+  belongs_to: ''
+  year: 2010
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '7c3e4c5d-54cb-4b97-b2e0-161e306b9f37'
+  yt_id: VBInnGswRes
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Sido, Andreas Bourani
+  title: Astronaut
+  belongs_to: ''
+  year: 2015
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '76c82783-1bf1-4d71-9e96-b35db5e3d336'
+  yt_id: E5v1ZS8ZpMk
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Sido, Apache 207
+  title: '2002'
+  belongs_to: ''
+  year: 2019
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: 'aff6e4a1-83e2-4eb3-8f59-351ba05f37d7'
+  yt_id: '9_BvGdWbYoM'
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: Sido, Fler
   title: Propaganda
   belongs_to: ''
@@ -61591,6 +63056,16 @@ hits:
   id: '631016c7-12ed-4a62-92a3-6aac9f0cc979'
   yt_id: '1abzMQhso9s'
   last_modified: '2026-12-28T19:09:52.844Z'
+- artist: Sido, Mark Forster
+  title: Einer dieser Steine
+  belongs_to: ''
+  year: 2013
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: 'e4970a39-7d1f-4da5-bf7d-30a86c30a6f9'
+  yt_id: tpZpYo8CYjA
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: Sido, Montez
   title: Puzzleteil
   belongs_to: ''
@@ -61606,11 +63081,12 @@ hits:
   belongs_to: ''
   year: 2023
   packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
   - d7f1035f-bc45-4968-aede-7c5da3db3d64
   playback_offset: 14
   id: '8d01806a-38d8-4f5a-9215-c1529e6f9bba'
   yt_id: Air9tGk6wFM
-  last_modified: '2025-09-17T18:14:33.3871804Z'
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: SISTAR
   title: TOUCH MY BODY
   belongs_to: ''
@@ -61626,11 +63102,22 @@ hits:
   belongs_to: ''
   year: 2026
   packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
   - '88cea0ab-31b9-451e-80c8-d95dda151cb5'
   playback_offset: 0
   id: '2ecb95e1-9845-41d4-b1cc-42b31a677656'
   yt_id: '9WgpVcT1u4Y'
-  last_modified: '2026-12-28T19:09:52.844Z'
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Ski Aggu, Joost, Otto Waalkes
+  title: Friesenjung
+  belongs_to: ''
+  year: 2023
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '1c33ed04-bd38-4c5d-932a-958dfe6b2e5c'
+  yt_id: '4EDIVkMpYTc'
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: SKÁLD
   title: Rún
   belongs_to: ''
@@ -61668,6 +63155,16 @@ hits:
   id: '6f7e3350-3878-4731-82b4-f04582e80457'
   yt_id: sf6qaLARQck
   last_modified: '2025-07-24T09:31:10.2779783Z'
+- artist: Soho Bani, Herbert Grönemeyer
+  title: Zeit, dass sich was dreht
+  belongs_to: ''
+  year: 2024
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '10988ab2-adff-4d23-ad0c-de7dd704860a'
+  yt_id: GwTveAHmDp8
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: Sombr
   title: Homewrecker
   belongs_to: ''
@@ -61718,26 +63215,48 @@ hits:
   id: '811e2dbe-050c-4067-9ebd-e43ff0a5bc3a'
   yt_id: OdkWwgTEqag
   last_modified: '2025-08-23T23:20:17.4018074Z'
+- artist: Summer Cem
+  title: Tamam Tamam
+  belongs_to: ''
+  year: 2018
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 18
+  id: '7e883ac6-b98f-4631-ae46-ceb3faac23ae'
+  yt_id: Zew40nd02jc
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Summer Cem, Bausa
+  title: Casanova
+  belongs_to: ''
+  year: 2018
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: 'ca45f9cb-555c-4562-bd04-db1ac695ca14'
+  yt_id: FcQzZpKKD3k
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: Summer Cem, Billa Joe
   title: Killy Manjaro
   belongs_to: ''
   year: 2026
   packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
   - '88cea0ab-31b9-451e-80c8-d95dda151cb5'
   playback_offset: 5
   id: '4e074b56-f247-43f1-8a0d-167d7a327524'
   yt_id: Tg80GfpT4WU
-  last_modified: '2026-12-28T19:09:52.844Z'
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: Summer Cem, Shirin David
   title: Mo' Money Mo' Haters
   belongs_to: ''
   year: 2026
   packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
   - '88cea0ab-31b9-451e-80c8-d95dda151cb5'
   playback_offset: 18
   id: '06fbc66c-b168-4a89-9a1d-96c582e4e2d5'
   yt_id: kA3UrPLlF8k
-  last_modified: '2026-12-28T19:09:52.844Z'
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: SUNMI, Lena
   title: Full Moon
   belongs_to: ''
@@ -63077,11 +64596,12 @@ hits:
   belongs_to: ''
   year: 2005
   packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
   - '5a074ca6-d370-41bb-8926-893a8fadb9cf'
   playback_offset: 10
   id: '076631fe-5abd-49b6-b0dd-f01f742e5da9'
   yt_id: AROKgNCtJSA
-  last_modified: '2025-07-24T09:31:09.8261418Z'
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: Seether
   title: Fake It
   belongs_to: ''
@@ -63947,11 +65467,12 @@ hits:
   belongs_to: ''
   year: 2024
   packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
   - '5a074ca6-d370-41bb-8926-893a8fadb9cf'
   playback_offset: 3
   id: b3e3587b-f67a-4b14-80f4-678501279ede
   yt_id: U5R9dA9EeB8
-  last_modified: '2025-07-24T09:31:09.8277936Z'
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: Shirley, Jonas Winge Leisner
   title: Don't Look For Love
   belongs_to: ''
@@ -67765,6 +69286,26 @@ hits:
   id: '6eca14fb-ab84-4226-92fa-90c5187115c5'
   yt_id: S4ys4i8QkJ4
   last_modified: '2026-12-28T19:09:52.844Z'
+- artist: Thomas D
+  title: Liebesbrief
+  belongs_to: ''
+  year: 2000
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '9ee9eab1-0c4c-4556-a852-b50b76411cdc'
+  yt_id: NLouT86cXHM
+  last_modified: '2026-12-29T02:01:52.766Z'
+- artist: Tic Tac Toe
+  title: Spiegel
+  belongs_to: ''
+  year: 2005
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '08472a6c-44d2-45a3-9039-9ca154d6adf0'
+  yt_id: '7LAEQS0OMKY'
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: TIEKS, Dan Harkna
   title: Sunshine
   belongs_to: ''
@@ -74287,6 +75828,16 @@ hits:
   id: '331d93a5-7686-4de4-931a-82fe18b297ce'
   yt_id: ozjpolYtKJ0
   last_modified: '2025-10-27T10:56:53.97231796Z'
+- artist: Ufo361
+  title: Emotions
+  belongs_to: ''
+  year: 2020
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: 'be054dce-d5f3-4da8-9edf-5f9629a09232'
+  yt_id: uSXzme--hvM
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: UHD, Europlus, Anime Allstars, Hero of the Seven
   title: Das Geheimnis der Dragonballs
   belongs_to: Dragon Ball
@@ -74497,11 +76048,12 @@ hits:
   belongs_to: ''
   year: 2023
   packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
   - a8dcd937-8118-48af-94e1-f55a1e7557a2
   playback_offset: 7
   id: a442faa1-398e-4a97-b5d7-8b6daa002b6d
   yt_id: k45f0VC9cPw
-  last_modified: '2025-07-24T09:31:10.6181158Z'
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: Udo Lindenberg
   title: Cello
   belongs_to: ''
@@ -77120,6 +78672,16 @@ hits:
   id: '12b76db4-7eb5-4997-9eb2-046e09968b34'
   yt_id: '8j741TUIET0'
   last_modified: '2025-07-24T09:31:10.1739634Z'
+- artist: Xavas, Kool Savas, Xavier Naidoo
+  title: Schau nicht mehr zurück
+  belongs_to: ''
+  year: 2012
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '9b205000-6269-404c-be62-f5a3e5bcd2c2'
+  yt_id: URHmy7uNGqA
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: XL5
   title: Kaunis peto
   belongs_to: ''
@@ -77627,6 +79189,16 @@ hits:
   id: '16e9f348-9216-4204-99dc-5730ce2ff64e'
   yt_id: Nzm-uZMqKBk
   last_modified: '2025-07-24T09:31:11.3247002Z'
+- artist: Zuna, Azet, Noizy
+  title: Nummer 1
+  belongs_to: ''
+  year: 2017
+  packs:
+  - b661c906-1e7b-4997-9e11-803ff2d8c866
+  playback_offset: 0
+  id: '121b1b2d-e5e0-4f3f-b745-266ffc8cbf14'
+  yt_id: T5AOtIaz1qA
+  last_modified: '2026-12-29T02:01:52.766Z'
 - artist: ZZ Top
   title: Gimme All Your Lovin'
   belongs_to: ''
@@ -78926,3 +80498,6 @@ packs:
 - id: '88cea0ab-31b9-451e-80c8-d95dda151cb5'
   name: Charts Germany 2026
   last_modified: '2026-12-28T19:09:52.844Z'
+- id: 'b661c906-1e7b-4997-9e11-803ff2d8c866'
+  name: German Rap 2000-2026
+  last_modified: '2026-12-29T02:01:52.766Z'

@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 -   every player can choose their own name when joining a game, and change it at any time
 -   Hitster Bingo can be played alone
 -   added the pack "Charts Germany 2026" with songs from the German charts of 2026
+-   added the pack "German Rap 2000-2026" with German rap songs that reached the top 10 of the German charts
 -   the columns of the hits browser can be filtered individually, sorting works by clicking on the column headers, and the hits are shown as a list on phones
 -   the creator of a game can delete it from the game lobby or the game screen, and the lobby shows which games are finished
 -   added the environment variables DOWNLOAD_CONCURRENCY, PROCESSING_CONCURRENCY and HIT_MAX_LENGTH to configure the download of hits
