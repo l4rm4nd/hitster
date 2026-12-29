@@ -46,7 +46,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
--   replaced 120 YouTube links of hits that were no longer available
+-   replaced 126 YouTube links of hits that were no longer available
 -   the game lobby no longer hides all other games whenever a game gets removed
 -   audio files can be requested in parts, which is required to play them on iOS
 -   games no longer get stuck after a phone was locked or lost its connection
