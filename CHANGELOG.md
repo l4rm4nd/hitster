@@ -33,6 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 -   hits are played for 35 seconds by default
+-   as soon as the solution is shown, the song keeps playing until the next round starts, even if the time limit already stopped it
 -   reworked the user interface, especially for mobile phones
 -   hits are now downloaded and processed in parallel, and downloads are tried again if YouTube rejects them
 -   [added missing labels to controls on hit creation page (#49)](https://github.com/Timtam/hitster/issues/49)

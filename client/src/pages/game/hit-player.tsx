@@ -27,6 +27,8 @@ interface HitPlayerTimers {
 
 export type HitPlayerProps = {
     src: string
+    // in seconds, 0 plays the entire song
+    // lifting the limit continues a song that is playing or was stopped by it
     duration: number
     onPlay?: () => void
     autoplay?: boolean
@@ -49,6 +51,8 @@ export const HitPlayer = forwardRef<HitPlayerRef, HitPlayerProps>(
         ref,
     ) {
         const player = useRef<Howl | null>(null)
+        // the song that was stopped because the time was up
+        const timedOut = useRef<Howl | null>(null)
         const [playing, setPlaying] = useState(false)
         const timers = useRef<HitPlayerTimers>({
             sfxTimer: null,
@@ -64,6 +68,17 @@ export const HitPlayer = forwardRef<HitPlayerRef, HitPlayerProps>(
                 clearTimeout(timers.current.stopTimer)
             }
             player.current?.stop()
+
+            const paused = timedOut.current
+            timedOut.current = null
+            if (paused !== null && duration === 0) {
+                player.current = paused
+                paused.volume(parseFloat(volume))
+                paused.play()
+                if (onPlay !== undefined) onPlay()
+                return
+            }
+
             const plr = new Howl({
                 src: [withCacheBust(src)],
                 format: "audio/mpeg",
@@ -85,6 +100,7 @@ export const HitPlayer = forwardRef<HitPlayerRef, HitPlayerProps>(
             }
             if (duration > 0)
                 timers.current.stopTimer = setTimeout(() => {
+                    timedOut.current = player.current
                     setPlaying(false)
                 }, duration * 1000)
             if (onPlay !== undefined) onPlay()
@@ -104,6 +120,7 @@ export const HitPlayer = forwardRef<HitPlayerRef, HitPlayerProps>(
         )
 
         useEffect(() => {
+            timedOut.current = null
             if (
                 src !== "" &&
                 // not available in older versions of Safari and Firefox
@@ -135,6 +152,15 @@ export const HitPlayer = forwardRef<HitPlayerRef, HitPlayerProps>(
                 player.current = null
             }
         }, [src, playing])
+
+        useEffect(() => {
+            if (duration > 0) return
+            if (timers.current.stopTimer) {
+                clearTimeout(timers.current.stopTimer)
+                timers.current.stopTimer = null
+            }
+            if (timedOut.current !== null) setPlaying(true)
+        }, [duration])
 
         useEffect(() => {
             const handlePlayOrStopHit = {
@@ -174,6 +200,7 @@ export const HitPlayer = forwardRef<HitPlayerRef, HitPlayerProps>(
                 }
                 player.current?.pause()
                 player.current = null
+                timedOut.current = null
             }
         }, [])
 

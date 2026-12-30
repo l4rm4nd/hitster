@@ -148,7 +148,7 @@ Everyone plays at the same time, each on their own card. This is the default mod
 
 1. Everyone gets a random bingo card with 5x5 boxes, five for each of the five categories.
 2. Each round, one player is the DJ and spins the disco ball to pick a category. The DJ role moves on to the next player every round.
-3. A song starts playing, and everyone secretly submits an answer. You have 35 seconds by default. There is no time limit in local games.
+3. A song starts playing, and everyone secretly submits an answer. You have 35 seconds by default. There is no time limit in local games. Once the solution is shown, the song keeps playing until the next round starts.
 4. The song is revealed. Everyone who is right crosses out one box of that category on their card.
 5. The first player to complete a row, column or diagonal wins. If several players manage to do so in the same round, they continue until only one of them is right.
 
@@ -405,7 +405,7 @@ The following environment variables are available. Required variables are set to
 | DOWNLOAD_DIRECTORY | no | download location of the songs downloaded by the server, /hits in Docker containers by default, ./hits otherwise |
 | DOWNLOAD_CONCURRENCY | no | how many songs are downloaded at the same time, 4 by default. Higher values are faster, but also make it more likely to get blocked by YouTube. |
 | PROCESSING_CONCURRENCY | no | how many songs are converted and normalized at the same time, all CPU cores but one by default |
-| HIT_MAX_LENGTH | no | only keep this many seconds of each song, which speeds up processing and saves disk space. The entire song is kept by default. Doesn't affect songs that are already downloaded. |
+| HIT_MAX_LENGTH | no | only keep this many seconds of each song, which speeds up processing and saves disk space. The entire song is kept by default. With a limit, songs also stop there when they keep playing after a round. Doesn't affect songs that are already downloaded. |
 
 In addition to those custom environment variables, the server can be further tweaked by populating Rocket-specific environment variables. Some important variables would be ROCKET_ADDRESS to specify the address to bind to the server (it needs to be 0.0.0.0 in Docker, otherwise you can't reach it from outside of the container), as well as ROCKET_PORT to change the port the server is listening on. For a permanently deployed service, we recommend setting the ROCKET_SECRET_KEY environment variable to a randomly generated key, which will allow users to stay logged in even if the server restarts. Please see the [list of rocket environment variables](https://rocket.rs/guide/v0.5/configuration/) on the rocket website.
 

@@ -151,8 +151,8 @@ gameLobby: Spielelobby
 gameNotFound: "Es gibt kein Spiel mit dieser ID."
 gameNotStarted: Das Spiel hat noch nicht begonnen.
 gameSettings: Spieleinstellungen
-gameSettingsBingoDuration: "Wie viele Sekunden haben die Spieler Zeit zum Antworten? In lokalen Spielen gibt es kein Zeitlimit."
-gameSettingsHitDuration: Wie viele Sekunden eines Hits werden zu jeder Spielrunde abgespielt?
+gameSettingsBingoDuration: "Wie viele Sekunden haben die Spieler Zeit zum Antworten? In lokalen Spielen gibt es kein Zeitlimit. Sobald die Lösung zu sehen ist, läuft der Song bis zur nächsten Runde weiter."
+gameSettingsHitDuration: Wie viele Sekunden eines Hits werden zu jeder Spielrunde abgespielt? Sobald die Lösung zu sehen ist, läuft der Song bis zur nächsten Runde weiter.
 gameSettingsHitGoal: Wie viele Hits muss ein Spieler erraten, um das Spiel zu gewinnen?
 gameSettingsNoPacks: "Wähle mindestens ein Pack aus. Bis dahin gilt die vorherige Auswahl."
 gameSettingsNotCreator: Nur der Ersteller des Spiels kann es bearbeiten
