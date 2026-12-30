@@ -1,5 +1,6 @@
 use crate::{
     HitsterConfig,
+    login_limiter::LoginLimiter,
     responses::{GetUserError, MessageResponse, RegisterUserError, UserLoginError, UsersResponse},
     routes::captcha::verify_captcha,
     services::ServiceStore,
@@ -13,7 +14,7 @@ use argon2::{
 };
 use hitster_core::{Permissions, Token, User};
 use petname::{Generator, Petnames};
-use rand::{SeedableRng, Rng, rng};
+use rand::{Rng, SeedableRng, rng};
 use rand_chacha::ChaCha8Rng;
 use rocket::{
     State,
@@ -23,6 +24,7 @@ use rocket::{
 use rocket_db_pools::{Connection, sqlx};
 use rocket_okapi::openapi;
 use serde_json;
+use std::net::{IpAddr, Ipv4Addr};
 use time::{Duration, OffsetDateTime};
 use uuid::Uuid;
 
@@ -58,6 +60,16 @@ fn generate_virtual_user(svc: &ServiceStore) -> (User, Token) {
     svc.user_service().lock().add(u.clone());
 
     (u, t)
+}
+
+fn password_matches(user: &User, password: &str) -> bool {
+    // virtual users don't have any password
+    !user.r#virtual
+        && PasswordHash::new(&user.password).is_ok_and(|hash| {
+            Argon2::default()
+                .verify_password(password.as_bytes(), &hash)
+                .is_ok()
+        })
 }
 
 fn newest_valid_token(user: &User) -> Option<Token> {
@@ -368,19 +380,27 @@ pub async fn login(
     mut db: Connection<HitsterConfig>,
     cookies: &CookieJar<'_>,
     serv: &State<ServiceStore>,
+    limiter: &State<LoginLimiter>,
+    address: Option<IpAddr>,
 ) -> Result<Json<UserPayload>, UserLoginError> {
+    let address = address.unwrap_or(IpAddr::V4(Ipv4Addr::UNSPECIFIED));
+
+    if !limiter.try_attempt(address, &credentials.username) {
+        return Err(UserLoginError {
+            message: "too many failed logins, please try again in 15 minutes".into(),
+            http_status_code: 429,
+        });
+    }
+
     let u = serv
         .user_service()
         .lock()
         .get_by_username(credentials.username.as_str());
 
     if let Some(mut u) = u {
-        let password_hash = PasswordHash::new(&u.password).unwrap();
-        if Argon2::default()
-            .verify_password(credentials.password.as_bytes(), &password_hash)
-            .is_ok()
-            && !u.r#virtual
-        {
+        if password_matches(&u, &credentials.password) {
+            limiter.succeeded(address, &credentials.username);
+
             let t = Token {
                 token: generate_token(),
                 expiration_time: OffsetDateTime::now_utc() + Duration::hours(1),
@@ -426,11 +446,9 @@ pub async fn login(
         .await
         .unwrap()
     {
-        let password_hash = PasswordHash::new(&u.password).unwrap();
-        if Argon2::default()
-            .verify_password(credentials.password.as_bytes(), &password_hash)
-            .is_ok()
-        {
+        if password_matches(&u, &credentials.password) {
+            limiter.succeeded(address, &credentials.username);
+
             let t = Token {
                 token: generate_token(),
                 expiration_time: OffsetDateTime::now_utc() + Duration::hours(1),
@@ -557,14 +575,26 @@ pub async fn register(
 /// # Logout user
 ///
 /// Logout user and clear cookies.
+/// All sessions of the user end, including those on other devices.
 
 #[openapi(tag = "Users")]
 #[post("/users/logout")]
 pub async fn logout(
     user: UserAuthenticator,
+    mut db: Connection<HitsterConfig>,
     serv: &State<ServiceStore>,
     cookies: &CookieJar<'_>,
 ) -> Json<MessageResponse> {
+    // otherwise the tokens could still be used by anyone who got hold of the cookies
+    if !user.0.r#virtual
+        && let Err(err) = sqlx::query("UPDATE users SET tokens = '[]' WHERE id = ?")
+            .bind(user.0.id.to_string())
+            .execute(&mut **db)
+            .await
+    {
+        rocket::error!("unable to remove the tokens of user {}: {err}", user.0.id);
+    }
+
     let game_srv = serv.game_service();
     let games = game_srv.lock();
 

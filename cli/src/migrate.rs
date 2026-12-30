@@ -18,7 +18,7 @@ pub fn migrate(file: PathBuf) -> bool {
         .from_reader(csv_data.as_bytes());
 
     let hits_ref = fs::read_to_string(PathBuf::from("etc/hits.yml"))
-        .map(|s| serde_yml::from_str::<HitsterData>(&s).unwrap())
+        .map(|s| serde_yaml_ng::from_str::<HitsterData>(&s).unwrap())
         .unwrap_or(HitsterData::new(vec![], vec![]));
 
     for result in csv_reader.records() {
@@ -209,7 +209,7 @@ pub fn migrate(file: PathBuf) -> bool {
 
     let _ = fs::write(
         PathBuf::from("hits.yml"),
-        serde_yml::to_string(&data).unwrap(),
+        serde_yaml_ng::to_string(&data).unwrap(),
     );
     true
 }

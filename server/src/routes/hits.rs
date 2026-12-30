@@ -14,7 +14,9 @@ use crate::{
     services::ServiceStore,
     users::UserAuthenticator,
 };
-use hitster_core::{Hit, HitId, HitIssue, HitIssueType, HitsterData, Pack, Permissions};
+use hitster_core::{
+    Hit, HitId, HitIssue, HitIssueType, HitsterData, Pack, Permissions, is_valid_yt_id,
+};
 use rocket::{State, serde::json::Json, tokio::sync::broadcast::Sender};
 use rocket_db_pools::{
     Connection,
@@ -385,6 +387,13 @@ pub async fn update_hit(
         return Err(UpdateHitError {
             message: "permission denied".into(),
             http_status_code: 401,
+        });
+    }
+
+    if !is_valid_yt_id(&hit.yt_id) {
+        return Err(UpdateHitError {
+            message: "invalid YouTube ID".into(),
+            http_status_code: 400,
         });
     }
 
@@ -790,6 +799,13 @@ pub async fn create_hit(
         });
     }
 
+    if !is_valid_yt_id(&hit.yt_id) {
+        return Err(CreateHitError {
+            message: "invalid YouTube ID".into(),
+            http_status_code: 400,
+        });
+    }
+
     if sqlx::query("SELECT 1 FROM hits WHERE yt_id = ?")
         .bind(&hit.yt_id)
         .fetch_optional(&mut **db)
@@ -929,5 +945,5 @@ pub async fn export_hits(
         data.insert_hit(h.clone());
     });
 
-    Ok(Yaml(serde_yml::to_string(&data).unwrap()))
+    Ok(Yaml(serde_yaml_ng::to_string(&data).unwrap()))
 }

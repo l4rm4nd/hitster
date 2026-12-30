@@ -44,10 +44,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 -   major refactoring to fix linting errors and harden server against crashes
 -   update Rust to v1.94
 -   update dependencies with known vulnerabilities
+-   logging out ends all sessions of the user, including those on other devices
+-   logging in is blocked for 15 minutes after 10 failed attempts
 -   Docker images are now published to the GitHub Container Registry, releases are created from conventional commits
 
 ### Fixed
 
+-   security: names of players can no longer run scripts in the browsers of other players
+-   security: the server only accepts valid YouTube IDs, which prevents writing files outside of the download directory
+-   security: cookies can no longer be used after logging out
 -   replaced 126 YouTube links of hits that were no longer available
 -   the game lobby no longer hides all other games whenever a game gets removed
 -   audio files can be requested in parts, which is required to play them on iOS

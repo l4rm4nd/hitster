@@ -3,7 +3,7 @@ use crate::{
     services::{HitService, ServiceHandle, ServiceStore},
 };
 use async_process::Command;
-use hitster_core::{Hit, HitId, HitIssue, HitIssueType, HitsterData, Pack};
+use hitster_core::{Hit, HitId, HitIssue, HitIssueType, HitsterData, Pack, is_valid_yt_id};
 use rocket::{
     Orbit, Rocket,
     fairing::{Fairing, Info, Kind},
@@ -153,7 +153,7 @@ pub enum HitQueryPart {
 pub fn get_hitster_data() -> &'static HitsterData {
     static DATA: OnceLock<HitsterData> = OnceLock::new();
     DATA.get_or_init(|| {
-        serde_yml::from_str::<HitsterData>(include_str!("../../etc/hits.yml")).unwrap()
+        serde_yaml_ng::from_str::<HitsterData>(include_str!("../../etc/hits.yml")).unwrap()
     })
 }
 
@@ -959,6 +959,13 @@ FROM hits_packs WHERE marked_for_deletion = ?"#,
                     Err(RecvError::Closed) => break,
                     Err(RecvError::Lagged(_)) => continue,
                 };
+
+                // might have been saved before IDs were validated
+                if !is_valid_yt_id(&hit.yt_id) {
+                    rocket::warn!("Skipping hit {id} with an invalid YouTube ID", id = hit.id);
+                    continue;
+                }
+
                 let file_name = format!("{}_{}", hit.yt_id, hit.playback_offset);
 
                 if !in_flight.lock().await.insert(file_name.clone()) {
@@ -1076,4 +1083,39 @@ FROM hits_packs WHERE marked_for_deletion = ?"#,
 pub struct CreatePackPayload {
     /// the name of the new pack
     pub name: String,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_accepts_youtube_ids() {
+        for id in ["dQw4w9WgXcQ", "-ySWIyJj3I0", "_f1IrtS83EA"] {
+            assert!(is_valid_yt_id(id), "{id}");
+        }
+
+        for id in [
+            "",
+            "short",
+            "dQw4w9WgXcQ2",
+            "/etc/passwd",
+            "../../../ab",
+            "dQw4w9Wg&t=",
+            "dQw4w9WgXc\n",
+            "äääääa",
+        ] {
+            assert!(!is_valid_yt_id(id), "{id}");
+        }
+    }
+
+    #[test]
+    fn all_deployed_hits_have_valid_youtube_ids() {
+        let data =
+            serde_yaml_ng::from_str::<HitsterData>(include_str!("../../etc/hits.yml")).unwrap();
+
+        for hit in data.get_hits() {
+            assert!(is_valid_yt_id(&hit.yt_id), "{}: {}", hit.artist, hit.title);
+        }
+    }
 }

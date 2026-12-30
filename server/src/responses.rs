@@ -831,6 +831,17 @@ impl OpenApiResponderInner for UpdateHitError {
     fn responses(_generator: &mut OpenApiGenerator) -> Result<Responses, OpenApiError> {
         let mut responses = Map::new();
         responses.insert(
+            "400".to_string(),
+            RefOr::Object(OpenApiResponse {
+                description: "\
+                # [400 Bad Request](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400)\n\
+                The YouTube ID is invalid.\
+                "
+                .to_string(),
+                ..Default::default()
+            }),
+        );
+        responses.insert(
             "401".to_string(),
             RefOr::Object(OpenApiResponse {
                 description: "\
@@ -1258,6 +1269,17 @@ impl OpenApiResponderInner for UserLoginError {
     fn responses(_generator: &mut OpenApiGenerator) -> Result<Responses, OpenApiError> {
         let mut responses = Map::new();
         responses.insert(
+            "429".to_string(),
+            RefOr::Object(OpenApiResponse {
+                description: "\
+                # [429 Too Many Requests](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429)\n\
+                Too many failed logins, try again later.\
+                "
+                .to_string(),
+                ..Default::default()
+            }),
+        );
+        responses.insert(
             "401".to_string(),
             RefOr::Object(OpenApiResponse {
                 description: "\
@@ -1504,6 +1526,17 @@ pub struct CreateHitError {
 impl OpenApiResponderInner for CreateHitError {
     fn responses(_generator: &mut OpenApiGenerator) -> Result<Responses, OpenApiError> {
         let mut responses = Map::new();
+        responses.insert(
+            "400".to_string(),
+            RefOr::Object(OpenApiResponse {
+                description: "\
+                # [400 Bad Request](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400)\n\
+                The YouTube ID is invalid.\
+                "
+                .to_string(),
+                ..Default::default()
+            }),
+        );
         responses.insert(
             "401".to_string(),
             RefOr::Object(OpenApiResponse {
