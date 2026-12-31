@@ -162,6 +162,9 @@ export const Bingo = z.object({
     time_left: z.nullable(z.number()),
     players: z.array(BingoPlayer),
     tied: z.array(z.uuid()),
+    votes: z.array(z.uuid()),
+    votes_needed: z.number(),
+    vote_in: z.nullable(z.number()),
 })
 
 export type Bingo = z.infer<typeof Bingo>

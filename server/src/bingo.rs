@@ -28,6 +28,8 @@ pub const CARD_SIZE: usize = 5;
 pub const SPIN_DURATION: Duration = Duration::from_secs(2);
 /// additional time the server waits for answers to arrive after the time ran out for the players
 pub const ANSWER_GRACE: Duration = Duration::from_millis(1500);
+/// time players have to make their decisions until the others can vote to continue without them
+const VOTE_DELAY: Duration = Duration::from_secs(20);
 /// the maximum amount of characters an answer can have
 const MAX_ANSWER_LENGTH: usize = 200;
 
@@ -102,6 +104,13 @@ pub struct BingoPlayer {
     pub last_mark: Option<usize>,
 }
 
+impl BingoPlayer {
+    /// whether the player still needs to cross out a box or to remove a cross
+    pub fn is_undecided(&self) -> bool {
+        self.can_mark || self.can_erase
+    }
+}
+
 /// bingo-specific player information
 
 #[derive(Serialize, JsonSchema, Clone, Eq, PartialEq, Debug)]
@@ -140,6 +149,12 @@ pub struct BingoPayload {
     pub players: Vec<BingoPlayerPayload>,
     /// ids of all players taking part in a tie-break. Empty if there is no tie-break.
     pub tied: Vec<Uuid>,
+    /// ids of all players who voted to continue without waiting for the remaining decisions
+    pub votes: Vec<Uuid>,
+    /// how many votes are necessary to continue
+    pub votes_needed: usize,
+    /// milliseconds until players can vote, only available while waiting for decisions
+    pub vote_in: Option<u64>,
 }
 
 impl From<&BingoGame> for BingoPayload {
@@ -169,6 +184,12 @@ impl From<&BingoGame> for BingoPayload {
                 })
                 .collect::<Vec<_>>(),
             tied: b.tied.clone(),
+            votes: b.votes.clone(),
+            votes_needed: b.votes_needed(),
+            vote_in: b
+                .votes_from
+                .filter(|_| b.is_waiting())
+                .map(|v| v.saturating_duration_since(Instant::now()).as_millis() as u64),
         }
     }
 }
@@ -181,6 +202,9 @@ pub struct BingoGame {
     pub deadline: Option<Instant>,
     pub players: Vec<BingoPlayer>,
     pub tied: Vec<Uuid>,
+    pub votes: Vec<Uuid>,
+    /// when players are allowed to vote
+    pub votes_from: Option<Instant>,
 }
 
 type BingoResult<T = ()> = Result<T, &'static str>;
@@ -205,6 +229,8 @@ impl BingoGame {
                 })
                 .collect::<Vec<_>>(),
             tied: vec![],
+            votes: vec![],
+            votes_from: None,
         }
     }
 
@@ -305,6 +331,7 @@ impl BingoGame {
 
         self.phase = BingoPhase::Revealed;
         self.deadline = None;
+        self.reset_votes();
 
         for i in 0..self.players.len() {
             let correct = self.players[i]
@@ -375,6 +402,8 @@ impl BingoGame {
 
         if self.players[idx].correct != Some(correct) {
             self.set_correct(idx, correct);
+            // the player might need to make a decision now
+            self.reset_votes();
         }
 
         Ok(())
@@ -439,7 +468,7 @@ impl BingoGame {
         if self.phase != BingoPhase::Revealed
             || !self.tied.is_empty()
             || self.category.map(|c| c.is_judgeable()).unwrap_or(true)
-            || self.players.iter().any(|p| p.can_mark || p.can_erase)
+            || self.is_waiting()
         {
             return None;
         }
@@ -450,7 +479,41 @@ impl BingoGame {
         }
     }
 
-    /// finish the current round. Returns the winner, if there is one.
+    fn reset_votes(&mut self) {
+        self.votes.clear();
+        self.votes_from = Some(Instant::now() + VOTE_DELAY);
+    }
+
+    /// whether somebody still needs to make a decision before the round can be finished
+    pub fn is_waiting(&self) -> bool {
+        self.players.iter().any(|p| p.is_undecided())
+    }
+
+    /// more than half of the players who aren't waited for
+    fn votes_needed(&self) -> usize {
+        self.players.iter().filter(|p| !p.is_undecided()).count() / 2 + 1
+    }
+
+    /// Vote to continue without waiting for the remaining decisions.
+    /// Returns whether there are enough votes.
+    pub fn vote(&mut self, id: Uuid) -> BingoResult<bool> {
+        if !self.is_waiting() {
+            return Err("there are no decisions left to wait for");
+        } else if self.player_mut(id)?.is_undecided() {
+            return Err("you need to make your own decision first");
+        } else if self.votes_from.is_none_or(|v| v > Instant::now()) {
+            return Err("the other players need some time to decide");
+        }
+
+        if !self.votes.contains(&id) {
+            self.votes.push(id);
+        }
+
+        Ok(self.votes.len() >= self.votes_needed())
+    }
+
+    /// Finish the current round, even if somebody didn't make a decision yet.
+    /// Returns the winner, if there is one.
     pub fn finish_round(&mut self) -> BingoResult<Option<Uuid>> {
         if self.phase != BingoPhase::Revealed {
             return Err("the hit wasn't revealed yet");
@@ -493,6 +556,7 @@ impl BingoGame {
     pub fn remove_player(&mut self, id: Uuid, hit: Option<&Hit>) {
         self.players.retain(|p| p.id != id);
         self.tied.retain(|p| *p != id);
+        self.votes.retain(|p| *p != id);
 
         if let Some(hit) = hit {
             self.reveal_if_complete(hit);
@@ -503,6 +567,8 @@ impl BingoGame {
         self.phase = BingoPhase::Spinning;
         self.category = None;
         self.deadline = None;
+        self.votes.clear();
+        self.votes_from = None;
 
         for p in self.players.iter_mut() {
             p.answer = None;
@@ -868,6 +934,61 @@ mod tests {
         b.answer(ids[0], Some("1990".into()), &h).unwrap();
         b.answer(ids[1], None, &h).unwrap();
         assert_eq!(b.finish_round(), Ok(Some(ids[0])));
+    }
+
+    #[test]
+    fn majority_continues_without_undecided_players() {
+        let (mut b, ids) = game(5);
+        let h = hit("a", "b", 1990);
+
+        start(&mut b, BingoCategory::Decade);
+        b.answer(ids[0], Some("1990".into()), &h).unwrap();
+        for id in &ids[1..] {
+            b.answer(*id, None, &h).unwrap();
+        }
+        assert!(b.is_waiting());
+
+        // give the player some time first
+        assert!(b.vote(ids[1]).is_err());
+        assert!(BingoPayload::from(&b).vote_in.unwrap() > 0);
+        b.votes_from = Some(Instant::now());
+
+        // three out of the four players who are done, votes only count once
+        assert!(b.vote(ids[0]).is_err());
+        assert_eq!(b.vote(ids[1]), Ok(false));
+        assert_eq!(b.vote(ids[1]), Ok(false));
+        assert_eq!(b.vote(ids[2]), Ok(false));
+        assert_eq!(b.vote(ids[3]), Ok(true));
+
+        // votes of players who left don't count
+        b.remove_player(ids[3], None);
+        assert_eq!(b.votes.len(), 2);
+
+        let cell = free_cell(&b, 0);
+        b.mark(ids[0], cell).unwrap();
+        assert!(!b.is_waiting());
+        assert!(b.vote(ids[1]).is_err());
+        assert_eq!(BingoPayload::from(&b).vote_in, None);
+
+        b.finish_round().unwrap();
+        assert!(b.votes.is_empty());
+    }
+
+    #[test]
+    fn overruled_answers_restart_the_vote() {
+        let (mut b, ids) = game(3);
+        let h = hit("a", "b", 1990);
+
+        start(&mut b, BingoCategory::Title);
+        b.answer(ids[0], Some("b".into()), &h).unwrap();
+        b.answer(ids[1], Some("something else".into()), &h).unwrap();
+        b.answer(ids[2], None, &h).unwrap();
+        b.votes_from = Some(Instant::now());
+        assert_eq!(b.vote(ids[2]), Ok(false));
+
+        b.judge(ids[1], true).unwrap();
+        assert!(b.votes.is_empty());
+        assert!(b.vote(ids[2]).is_err());
     }
 
     #[test]

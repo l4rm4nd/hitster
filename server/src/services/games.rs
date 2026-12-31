@@ -1173,7 +1173,7 @@ impl GameService {
                     if bingo
                         .players
                         .iter()
-                        .any(|b| b.id == p.id && (b.can_mark || b.can_erase)) =>
+                        .any(|b| b.id == p.id && b.is_undecided()) =>
                 {
                     PlayerState::Confirming
                 }
@@ -1374,19 +1374,14 @@ impl GameService {
         let (game, winner) = self.with_bingo(game_id, user, None, |game, bingo, _| {
             Self::check_dj(game, user)?;
 
-            let winner = bingo.finish_round().map_err(|e| bingo_error(409, e))?;
-
-            if winner.is_none() {
-                Self::next_bingo_hit(game);
-
-                let len = game.players.len();
-                let dj = game.players.iter().position(|p| p.turn_player).unwrap_or(0);
-
-                game.players[dj].turn_player = false;
-                game.players[(dj + 1) % len].turn_player = true;
+            if bingo.is_waiting() {
+                return Err(bingo_error(
+                    409,
+                    "somebody still needs to cross out a box or to remove a cross",
+                ));
             }
 
-            Ok(winner)
+            Self::finish_bingo_round(game, bingo)
         })?;
 
         if winner.is_none() {
@@ -1394,6 +1389,52 @@ impl GameService {
         }
 
         Ok((game, winner))
+    }
+
+    /// Continue without waiting for undecided players. The creator can do this right away, all
+    /// others need to vote. Returns the winner, if the round was finished and there is one.
+    pub fn bingo_continue(
+        &self,
+        game_id: &str,
+        user: &User,
+    ) -> Result<(Game, Option<Uuid>), BingoError> {
+        let (game, (finished, winner)) =
+            self.with_bingo(game_id, user, None, |game, bingo, _| {
+                let is_creator = game.players.iter().any(|p| p.id == user.id && p.creator);
+
+                if !bingo.is_waiting() {
+                    return Err(bingo_error(409, "there are no decisions left to wait for"));
+                } else if !is_creator && !bingo.vote(user.id).map_err(|e| bingo_error(409, e))? {
+                    return Ok((false, None));
+                }
+
+                Self::finish_bingo_round(game, bingo).map(|winner| (true, winner))
+            })?;
+
+        if finished && winner.is_none() {
+            self.enqueue_availability_check(game.hits_remaining.front().cloned());
+        }
+
+        Ok((game, winner))
+    }
+
+    fn finish_bingo_round(
+        game: &mut Game,
+        bingo: &mut BingoGame,
+    ) -> Result<Option<Uuid>, BingoError> {
+        let winner = bingo.finish_round().map_err(|e| bingo_error(409, e))?;
+
+        if winner.is_none() {
+            Self::next_bingo_hit(game);
+
+            let len = game.players.len();
+            let dj = game.players.iter().position(|p| p.turn_player).unwrap_or(0);
+
+            game.players[dj].turn_player = false;
+            game.players[(dj + 1) % len].turn_player = true;
+        }
+
+        Ok(winner)
     }
 
     pub fn get_winner(&self, game: &Game) -> Option<Player> {

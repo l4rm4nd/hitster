@@ -149,7 +149,7 @@ Everyone plays at the same time, each on their own card. This is the default mod
 1. Everyone gets a random bingo card with 5x5 boxes, five for each of the five categories.
 2. Each round, one player is the DJ and spins the disco ball to pick a category. The DJ role moves on to the next player every round.
 3. A song starts playing, and everyone secretly submits an answer. You have 35 seconds by default. There is no time limit in local games. Once the solution is shown, the song keeps playing until the next round starts.
-4. The song is revealed. Everyone who is right crosses out one box of that category on their card.
+4. The song is revealed. Everyone who is right crosses out one box of that category on their card. The next round starts after everyone did so. If somebody is inactive, the creator of the game can continue without waiting. Everyone else can vote for it after 20 seconds, more than half of the players who are done need to agree. Missing crosses are placed automatically.
 5. The first player to complete a row, column or diagonal wins. If several players manage to do so in the same round, they continue until only one of them is right.
 
 | category | what to guess |

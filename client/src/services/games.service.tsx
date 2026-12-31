@@ -234,6 +234,10 @@ export default class GameService {
         await this.bingo(game_id, "next")
     }
 
+    async bingoContinue(game_id: string) {
+        await this.bingo(game_id, "continue")
+    }
+
     async bingoAnswer(
         game_id: string,
         answer: string | null,

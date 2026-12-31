@@ -33,6 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+-   bingo rounds can only be finished after everyone crossed out their box. The creator of the game can continue without waiting, and all others can vote for it after 20 seconds
 -   hits are played for 35 seconds by default
 -   as soon as the solution is shown, the song keeps playing until the next round starts, even if the time limit already stopped it
 -   reworked the user interface, especially for mobile phones

@@ -7,6 +7,7 @@ import { BsCheckLg, BsHourglassSplit, BsXLg } from "react-icons/bs"
 import { Link } from "react-router"
 import { useContext } from "../../../context"
 import {
+    Bingo,
     BingoCategory,
     BingoPhase,
     BingoPlayer,
@@ -32,6 +33,19 @@ function useNow(active: boolean): number {
     }, [active])
 
     return now
+}
+
+/** whether players are already allowed to continue without the undecided ones */
+function useCanVote(bingo: Bingo): boolean {
+    const [open, setOpen] = useState<Bingo | null>(null)
+
+    useEffect(() => {
+        if (bingo.vote_in === null) return
+        const id = setTimeout(() => setOpen(bingo), bingo.vote_in)
+        return () => clearTimeout(id)
+    }, [bingo])
+
+    return bingo.vote_in === 0 || open === bingo
 }
 
 function DiscoBall({ game, spinning }: { game: Game; spinning: boolean }) {
@@ -82,6 +96,7 @@ export default function BingoGame({
     const [busy, setBusy] = useState(false)
 
     const bingo = game.bingo!
+    const canVote = useCanVote(bingo)
     const local = game.mode === GameMode.Local
     const me = game.players.find((p) => p.id === user?.id)
     const dj = game.players.find((p) => p.turn_player)
@@ -113,6 +128,16 @@ export default function BingoGame({
     const opponents = bingo.players.filter((p) => p.id !== activeId)
     const missing = bingo.players.filter(needsAnswer)
     const undecided = bingo.players.filter((p) => p.can_mark || p.can_erase)
+
+    const voted =
+        bingo.votes.includes(user?.id ?? "") &&
+        // somebody might have left in the meantime
+        bingo.votes.length < bingo.votes_needed
+    const mayVote =
+        canVote &&
+        undecided.length > 0 &&
+        active !== undefined &&
+        !undecided.includes(active)
 
     const run = async (action: () => Promise<void>) => {
         setBusy(true)
@@ -477,12 +502,7 @@ export default function BingoGame({
                     {revealed && isDj ? (
                         <Button
                             className="flex-grow-1"
-                            variant={
-                                undecided.length > 0
-                                    ? "outline-primary"
-                                    : "primary"
-                            }
-                            disabled={busy}
+                            disabled={busy || undecided.length > 0}
                             onClick={() =>
                                 run(() => gameService.bingoNext(game.id))
                             }
@@ -492,13 +512,35 @@ export default function BingoGame({
                     ) : null}
                 </div>
                 {revealed && undecided.length > 0 ? (
-                    <p className="small text-body-secondary mb-0">
-                        {t("bingoWaitingForMarks", {
-                            players: undecided
-                                .map((p) => getName(p.id))
-                                .join(", "),
-                        })}
-                    </p>
+                    <div className="bingo-waiting small text-body-secondary">
+                        <span role="status">
+                            {t("bingoWaitingForMarks", {
+                                players: undecided
+                                    .map((p) => getName(p.id))
+                                    .join(", "),
+                            })}
+                        </span>
+                        {me?.creator || mayVote ? (
+                            <Button
+                                size="sm"
+                                variant="outline-secondary"
+                                title={t("bingoContinueHint")}
+                                disabled={busy || (!me?.creator && voted)}
+                                onClick={() =>
+                                    run(() =>
+                                        gameService.bingoContinue(game.id),
+                                    )
+                                }
+                            >
+                                {me?.creator
+                                    ? t("bingoContinue")
+                                    : t("bingoVote", {
+                                          votes: bingo.votes.length,
+                                          needed: bingo.votes_needed,
+                                      })}
+                            </Button>
+                        ) : null}
+                    </div>
                 ) : null}
             </section>
 

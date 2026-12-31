@@ -1117,7 +1117,7 @@ pub fn bingo_judge(
 /// # Finish the current round
 ///
 /// Continue with the next round, or end the game if there is a winner. Only the DJ or the creator of the game can do this.
-/// Players who didn't cross out their box yet will have one picked for them.
+/// This isn't possible as long as somebody still needs to cross out a box or to remove a cross, see POST /games/game_id/bingo/continue.
 
 #[openapi(tag = "Bingo")]
 #[post("/games/<game_id>/bingo/next")]
@@ -1134,6 +1134,30 @@ pub fn bingo_next(
     publish_bingo(&games, queue, &game, winner);
 
     Ok(bingo_response("round finished"))
+}
+
+/// # Continue without waiting for undecided players
+///
+/// Finish the current round even though somebody still needs to cross out a box or to remove a cross, e.g. because they are inactive.
+/// The creator of the game can do this at any time. For everyone else, this counts as a vote, which is possible after 20 seconds.
+/// The round is finished as soon as more than half of the players who aren't waited for voted for it.
+/// Players who didn't cross out their box yet will have one picked for them.
+
+#[openapi(tag = "Bingo")]
+#[post("/games/<game_id>/bingo/continue")]
+pub fn bingo_continue(
+    game_id: &str,
+    user: UserAuthenticator,
+    serv: &State<ServiceStore>,
+    queue: &State<Sender<GameEvent>>,
+) -> Result<Json<MessageResponse>, BingoError> {
+    let game_svc = serv.game_service();
+    let games = game_svc.lock();
+    let (game, winner) = games.bingo_continue(game_id, &user.0)?;
+
+    publish_bingo(&games, queue, &game, winner);
+
+    Ok(bingo_response("submitted successfully"))
 }
 
 #[cfg(test)]

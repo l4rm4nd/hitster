@@ -147,6 +147,7 @@ fn rocket_from_config(figment: Figment) -> Rocket<Build> {
                 users_routes::register,
                 //users_routes::get_user,
                 games_routes::bingo_answer,
+                games_routes::bingo_continue,
                 games_routes::bingo_erase,
                 games_routes::bingo_judge,
                 games_routes::bingo_mark,
