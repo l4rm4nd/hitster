@@ -7,6 +7,7 @@ mod responses;
 mod routes;
 mod services;
 mod users;
+mod youtube_gate;
 
 use dotenvy::dotenv;
 use games::{GameEvent, GamePayload};
@@ -55,6 +56,7 @@ pub enum GlobalEvent {
         available: usize,
         downloading: usize,
         processing: usize,
+        paused: bool,
     },
     DeleteHitIssue {
         hit_id: uuid::Uuid,

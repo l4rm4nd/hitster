@@ -403,7 +403,7 @@ The following environment variables are available. Required variables are set to
 | ALTCHA_KEY | no | a random secret key necessary to generate altcha challenges, it isn't required to run the server, but it'll be required if you're planning to allow user registration and other form submissions |
 | CLIENT_DIRECTORY | no | specify the location of the compiled client files, usually not needed in Docker, ./client in local mode |
 | DOWNLOAD_DIRECTORY | no | download location of the songs downloaded by the server, /hits in Docker containers by default, ./hits otherwise |
-| DOWNLOAD_CONCURRENCY | no | how many songs are downloaded at the same time, 4 by default. Higher values are faster, but also make it more likely to get blocked by YouTube. |
+| DOWNLOAD_CONCURRENCY | no | how many songs are downloaded at the same time, 4 by default. Higher values are faster, but also make it more likely to get blocked by YouTube. If that happens, all downloads pause and continue automatically: a single song is tried after one hour, then after three hours, and every six hours from then on. |
 | PROCESSING_CONCURRENCY | no | how many songs are converted and normalized at the same time, all CPU cores but one by default |
 | HIT_MAX_LENGTH | no | only keep this many seconds of each song, which speeds up processing and saves disk space. The entire song is kept by default. With a limit, songs also stop there when they keep playing after a round. Doesn't affect songs that are already downloaded. |
 

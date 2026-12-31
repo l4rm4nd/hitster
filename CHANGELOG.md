@@ -50,6 +50,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+-   downloads pause as soon as YouTube blocks the server, continue automatically once it responds again, and blocked hits no longer count as broken
+-   hits that failed to download are tried again once a day instead of only when restarting the server
 -   security: names of players can no longer run scripts in the browsers of other players
 -   security: the server only accepts valid YouTube IDs, which prevents writing files outside of the download directory
 -   security: cookies can no longer be used after logging out

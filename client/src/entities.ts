@@ -244,6 +244,7 @@ export const ProcessHitsEvent = z.object({
         available: z.number(),
         downloading: z.number(),
         processing: z.number(),
+        paused: z.boolean(),
     }),
 })
 

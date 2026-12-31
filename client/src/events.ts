@@ -102,6 +102,7 @@ export interface HitsProgressUpdateData {
     available: number
     downloading: number
     processing: number
+    paused: boolean
 }
 
 export interface IssueCreatedData {

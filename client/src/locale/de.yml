@@ -180,6 +180,7 @@ hitRevealedBelonging: >-
 hitStatusFinishedMessage_one: "{{hits}} ist nun verfügbar."
 hitStatusFinishedMessage_other: "{{hits}} sind nun verfügbar."
 hitStatusFinishedTitle: "Hit-Status: abgeschlossen"
+hitStatusPaused: YouTube blockiert diesen Server gerade, daher sind die Downloads pausiert. Sie laufen automatisch weiter, sobald YouTube wieder antwortet.
 hitStatusProcessingMessage: "{{downloading}}, {{processing}}, {{downloaded}}"
 hitStatusProcessingTitle: "Hit-Status: in Arbeit"
 hitUnknown: Der Hit ist derzeit unbekannt, du musst wohl warten, bis er aufgedeckt wird.

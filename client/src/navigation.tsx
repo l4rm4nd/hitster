@@ -39,6 +39,7 @@ export default function Navigation({
         available: 0,
         downloading: 0,
         processing: 0,
+        paused: false,
     })
     const [, setWelcome] = useLocalStorage("welcome")
     const [popoverTarget, setPopoverTarget] =
@@ -168,6 +169,11 @@ export default function Navigation({
                                                       count: hitsStatus.available,
                                                   }),
                                           })}
+                                    {hitsStatus.paused ? (
+                                        <p className="mt-2 mb-0">
+                                            {t("hitStatusPaused")}
+                                        </p>
+                                    ) : null}
                                 </Popover.Body>
                             </Popover>
                         </Overlay>

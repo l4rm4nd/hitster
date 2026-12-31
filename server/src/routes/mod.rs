@@ -35,7 +35,7 @@ use rocket_okapi::openapi;
 ///       <td>Game object of the game that was just created</td>
 ///     </tr>
 ///     <tr>
-///       <th rowSpan="4">process_hits</th>
+///       <th rowSpan="5">process_hits</th>
 ///     </tr>
 ///     <tr>
 ///       <td>available</td>
@@ -48,6 +48,10 @@ use rocket_okapi::openapi;
 ///     <tr>
 ///       <td>processing</td>
 ///       <td>amount of hits currently processing</td>
+///     </tr>
+///     <tr>
+///       <td>paused</td>
+///       <td>whether downloads are paused because YouTube blocks the server</td>
 ///     </tr>
 ///     <tr>
 ///       <td>remove_game</td>
@@ -89,6 +93,7 @@ pub async fn events(
     let available = hsl.get_hits().iter().filter(|h| h.downloaded).count();
     let downloading = hsl.downloading();
     let processing = hsl.processing();
+    let paused = hsl.paused();
     let can_read_issues = user
         .as_ref()
         .map(|u| u.0.permissions.contains(Permissions::READ_ISSUES))
@@ -101,6 +106,7 @@ pub async fn events(
             available,
             downloading,
             processing,
+            paused,
         };
 
         yield Event::json(&msg).event(msg.get_name());

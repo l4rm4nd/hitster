@@ -20,6 +20,8 @@ pub struct HitService {
     downloading: usize,
     /// amount of hits that are currently processing or waiting for it
     processing: usize,
+    /// whether downloads are paused since YouTube blocks this server
+    paused: bool,
     dl_sender: Option<Sender<Hit>>,
     availability_sender: Option<Sender<Hit>>,
 }
@@ -30,6 +32,7 @@ impl HitService {
             hitster_data,
             downloading: 0,
             processing: 0,
+            paused: false,
             dl_sender: None,
             availability_sender: None,
         }
@@ -79,6 +82,14 @@ impl HitService {
 
     pub fn finish_processing(&mut self) {
         self.processing -= 1;
+    }
+
+    pub fn paused(&self) -> bool {
+        self.paused
+    }
+
+    pub fn set_paused(&mut self, paused: bool) {
+        self.paused = paused;
     }
 
     pub fn get_packs(&self) -> Vec<&Pack> {

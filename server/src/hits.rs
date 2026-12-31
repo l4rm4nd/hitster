@@ -1,6 +1,7 @@
 use crate::{
     GlobalEvent, HitsterConfig,
     services::{HitService, ServiceHandle, ServiceStore},
+    youtube_gate::{YouTubeGate, is_blocked},
 };
 use async_process::Command;
 use hitster_core::{Hit, HitId, HitIssue, HitIssueType, HitsterData, Pack, is_valid_yt_id};
@@ -309,6 +310,8 @@ const DEFAULT_DOWNLOAD_CONCURRENCY: usize = 4;
 /// how often to try downloading a hit until giving up
 #[cfg(feature = "yt_dl")]
 const DOWNLOAD_ATTEMPTS: u64 = 3;
+/// how often to try downloading hits again that failed before
+const RETRY_INTERVAL: StdDuration = StdDuration::from_hours(24);
 /// stuck downloads must not block a download slot forever
 const DOWNLOAD_TIMEOUT: StdDuration = StdDuration::from_secs(5 * 60);
 /// size in bytes, equals less than a second of audio
@@ -387,7 +390,7 @@ async fn download_yt_dlp(hit: &Hit, in_file: &Path) -> Result<(), String> {
 
     for attempt in 1..DOWNLOAD_ATTEMPTS {
         match res.as_ref() {
-            Err(err) if !is_unavailable(err) => {
+            Err(err) if !is_unavailable(err) && !is_blocked(err) => {
                 rocket::tokio::time::sleep(StdDuration::from_secs(2 * attempt)).await;
                 res = try_download_yt_dlp(hit, in_file).await;
             }
@@ -455,6 +458,7 @@ fn publish_progress(hit_service: &ServiceHandle<HitService>, event_sender: &Send
         available: hs.get_hits().iter().filter(|h| h.downloaded).count(),
         downloading: hs.downloading(),
         processing: hs.processing(),
+        paused: hs.paused(),
     };
 
     drop(hs);
@@ -467,6 +471,20 @@ const DOWNLOAD_FAILED_ISSUE_MESSAGE: &str = "hit failed to download";
 
 #[derive(Default)]
 pub struct HitDownloadService {}
+
+/// tell everyone that YouTube started to block this server
+fn publish_block(
+    hit_service: &ServiceHandle<HitService>,
+    event_sender: &Sender<GlobalEvent>,
+    pause: StdDuration,
+) {
+    rocket::warn!(
+        "YouTube is blocking this server. All downloads are paused, trying again in {} minutes.",
+        pause.as_secs() / 60
+    );
+    hit_service.lock().set_paused(true);
+    publish_progress(hit_service, event_sender);
+}
 
 /// whether the output of yt-dlp says that there is no point in trying again
 #[cfg(feature = "yt_dl")]
@@ -723,6 +741,7 @@ impl Fairing for HitDownloadService {
         let event_sender = Arc::new(rocket.state::<Sender<GlobalEvent>>().unwrap().clone());
         #[cfg(feature = "yt_dl")]
         let yt_dlp_update_time = Arc::new(Mutex::new(OffsetDateTime::UNIX_EPOCH));
+        let youtube = Arc::new(YouTubeGate::default());
         let _ = create_dir_all(Hit::download_dir().as_str());
 
         // subscribe right away, otherwise hits that are sent before the tasks below start would get lost
@@ -877,6 +896,8 @@ FROM hits_packs WHERE marked_for_deletion = ?"#,
                 .unwrap_or(4);
             let semaphore = Arc::new(Semaphore::new(max_checks));
             let event_sender = Arc::clone(&event_sender);
+            let hit_service = Arc::clone(&hit_service);
+            let youtube = Arc::clone(&youtube);
             #[cfg(feature = "yt_dl")]
             let yt_dlp_update_time = Arc::clone(&yt_dlp_update_time);
 
@@ -886,6 +907,11 @@ FROM hits_packs WHERE marked_for_deletion = ?"#,
                         Ok(hit) => hit,
                         Err(RecvError::Closed) => break,
                         Err(RecvError::Lagged(_)) => continue,
+                    };
+
+                    // these checks aren't important enough to extend a block
+                    let Some(ticket) = youtube.try_enter() else {
+                        continue;
                     };
 
                     {
@@ -898,6 +924,8 @@ FROM hits_packs WHERE marked_for_deletion = ?"#,
                     let db = db.clone();
                     let in_flight = Arc::clone(&in_flight);
                     let event_sender = Arc::clone(&event_sender);
+                    let hit_service = Arc::clone(&hit_service);
+                    let youtube = Arc::clone(&youtube);
                     let permit = semaphore.clone().acquire_owned().await.unwrap();
                     #[cfg(feature = "yt_dl")]
                     let yt_dlp_update_time = Arc::clone(&yt_dlp_update_time);
@@ -916,6 +944,11 @@ FROM hits_packs WHERE marked_for_deletion = ?"#,
                             Ok(false) => {
                                 upsert_unavailable_issue(&db, event_sender.as_ref(), hit_id).await;
                             }
+                            Err(err) if is_blocked(&err) => {
+                                if let Some(pause) = youtube.blocked(&ticket) {
+                                    publish_block(&hit_service, event_sender.as_ref(), pause);
+                                }
+                            }
                             Err(err) => {
                                 rocket::warn!(
                                     "Availability check failed for {hit_id}: {err}",
@@ -928,6 +961,27 @@ FROM hits_packs WHERE marked_for_deletion = ?"#,
                         let mut guard = in_flight.lock().await;
                         guard.remove(&hit_id);
                     });
+                }
+            }
+        });
+
+        rocket::tokio::spawn({
+            let hit_service = Arc::clone(&hit_service);
+
+            async move {
+                loop {
+                    rocket::tokio::time::sleep(RETRY_INTERVAL).await;
+
+                    let hs = hit_service.lock();
+
+                    // everything that is still missing is already waiting otherwise
+                    if hs.downloading() > 0 {
+                        continue;
+                    }
+
+                    for hit in hs.get_hits().into_iter().filter(|h| !h.downloaded) {
+                        hs.download_hit(hit.clone());
+                    }
                 }
             }
         });
@@ -983,6 +1037,27 @@ FROM hits_packs WHERE marked_for_deletion = ?"#,
                 hit_service.lock().start_download();
                 publish_progress(&hit_service, event_sender.as_ref());
 
+                let ticket = youtube.enter().await;
+
+                // the hit might have been changed or deleted while downloads were paused
+                let is_current = hit_service
+                    .lock()
+                    .get_hit(&HitId::Id(hit.id))
+                    .is_some_and(|h| {
+                        h.yt_id == hit.yt_id && h.playback_offset == hit.playback_offset
+                    });
+
+                if !is_current {
+                    youtube.skipped(&ticket);
+                    in_flight.lock().await.remove(&file_name);
+                    hit_service.lock().finish_download(false);
+                    publish_progress(&hit_service, event_sender.as_ref());
+                    continue;
+                }
+
+                let youtube = Arc::clone(&youtube);
+                let dl_sender = dl_sender.clone();
+
                 rocket::tokio::spawn(async move {
                     let _slot = slot;
                     let in_file =
@@ -1012,7 +1087,9 @@ FROM hits_packs WHERE marked_for_deletion = ?"#,
                         ensure_yt_dlp_is_updated(&yt_dlp_update_time).await;
                         res = download_yt_dlp(&hit, &in_file).await;
 
-                        if let Err(err) = res.as_ref() {
+                        if let Err(err) = res.as_ref()
+                            && !is_blocked(err)
+                        {
                             rocket::warn!(
                                 "Error downloading hit with yt-dlp: {artist}: {title}, error: {err}",
                                 artist = &hit.artist,
@@ -1022,6 +1099,28 @@ FROM hits_packs WHERE marked_for_deletion = ?"#,
                     }
 
                     drop(download_slot);
+
+                    if res.as_ref().is_err_and(|err| is_blocked(err)) {
+                        // there is nothing wrong with the hit, so try it again later
+                        let _ = remove_file(&in_file);
+                        in_flight.lock().await.remove(&file_name);
+                        let _ = dl_sender.send(hit);
+                        hit_service.lock().finish_download(false);
+
+                        if let Some(pause) = youtube.blocked(&ticket) {
+                            publish_block(&hit_service, event_sender.as_ref(), pause);
+                        } else {
+                            publish_progress(&hit_service, event_sender.as_ref());
+                        }
+
+                        return;
+                    }
+
+                    if youtube.answered(&ticket) {
+                        rocket::info!("YouTube responds again, continuing to download hits.");
+                        hit_service.lock().set_paused(false);
+                    }
+
                     hit_service.lock().finish_download(res.is_ok());
                     publish_progress(&hit_service, event_sender.as_ref());
 

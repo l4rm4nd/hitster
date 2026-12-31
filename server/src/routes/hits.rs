@@ -533,11 +533,11 @@ WHERE hit_id = ? AND pack_id = ?"#,
         }
     }
 
-    if !new_hit.downloaded {
-        hs.lock().download_hit(new_hit.clone());
-    }
+    hs.lock().insert_hit(new_hit.clone());
 
-    hs.lock().insert_hit(new_hit);
+    if !new_hit.downloaded {
+        hs.lock().download_hit(new_hit);
+    }
 
     Ok(Json(MessageResponse {
         message: "hit updated successfully".into(),
@@ -885,11 +885,11 @@ INSERT INTO hits_packs (
 
     let hs = serv.hit_service();
 
+    hs.lock().insert_hit(hit.clone());
+
     if !hit.downloaded {
         hs.lock().download_hit(hit.clone());
     }
-
-    hs.lock().insert_hit(hit.clone());
 
     Ok(Json((&hit).into()))
 }
